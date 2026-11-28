@@ -231,6 +231,8 @@ namespace Xenvious
             {
                 _dpropsLoading = wasLoading;
             }
+            DPropOptions.Bind(() => dddpropno.SelectedIndex);
+            DPropOptions.Refresh(ignore_focus);
         }
 
         private void ReadDProps(bool skipcategorymodel, bool ignore_focus)
