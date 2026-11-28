@@ -16,16 +16,19 @@ namespace Xenvious
     /// </summary>
     public class JobMap : Border
     {
-        /// <summary>One dot: world X/Y and its colour.</summary>
+        /// <summary>One dot: world X/Y, its colour and, when set, a tooltip.</summary>
         public readonly struct Marker
         {
-            public Marker(double x, double y, Brush fill, double size = 4)
+            public Marker(double x, double y, Brush fill, double size = 4, string tip = null)
             {
                 X = x;
                 Y = y;
                 Fill = fill;
                 Size = size;
+                Tip = tip;
             }
+
+            public string Tip { get; }
 
             public double X { get; }
             public double Y { get; }
@@ -51,10 +54,22 @@ namespace Xenvious
         private readonly Canvas _tiles = new Canvas { IsHitTestVisible = false };
         private readonly Canvas _dots = new Canvas();
         private List<Marker> _markers = new List<Marker>();
+        // Zoom and pan on top of the fitted view (Interactive only): 1 = fitted, pan in surface pixels.
+        private double _zoom = 1;
+        private Vector _pan;
+        private Point? _dragFrom;
+
+        /// <summary>Mouse wheel zooms, dragging moves the map.</summary>
+        public bool Interactive { get; set; }
+
+        public double Zoom => _zoom;
 
         public JobMap()
         {
             Background = MainWindow.ThemeBrush("DeepBrush");
+            // The built-in image is only for when the map tiles are off; under tiles still loading
+            // it showed through as a second, blurrier map.
+            _image.Visibility = SatelliteTiles.Enabled ? Visibility.Collapsed : Visibility.Visible;
             CornerRadius = new CornerRadius(8);
             RenderOptions.SetBitmapScalingMode(_image, BitmapScalingMode.HighQuality);
             _surface.Children.Add(_image);
@@ -62,6 +77,34 @@ namespace Xenvious
             _surface.Children.Add(_dots);
             SatelliteTiles.TileLoaded += () => Dispatcher.BeginInvoke(new Action(() => { if (IsVisible) Redraw(); }), System.Windows.Threading.DispatcherPriority.Background);
             Child = _surface;
+            MouseWheel += (_, e) =>
+            {
+                if (!Interactive)
+                    return;
+                ZoomBy(e.Delta > 0 ? 1.25 : 0.8);
+                e.Handled = true;
+            };
+            MouseLeftButtonDown += (_, e) =>
+            {
+                if (!Interactive)
+                    return;
+                _dragFrom = e.GetPosition(this);
+                CaptureMouse();
+            };
+            MouseMove += (_, e) =>
+            {
+                if (_dragFrom == null)
+                    return;
+                var at = e.GetPosition(this);
+                _pan -= (at - _dragFrom.Value) / _lastScale;
+                _dragFrom = at;
+                Redraw();
+            };
+            MouseLeftButtonUp += (_, __) =>
+            {
+                _dragFrom = null;
+                ReleaseMouseCapture();
+            };
             SizeChanged += (_, __) =>
             {
                 // CornerRadius only rounds the background; the map on top is cut to the same shape.
@@ -70,11 +113,41 @@ namespace Xenvious
             };
         }
 
-        public void SetMarkers(IEnumerable<Marker> markers)
+        public void SetMarkers(IEnumerable<Marker> markers, bool keepView = false)
         {
             _markers = markers?.ToList() ?? new List<Marker>();
+            if (!keepView)
+            {
+                _zoom = 1;
+                _pan = new Vector();
+            }
             Redraw();
         }
+
+        // The sharpest map tiles have about 11 pixels per metre; twice that is as far as a zoom
+        // still shows something useful.
+        private const double MaxPixelsPerMetre = 24;
+
+        public void ZoomBy(double factor)
+        {
+            if (factor > 1 && _lastPixelsPerMetre > 0)
+                factor = Math.Min(factor, MaxPixelsPerMetre / _lastPixelsPerMetre);
+            if (factor > 1 || factor < 1)
+                _zoom = Math.Max(1, Math.Min(60, _zoom * factor));
+            Redraw();
+        }
+
+        private double _lastPixelsPerMetre;
+
+        /// <summary>Back to the view that shows all markers.</summary>
+        public void Fit()
+        {
+            _zoom = 1;
+            _pan = new Vector();
+            Redraw();
+        }
+
+        private double _lastScale = 1;
 
         private void Redraw()
         {
@@ -94,9 +167,10 @@ namespace Xenvious
             var points = _markers.Select(m => MainWindow.WorldToMap(m.X, m.Y)).ToList();
             double minX = points.Min(p => p.X), maxX = points.Max(p => p.X);
             double minY = points.Min(p => p.Y), maxY = points.Max(p => p.Y);
-            double span = Math.Max(MinSpan, Math.Max(maxX - minX, maxY - minY)) * 1.25;
-            double cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+            double span = Math.Max(MinSpan, Math.Max(maxX - minX, maxY - minY)) * 1.25 / _zoom;
+            double cx = (minX + maxX) / 2 + _pan.X, cy = (minY + maxY) / 2 + _pan.Y;
             double scale = ApplyView(cx - span / 2, cy - span / 2, span, span, width, height);
+            _lastScale = scale;
             double offsetX = (width - span * scale) / 2 - (cx - span / 2) * scale;
             double offsetY = (height - span * scale) / 2 - (cy - span / 2) * scale;
             DrawTiles(width, height, cx, cy, scale);
@@ -104,10 +178,21 @@ namespace Xenvious
             for (int i = 0; i < points.Count; i++)
             {
                 var marker = _markers[i];
+                double x = points[i].X * scale + offsetX, y = points[i].Y * scale + offsetY;
+                if (x < -10 || y < -10 || x > width + 10 || y > height + 10)
+                    continue;
                 var dot = new Ellipse { Width = marker.Size, Height = marker.Size, Fill = marker.Fill };
-                Canvas.SetLeft(dot, points[i].X * scale + offsetX - marker.Size / 2);
-                Canvas.SetTop(dot, points[i].Y * scale + offsetY - marker.Size / 2);
-                _dots.Children.Add(dot);
+                FrameworkElement element = dot;
+                if (marker.Tip != null)
+                {
+                    // A few pixels around the dot catch the mouse too.
+                    double hit = Math.Max(marker.Size, 10);
+                    element = new Border { Width = hit, Height = hit, Background = Brushes.Transparent, Child = dot, ToolTip = marker.Tip };
+                    ToolTipService.SetInitialShowDelay(element, 0);
+                }
+                Canvas.SetLeft(element, x - element.Width / 2);
+                Canvas.SetTop(element, y - element.Height / 2);
+                _dots.Children.Add(element);
             }
         }
 
@@ -119,6 +204,7 @@ namespace Xenvious
             double kx = (step.X - origin.X) / 1000, ky = (step.Y - origin.Y) / 1000;
             if (kx <= 0 || ky <= 0)
                 return;
+            _lastPixelsPerMetre = scale * kx;
             double worldX = (surfaceX - origin.X) / kx, worldY = -(surfaceY - origin.Y) / ky;
             SatelliteTiles.Draw(_tiles, width, height, worldX, worldY, scale * kx, 0);
         }
