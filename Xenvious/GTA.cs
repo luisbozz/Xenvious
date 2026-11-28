@@ -976,6 +976,7 @@ namespace Xenvious
                     public static long lbs = 0;
                     public static long lcbs2 = 0;
                     public static long lcbs3 = 0;
+                    public static long lcbs4 = 0;
                     public static long air = 0;
                     public static long dir = 0;
                     public static long cmp = 0;

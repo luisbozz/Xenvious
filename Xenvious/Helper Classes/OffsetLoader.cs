@@ -449,6 +449,7 @@ namespace Xenvious
             GTA.Offsets.Editor.Locations.lbs = d.OFFSETS.goto_lbs;
             GTA.Offsets.Editor.Locations.lcbs2 = d.OFFSETS.goto_lcbs2;
             GTA.Offsets.Editor.Locations.lcbs3 = d.OFFSETS.goto_lcbs3;
+            GTA.Offsets.Editor.Locations.lcbs4 = d.OFFSETS.goto_lcbs4;
             GTA.Offsets.Editor.Locations.air = d.OFFSETS.goto_air;
             GTA.Offsets.Editor.Locations.dir = d.OFFSETS.goto_dir;
             GTA.Offsets.Editor.Locations.cmp = d.OFFSETS.goto_cmp;
@@ -659,6 +660,7 @@ namespace Xenvious
 
             GTA.Offsets.Editor.Race.Checkpoints.chs = d.OFFSETS.cps_chs;
             GTA.Offsets.Editor.Race.Checkpoints.chs2 = d.OFFSETS.cps_chs2;
+            GTA.Offsets.Editor.Race.Checkpoints.cpwwt = d.OFFSETS.cps_cpwwt;
             GTA.Offsets.Editor.Race.Checkpoints.chh = d.OFFSETS.cps_chh;
             GTA.Offsets.Editor.Race.Checkpoints.locx = d.OFFSETS.cps_locx;
             GTA.Offsets.Editor.Race.Checkpoints.locy = d.OFFSETS.cps_locy;
