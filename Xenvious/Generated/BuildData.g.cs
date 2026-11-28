@@ -1023,6 +1023,7 @@ namespace Xenvious
             public long apeds;
             public long geard;
             public long tmrph;
+            public long tmrph_NEXT;
             public long tmtsr;
             public long dtn;
             public long cposr;
@@ -2214,6 +2215,7 @@ namespace Xenvious
                     case "apeds": return apeds;
                     case "geard": return geard;
                     case "tmrph": return tmrph;
+                    case "tmrph_next": return tmrph_NEXT;
                     case "tmtsr": return tmtsr;
                     case "dtn": return dtn;
                     case "cposr": return cposr;

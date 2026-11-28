@@ -483,8 +483,10 @@ namespace Xenvious
             var tiles = new UniformGrid { Columns = 2, Margin = new Thickness(0, 0, -6, 6) };
             var sphere = Tile(T("sphere", "Sphere"), "M5,10 A8,8 0 1 1 21,10 A8,8 0 1 1 5,10 M5,10 A8,3 0 1 0 21,10");
             var box = Tile(T("zs_boxrot", "Box"), "M8,3 L24,8 L20,19 L4,14 Z");
-            sphere.Click += (_, __) => { WriteInt(PlayAreas.Type, 0); ShowShape(0); };
-            box.Click += (_, __) => { WriteInt(PlayAreas.Type, 1); ShowShape(1); };
+            // The controller tests the radius before the width, so a box that kept its old radius
+            // stayed a sphere in game; switching clears the other shape's size.
+            sphere.Click += (_, __) => { WriteInt(PlayAreas.Type, 0); WriteFloat(PlayAreas.Width, 0); _width.Text = "0"; ShowShape(0); };
+            box.Click += (_, __) => { WriteInt(PlayAreas.Type, 1); WriteFloat(PlayAreas.Radius, 0); _radius.Text = "0"; ShowShape(1); };
             tiles.Children.Add(sphere);
             tiles.Children.Add(box);
             body.Children.Add(tiles);

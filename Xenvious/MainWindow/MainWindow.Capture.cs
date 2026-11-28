@@ -60,7 +60,7 @@ namespace Xenvious
             {
                 if (ddcaptureteamno.SelectedIndex == 0)
                 {
-                    tbcapturetext.Text = new Global(GTA.Offsets.Editor.txt0 + ddcapturetexts.SelectedIndex * GTA.Offsets.Editor.NEXT_txt + ddcaptureteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT + ddcaptureno.SelectedIndex * GTA.Offsets.Editor.txt_NEXT).GetString();
+                    tbcapturetext.Text = new Global(GTA.Offsets.Editor.txt0 + CaptureTextSlot(ddcapturetexts.SelectedIndex) * GTA.Offsets.Editor.NEXT_txt + ddcaptureteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT + ddcaptureno.SelectedIndex * GTA.Offsets.Editor.txt_NEXT).GetString();
                 }
                 else
                 {
@@ -70,7 +70,7 @@ namespace Xenvious
                     }
                     else
                     {
-                        tbcapturetext.Text = new Global(GTA.Offsets.Editor.txt0 + ddcapturetexts.SelectedIndex * GTA.Offsets.Editor.NEXT_txt + ddcaptureteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT + ddcaptureno.SelectedIndex * GTA.Offsets.Editor.txt_NEXT).GetString();
+                        tbcapturetext.Text = new Global(GTA.Offsets.Editor.txt0 + CaptureTextSlot(ddcapturetexts.SelectedIndex) * GTA.Offsets.Editor.NEXT_txt + ddcaptureteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT + ddcaptureno.SelectedIndex * GTA.Offsets.Editor.txt_NEXT).GetString();
                     }
                 }
 
@@ -94,7 +94,7 @@ namespace Xenvious
                 {
                     if (ddcaptureteamno.SelectedIndex == 0)
                     {
-                        new Global(GTA.Offsets.Editor.txt0 + ddcapturetexts.SelectedIndex * GTA.Offsets.Editor.NEXT_txt + ddcaptureteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT + ddcaptureno.SelectedIndex * GTA.Offsets.Editor.txt_NEXT).SetString(tbcapturetext.Text);
+                        new Global(GTA.Offsets.Editor.txt0 + CaptureTextSlot(ddcapturetexts.SelectedIndex) * GTA.Offsets.Editor.NEXT_txt + ddcaptureteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT + ddcaptureno.SelectedIndex * GTA.Offsets.Editor.txt_NEXT).SetString(tbcapturetext.Text);
                     }
                     else
                     {
@@ -104,7 +104,7 @@ namespace Xenvious
                         }
                         else
                         {
-                            new Global(GTA.Offsets.Editor.txt0 + ddcapturetexts.SelectedIndex * GTA.Offsets.Editor.NEXT_txt + ddcaptureteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT + ddcaptureno.SelectedIndex * GTA.Offsets.Editor.txt_NEXT).SetString(tbcapturetext.Text);
+                            new Global(GTA.Offsets.Editor.txt0 + CaptureTextSlot(ddcapturetexts.SelectedIndex) * GTA.Offsets.Editor.NEXT_txt + ddcaptureteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT + ddcaptureno.SelectedIndex * GTA.Offsets.Editor.txt_NEXT).SetString(tbcapturetext.Text);
                         }
                     }
                 }
@@ -154,7 +154,7 @@ namespace Xenvious
                 {
                     if (ddcaptureteamno.SelectedIndex == 0)
                     {
-                        tbcapturetext.Text = new Global(GTA.Offsets.Editor.txt0 + ddcapturetexts.SelectedIndex * GTA.Offsets.Editor.NEXT_txt + ddcaptureteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT + ddcaptureno.SelectedIndex * GTA.Offsets.Editor.txt_NEXT).GetString();
+                        tbcapturetext.Text = new Global(GTA.Offsets.Editor.txt0 + CaptureTextSlot(ddcapturetexts.SelectedIndex) * GTA.Offsets.Editor.NEXT_txt + ddcaptureteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT + ddcaptureno.SelectedIndex * GTA.Offsets.Editor.txt_NEXT).GetString();
                     }
                     else
                     {
@@ -164,7 +164,7 @@ namespace Xenvious
                         }
                         else
                         {
-                            tbcapturetext.Text = new Global(GTA.Offsets.Editor.txt0 + ddcapturetexts.SelectedIndex * GTA.Offsets.Editor.NEXT_txt + ddcaptureteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT + ddcaptureno.SelectedIndex * GTA.Offsets.Editor.txt_NEXT).GetString();
+                            tbcapturetext.Text = new Global(GTA.Offsets.Editor.txt0 + CaptureTextSlot(ddcapturetexts.SelectedIndex) * GTA.Offsets.Editor.NEXT_txt + ddcaptureteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT + ddcaptureno.SelectedIndex * GTA.Offsets.Editor.txt_NEXT).GetString();
                         }
                     }
 
@@ -543,6 +543,13 @@ namespace Xenvious
 
 
 
+        // The dropdown lists the text slots 0-4 in order, but its last entry, Blip, is slot 7
+        // (f_16620, CTF_OTXT_BLIP in fm_capture_creator); slot 5 is the second ticker name.
+        private static int CaptureTextSlot(int entry)
+        {
+            return entry == 5 ? 7 : entry;
+        }
+
         public static void force_settextfunc()
         {
 
@@ -553,19 +560,19 @@ namespace Xenvious
                 new Global(GTA.Offsets.Editor.txt0 + 2 * GTA.Offsets.Editor.NEXT_txt + 1 * GTA.Offsets.Editor.team_NEXT).SetString(capturetext[2][0]);
                 new Global(GTA.Offsets.Editor.txt0 + 3 * GTA.Offsets.Editor.NEXT_txt + 1 * GTA.Offsets.Editor.team_NEXT).SetString(capturetext[3][0]);
                 new Global(GTA.Offsets.Editor.txt0 + 4 * GTA.Offsets.Editor.NEXT_txt + 1 * GTA.Offsets.Editor.team_NEXT).SetString(capturetext[4][0]);
-                new Global(GTA.Offsets.Editor.txt0 + 5 * GTA.Offsets.Editor.NEXT_txt + 1 * GTA.Offsets.Editor.team_NEXT).SetString(capturetext[5][0]);
+                new Global(GTA.Offsets.Editor.txt0 + CaptureTextSlot(5) * GTA.Offsets.Editor.NEXT_txt + 1 * GTA.Offsets.Editor.team_NEXT).SetString(capturetext[5][0]);
                 new Global(GTA.Offsets.Editor.txt0 + 0 * GTA.Offsets.Editor.NEXT_txt + 2 * GTA.Offsets.Editor.team_NEXT).SetString(capturetext[0][1]);
                 new Global(GTA.Offsets.Editor.txt0 + 1 * GTA.Offsets.Editor.NEXT_txt + 2 * GTA.Offsets.Editor.team_NEXT).SetString(capturetext[1][1]);
                 new Global(GTA.Offsets.Editor.txt0 + 2 * GTA.Offsets.Editor.NEXT_txt + 2 * GTA.Offsets.Editor.team_NEXT).SetString(capturetext[2][1]);
                 new Global(GTA.Offsets.Editor.txt0 + 3 * GTA.Offsets.Editor.NEXT_txt + 2 * GTA.Offsets.Editor.team_NEXT).SetString(capturetext[3][1]);
                 new Global(GTA.Offsets.Editor.txt0 + 4 * GTA.Offsets.Editor.NEXT_txt + 2 * GTA.Offsets.Editor.team_NEXT).SetString(capturetext[4][1]);
-                new Global(GTA.Offsets.Editor.txt0 + 5 * GTA.Offsets.Editor.NEXT_txt + 2 * GTA.Offsets.Editor.team_NEXT).SetString(capturetext[5][1]);
+                new Global(GTA.Offsets.Editor.txt0 + CaptureTextSlot(5) * GTA.Offsets.Editor.NEXT_txt + 2 * GTA.Offsets.Editor.team_NEXT).SetString(capturetext[5][1]);
                 new Global(GTA.Offsets.Editor.txt0 + 0 * GTA.Offsets.Editor.NEXT_txt + 3 * GTA.Offsets.Editor.team_NEXT).SetString(capturetext[0][2]);
                 new Global(GTA.Offsets.Editor.txt0 + 1 * GTA.Offsets.Editor.NEXT_txt + 3 * GTA.Offsets.Editor.team_NEXT).SetString(capturetext[1][2]);
                 new Global(GTA.Offsets.Editor.txt0 + 2 * GTA.Offsets.Editor.NEXT_txt + 3 * GTA.Offsets.Editor.team_NEXT).SetString(capturetext[2][2]);
                 new Global(GTA.Offsets.Editor.txt0 + 3 * GTA.Offsets.Editor.NEXT_txt + 3 * GTA.Offsets.Editor.team_NEXT).SetString(capturetext[3][2]);
                 new Global(GTA.Offsets.Editor.txt0 + 4 * GTA.Offsets.Editor.NEXT_txt + 3 * GTA.Offsets.Editor.team_NEXT).SetString(capturetext[4][2]);
-                new Global(GTA.Offsets.Editor.txt0 + 5 * GTA.Offsets.Editor.NEXT_txt + 3 * GTA.Offsets.Editor.team_NEXT).SetString(capturetext[5][2]);
+                new Global(GTA.Offsets.Editor.txt0 + CaptureTextSlot(5) * GTA.Offsets.Editor.NEXT_txt + 3 * GTA.Offsets.Editor.team_NEXT).SetString(capturetext[5][2]);
                 //Functions.Write.writebinarytoaddy(3, addr);
             }
         }

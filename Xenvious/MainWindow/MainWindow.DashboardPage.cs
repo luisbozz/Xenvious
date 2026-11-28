@@ -206,11 +206,14 @@ namespace Xenvious
             if (Functions.Read.isLTS() && (rounds < 1 || rounds > MaxLTSRounds(new Global(GTA.Offsets.Editor.tnum).Get<int>())))
                 return;
 
-            string temp = (rounds - (Functions.Read.isMission() ? 0 : 1)).ToString();
+            // Missions and deathmatches keep their rounds in numRounds (DM saves it as dmRND);
+            // races keep laps - 1. The race lap field does nothing in a deathmatch.
+            bool roundsField = Functions.Read.isMission() || Functions.Read.isDeathmatch();
+            string temp = (rounds - (roundsField ? 0 : 1)).ToString();
 
             if (IsValidInt(temp, false))
             {
-                new Global(Functions.Read.isMission() ? GTA.Offsets.Editor.numRounds : GTA.Offsets.Editor.Race.Checkpoints.lap).SetInt(temp);
+                new Global(roundsField ? GTA.Offsets.Editor.numRounds : GTA.Offsets.Editor.Race.Checkpoints.lap).SetInt(temp);
             }
         }
 
@@ -643,7 +646,8 @@ namespace Xenvious
             {
                 new Global(GTA.Offsets.Editor.adverm).SetInt(0);
                 new Global(GTA.Offsets.Editor.cordmbs).SetInt(0);
-                new Global(GTA.Offsets.Editor.turgudm).SetInt(0);
+                // -1 is off; 0 means turret rockets without cooldown.
+                new Global(GTA.Offsets.Editor.turgudm).SetInt(-1);
             }
 
         }
