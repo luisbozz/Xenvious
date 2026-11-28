@@ -6133,7 +6133,7 @@
                                                                                                 <ColumnDefinition Width="46"/>
                                                                                             </Grid.ColumnDefinitions>
                                                                                             <TextBlock Style="{StaticResource FormLabel}" Text="{Binding Translation[enablembs], FallbackValue='Enable Menubs Settings'}"/>
-                                                                                            <CheckBox x:Name="cbmissionbeastenablembs" Checked="cbmissionbeastenablembs_Checked" Unchecked="cbmissionbeastenablembs_Checked" Grid.Column="1" Style="{StaticResource FormToggle}">
+                                                                                            <CheckBox x:Name="cbmissionbeastenablembs" Click="cbmissionbeastenablembs_Click" Grid.Column="1" Style="{StaticResource FormToggle}">
                                                                                             </CheckBox>
                                                                                         </Grid>
                                                                                         <Grid Style="{StaticResource FormRow}">

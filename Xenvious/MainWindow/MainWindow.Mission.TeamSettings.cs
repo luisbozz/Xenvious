@@ -233,9 +233,8 @@ namespace Xenvious
                     //Explode
                     if (!cbmissionexplodearea.IsFocused || ignore_focus)
                     {
-                        cbmissionexplodearea.IsChecked =
-                        (Functions.Read.checkbinary(8, GTA.Offsets.Editor.irbs4 + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT + ddmissionnrlno.SelectedIndex, cbmissionexplodearea) &&
-                        Functions.Read.checkbinary(7, GTA.Offsets.Editor.irbs4 + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT + ddmissionnrlno.SelectedIndex, cbmissionexplodearea)) ? true : false;
+                        // irbs4 bit 7 explodes out of bounds; bit 8 is "disable handbrake" and not part of it.
+                        Functions.Read.checkbinary(7, GTA.Offsets.Editor.irbs4 + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT + ddmissionnrlno.SelectedIndex, cbmissionexplodearea);
                     }
                     if (!tbmissionexplodeareatimer.IsFocused || ignore_focus) tbmissionexplodeareatimer.Text = new Global(GTA.Offsets.Editor.bdprt + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT + ddmissionnrlno.SelectedIndex).Get<int>().ToString();
 
@@ -359,8 +358,8 @@ namespace Xenvious
                     if (!tbmissionarmor.IsFocused || ignore_focus) tbmissionarmor.Text = new Global(GTA.Offsets.Editor.armr + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT + ddmissionnrlno.SelectedIndex).Get<int>().ToString();
                     if (!tbmissionfail_txt.IsFocused || ignore_focus) tbmissionfail_txt.Text = Encoding.UTF8.GetString(new Global(GTA.Offsets.Editor.fail_txt + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT + ddmissionnrlno.SelectedIndex * GTA.Offsets.Editor.txt_NEXT).GetBytes(80));
                     if (!tbmissionvss.IsFocused || ignore_focus) tbmissionvss.Text = Encoding.UTF8.GetString(new Global(GTA.Offsets.Editor.vss + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT + ddmissionnrlno.SelectedIndex * GTA.Offsets.Editor.txt_NEXT).GetBytes(80));
-                    if (!cbmissionvehrsp.IsFocused || ignore_focus) Functions.Read.checkbinary(ddmissionnrlno.SelectedIndex, GTA.Offsets.Editor.vehrsp, cbmissionvehrsp);
-                    if (!cbmissionb2pa.IsFocused || ignore_focus) Functions.Read.checkbinary(ddmissionnrlno.SelectedIndex, GTA.Offsets.Editor.boud, cbmissionb2pa);
+                    if (!cbmissionvehrsp.IsFocused || ignore_focus) Functions.Read.checkbinary(ddmissionnrlno.SelectedIndex, GTA.Offsets.Editor.vehrsp + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT, cbmissionvehrsp);
+                    if (!cbmissionb2pa.IsFocused || ignore_focus) Functions.Read.checkbinary(ddmissionnrlno.SelectedIndex, GTA.Offsets.Editor.boud + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT, cbmissionb2pa);
                     if (!tbmissionmrtl.IsFocused || ignore_focus) tbmissionmrtl.Text = new Global(GTA.Offsets.Editor.mrtl + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT + ddmissionnrlno.SelectedIndex).Get<int>().ToString();
 
 
@@ -528,7 +527,6 @@ namespace Xenvious
         private void cbmissionexplodearea_Checked(object sender, RoutedEventArgs e)
         {
             Functions.Write.writebinary(7, GTA.Offsets.Editor.irbs4 + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT + ddmissionnrlno.SelectedIndex, cbmissionexplodearea);
-            Functions.Write.writebinary(8, GTA.Offsets.Editor.irbs4 + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT + ddmissionnrlno.SelectedIndex, cbmissionexplodearea);
         }
 
         private void missionexplodeareatimer_TextChanged(object sender, TextChangedEventArgs e)
@@ -1354,12 +1352,12 @@ namespace Xenvious
 
         private void cbmissionvehrsp_Checked(object sender, RoutedEventArgs e)
         {
-            Functions.Write.writebinary(ddmissionnrlno.SelectedIndex, GTA.Offsets.Editor.vehrsp, cbmissionvehrsp);
+            Functions.Write.writebinary(ddmissionnrlno.SelectedIndex, GTA.Offsets.Editor.vehrsp + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT, cbmissionvehrsp);
         }
 
         private void cbmissionb2pa_Checked(object sender, RoutedEventArgs e)
         {
-            Functions.Write.writebinary(ddmissionnrlno.SelectedIndex, GTA.Offsets.Editor.boud, cbmissionb2pa);
+            Functions.Write.writebinary(ddmissionnrlno.SelectedIndex, GTA.Offsets.Editor.boud + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT, cbmissionb2pa);
         }
 
         private void tbmissionshdtxt_TextChanged(object sender, TextChangedEventArgs e)
@@ -1368,12 +1366,13 @@ namespace Xenvious
                 new Global(GTA.Offsets.Editor.shdtxt + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT + ddmissionnrlno.SelectedIndex).SetInt(tbmissionshdtxt.Text);
         }
 
-        private void cbmissionbeastenablembs_Checked(object sender, RoutedEventArgs e)
+        // Click, not Checked: the page shows the box ticked only when all four bits are set, so
+        // writing on Checked/Unchecked would clear bits set elsewhere whenever it is shown.
+        private void cbmissionbeastenablembs_Click(object sender, RoutedEventArgs e)
         {
-            Functions.Read.checkbinary(26, GTA.Offsets.Editor.menubs5, cbmissionbeastenablembs);
-            Functions.Read.checkbinary(23, GTA.Offsets.Editor.menubs5, cbmissionbeastenablembs);
-            Functions.Read.checkbinary(19, GTA.Offsets.Editor.menubs5, cbmissionbeastenablembs);
-            Functions.Read.checkbinary(2, GTA.Offsets.Editor.menubs5, cbmissionbeastenablembs);
+            bool on = cbmissionbeastenablembs.IsChecked == true;
+            foreach (int bit in new[] { 2, 19, 23, 26 })
+                Functions.Write.writebinary(bit, GTA.Offsets.Editor.menubs5, on);
         }
 
         private void tbmissionmrtl_TextChanged(object sender, TextChangedEventArgs e)
