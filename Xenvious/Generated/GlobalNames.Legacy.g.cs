@@ -591,6 +591,7 @@ namespace Xenvious
             ("cps_rdis", "Global_4718592.f_114364", ""),
             ("scene", "Global_4980736.f_71084[i]", ""),
             ("cps_bsted", "Global_4718592.f_197580", ""),
+            ("cps_bstol", "Global_4718592.f_197581", ""),
             ("cps_iprem", "Global_4718592.f_197324", ""),
             ("cps_retl", "Global_4718592.f_198623", ""),
             ("cps_cemx", "Global_4718592.f_198624", ""),

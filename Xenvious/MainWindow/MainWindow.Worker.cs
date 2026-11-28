@@ -372,6 +372,8 @@ namespace Xenvious
                                         Functions.Read.checkbinary(30, GTA.Offsets.Editor.menubs28, cbraceolomaxwl);
                                         Functions.Read.checkbinary(30, GTA.Offsets.Editor.menubs22, cbraceolohideweth);
                                         cbraceolohidecstveh.IsChecked = new Global(GTA.Offsets.Editor.rcvs).Get<int>() == 2 ? true : false;
+                                        RaceOptions.Bind(() => 0);
+                                        RaceOptions.Refresh();
                                     }
                                 }
                                 else if (EditPages.SelectedItem == PageVehicle)

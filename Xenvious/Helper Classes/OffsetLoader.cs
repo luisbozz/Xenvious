@@ -733,6 +733,7 @@ namespace Xenvious
             GTA.Offsets.Editor.Race.Checkpoints.clbs = d.OFFSETS.cps_clbs;
             GTA.Offsets.Editor.Race.Checkpoints.iprem = d.OFFSETS.cps_iprem;
             GTA.Offsets.Editor.Race.Checkpoints.bsted = d.OFFSETS.cps_bsted;
+            GTA.Offsets.Editor.Race.Checkpoints.bstol = d.OFFSETS.cps_bstol;
             GTA.Offsets.Editor.Race.Checkpoints.retl = d.OFFSETS.cps_retl;
             GTA.Offsets.Editor.Race.Checkpoints.cemx = d.OFFSETS.cps_cemx;
             GTA.Offsets.Editor.Race.Checkpoints.cemn = d.OFFSETS.cps_cemn;

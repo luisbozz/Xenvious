@@ -44,12 +44,15 @@ namespace Xenvious
 
         public void Bind(Func<int> index) => _index = index;
 
+        /// <summary>Whether entry i exists; job-wide cards (one entry) override it.</summary>
+        protected virtual bool HasEntry(int i) => CountGlobal != 0 && i >= 0 && i < new Global(CountGlobal).Get<int>();
+
         protected static string T(string key, string fallback) => MainWindow.Instance?.TranslateOr(key, fallback) ?? fallback;
 
         public void Refresh(bool force = false)
         {
             int i = _index();
-            bool ready = Ready && CountGlobal != 0 && i >= 0 && i < new Global(CountGlobal).Get<int>();
+            bool ready = Ready && HasEntry(i);
             IsEnabled = ready;
             if (!ready)
             {

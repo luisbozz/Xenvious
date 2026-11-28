@@ -222,6 +222,7 @@
     <Compile Include="Controls\VehicleOptionsCard.cs" />
     <Compile Include="Controls\PedOptionsCard.cs" />
     <Compile Include="Controls\ZoneOptionsCard.cs" />
+    <Compile Include="Controls\RaceOptionsCard.cs" />
     <Compile Include="Controls\ObjectOptionsCard.cs" />
     <Compile Include="Controls\LocationOptionsCard.cs" />
     <Compile Include="Controls\PropOptionsCard.cs" />

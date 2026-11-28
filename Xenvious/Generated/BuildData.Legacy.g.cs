@@ -727,6 +727,7 @@ namespace Xenvious
             d.OFFSETS.cps_rdis = 4832956;
             d.OFFSETS.scene = 5051821;
             d.OFFSETS.cps_bsted = 4916172;
+            d.OFFSETS.cps_bstol = 4916173;
             d.OFFSETS.cps_iprem = 4915916;
             d.OFFSETS.cps_retl = 4917215;
             d.OFFSETS.cps_cemx = 4917216;

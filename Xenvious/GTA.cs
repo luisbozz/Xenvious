@@ -1291,6 +1291,7 @@ namespace Xenvious
                         public static long cshr = 0;
                         public static long iprem = 0;
                         public static long bsted = 0;
+                        public static long bstol = 0;
                         public static long retl = 0;
                         public static long cemx = 0;
                         public static long cemn = 0;

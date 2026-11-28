@@ -828,6 +828,7 @@ namespace Xenvious
             public long cps_rdis;
             public long scene;
             public long cps_bsted;
+            public long cps_bstol;
             public long cps_iprem;
             public long cps_retl;
             public long cps_cemx;
@@ -2040,6 +2041,7 @@ namespace Xenvious
                     case "cps_rdis": return cps_rdis;
                     case "scene": return scene;
                     case "cps_bsted": return cps_bsted;
+                    case "cps_bstol": return cps_bstol;
                     case "cps_iprem": return cps_iprem;
                     case "cps_retl": return cps_retl;
                     case "cps_cemx": return cps_cemx;
