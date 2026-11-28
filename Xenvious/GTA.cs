@@ -2319,13 +2319,15 @@ namespace Xenvious
                 new IPLEntry.IPLEntryBit(0, GTA.Offsets.Editor.intop),
                 new IPLEntry.IPLEntryBit(4, GTA.Offsets.Editor.intop)
             });
+            // The controller loads v_franklinshouse / v_michael from iplop bits 6 / 5; intop bits 6 / 5
+            // are the Bunker and the Union Depository.
             public static IPLEntry Franklin = new IPLEntry("Franklins House", GTA.Location.Other.FRANKLIN, new List<IPLEntry.IPLEntryBit>
             {
-                new IPLEntry.IPLEntryBit(6, GTA.Offsets.Editor.intop)
+                new IPLEntry.IPLEntryBit(6, GTA.Offsets.Editor.iplop)
             });
             public static IPLEntry Michael = new IPLEntry("Michaels House", GTA.Location.Other.MICHEAL, new List<IPLEntry.IPLEntryBit>
             {
-                new IPLEntry.IPLEntryBit(5, GTA.Offsets.Editor.intop)
+                new IPLEntry.IPLEntryBit(5, GTA.Offsets.Editor.iplop)
             });
             public static IPLEntry RockClub = new IPLEntry("Rockclub", GTA.Location.Other.ROCKCLUB, new List<IPLEntry.IPLEntryBit>
             {
@@ -2362,7 +2364,8 @@ namespace Xenvious
             public static IPLEntry IAA = new IPLEntry("IAA Base", GTA.Location.Other.IAA_OFFICE, new List<IPLEntry.IPLEntryBit>
             {
                 new IPLEntry.IPLEntryBit(14, GTA.Offsets.Editor.iplop),
-                new IPLEntry.IPLEntryBit(11, GTA.Offsets.Editor.intop),
+                // intop2 bit 11 adds the IAA cover points; intop bit 11 is Silo 01.
+                new IPLEntry.IPLEntryBit(11, GTA.Offsets.Editor.intop2),
                 new IPLEntry.IPLEntryBit(8, GTA.Offsets.Editor.intop)
             });
             public static IPLEntry FIB = new IPLEntry("FIB", GTA.Location.Other.FIB_Floor_Top, new List<IPLEntry.IPLEntryBit>
