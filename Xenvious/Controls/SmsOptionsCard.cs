@@ -104,9 +104,9 @@ namespace Xenvious
                 Toggle(label, on => { Sms.SetBit(GTA.Offsets.Editor.SMS.smstl, i, 0, on); Refresh(true); }),
                 T("sms_label_help", "The message box then holds a label such as a Rockstar text name, and the game shows its text in the player's language."));
             if (label)
-                Row(T("sms_date", "Add the date"),
+                Row(T("sms_date", "Add a safe combination"),
                     Toggle(Sms.Get(GTA.Offsets.Editor.SMS.smsei, i) == 1, on => Sms.Set(GTA.Offsets.Editor.SMS.smsei, i, on ? 1 : 0)),
-                    T("sms_date_help", "Puts today's date (dd-mm-yy) into the label's text. 2020 mission controller only."));
+                    T("sms_date_help", "Appends three random numbers from 1 to 98 as xx-xx-xx (a safe combination) to the label's text. Works in the 2020 and v3 mission controllers."));
 
             var flag = new ComboBox { Height = 28 };
             flag.Items.Add(new ComboBoxItem { Content = T("sms_off", "off"), Tag = -1 });

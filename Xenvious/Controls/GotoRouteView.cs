@@ -38,7 +38,7 @@ namespace Xenvious
             (2, "gr_f_combat", "Combat goto"),
             (1, "gr_f_cover", "Cover only"),
             (0, "gr_f_exit", "Exit vehicle"),
-            (5, "gr_f_slow", "Slow at destination"),
+            (5, "gr_f_slow", "Don't slow down at destination"),
             (14, "gr_f_idle", "Idle while waiting"),
         };
 

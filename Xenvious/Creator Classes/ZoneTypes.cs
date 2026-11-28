@@ -56,7 +56,7 @@ namespace Xenvious
             T(17, "player", "No running", "Players cannot run in the zone. Value 1 is the move speed (0.1 to 4).", "zt_value_movespeed", "Move speed"), // BLOCK_RUNNING
             T(18, "player", "No weapons", "Players cannot use weapons in the zone."), // BLOCK_WEAPONS
             T(19, "air", "Open parachute", "Opens the parachute in free fall.", "zt_value_value", "Value 1"), // AUTO_PARACHUTE
-            T(20, "player", "Spawn protection", "Protects the spawn area of a team. Value 1 is the team (1 to 4).", "zt_value_team", "Team"), // SPAWN_PROTECTION
+            T(20, "player", "Spawn protection", "Protects the spawn area of a team. Value 1 is the team (0 = team 1 to 3 = team 4).", "zt_value_team", "Team"), // SPAWN_PROTECTION
             T(21, "player", "Show player on map", "Players in the zone are shown on the map."), // BLIP_PLAYER
             T(22, "npc", "Alert NPCs", "NPCs are alerted when a player enters the zone."), // ALERT_PEDS
             T(23, "veh", "Air drag", "Changes the air drag of the player's vehicle. Value 1 is the factor (0.5 to 15, 1 is normal).", "zt_value_drag", "Drag factor"), // SET_AIR_DRAG_MULTIPLIER
@@ -122,7 +122,7 @@ namespace Xenvious
             T(83, "veh", "Clear vehicles", "Removes vehicles from the zone."),
             T(86, "veh", "Block personal vehicles", "Players cannot use or call in their personal vehicles in the zone."),
             T(87, "npc", "Team aggro zone", "Actors with this zone in their team aggro options turn hostile when players enter it."),
-            T(88, "player", "Teleport", "Moves players who enter the zone to the place linked in value 3."),
+            T(88, "player", "Interaction zone", "Shows the help text in value 3 (a mission string) inside the zone. A button press sets the flag in value 1 and clears the one in value 2."),
             T(91, "player", "Radar zoom", "Zooms the radar out while a player is in the zone.", "zt_value_zoom", "Zoom (%)"),
             T(95, "npc", "Combat mobility zone", "Actors stay in this zone while they fight; link it in the actor's combat options."),
             T(96, "npc", "Block ambient population", "Blocks ambient peds, traffic and animals from spawning in the zone (bits 5, 6, 7 of znbs3)."),
