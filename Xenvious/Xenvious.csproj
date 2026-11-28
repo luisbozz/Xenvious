@@ -218,6 +218,10 @@
     <Compile Include="Controls\ObjectTransformCard.cs" />
     <Compile Include="Controls\DPropOptionsCard.cs" />
     <Compile Include="Controls\EntityOptionsCard.cs" />
+    <Compile Include="Controls\TableOptionsCard.cs" />
+    <Compile Include="Controls\VehicleOptionsCard.cs" />
+    <Compile Include="Controls\ObjectOptionsCard.cs" />
+    <Compile Include="Controls\LocationOptionsCard.cs" />
     <Compile Include="Controls\PropOptionsCard.cs" />
     <Compile Include="Controls\SmsOptionsCard.cs" />
     <Compile Include="Controls\OnlineTestView.cs" />

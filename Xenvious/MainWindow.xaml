@@ -3211,6 +3211,7 @@
                                                                         </Grid>
                                                                     </StackPanel>
                                                                 </local:SectionCard>
+                                                                <local:VehicleOptionsCard x:Name="VehOptions" Margin="0,0,0,12"/>
                                                                 <local:SectionCard x:Name="VehAdvancedCard" Title="{Binding Translation[advanced], FallbackValue=Advanced}" IsExpanded="False"
                                                                                    Icon="M12,9 A3,3 0 1 0 12,15 A3,3 0 1 0 12,9 M12,2 L12,5 M12,19 L12,22 M2,12 L5,12 M19,12 L22,12 M4.9,4.9 L7,7 M17,17 L19.1,19.1 M4.9,19.1 L7,17 M17,7 L19.1,4.9">
                                                                     <StackPanel>
@@ -7590,6 +7591,7 @@
                                                                                     </Expander>
                                                                                 </Border>
                                                                             </StackPanel>
+                                                                            <local:LocationOptionsCard x:Name="GotoOptions"/>
                                                                         </local:MasonryPanel>
                                                                     </ScrollViewer>
                                                                 </DockPanel>
@@ -9277,6 +9279,7 @@
                                                                                 </Expander>
                                                                             </Border>
                                                                         </StackPanel>
+                                                                        <local:ObjectOptionsCard x:Name="ObjOptions"/>
                                                                     </local:MasonryPanel>
                                                                 </ScrollViewer>
                                                             </DockPanel>

@@ -331,6 +331,8 @@ namespace Xenvious
         public void GetCaptureObj(bool ignore_focus = false)
         {
             int index = ddobjno.SelectedIndex;
+            ObjOptions.Bind(() => ddobjno.SelectedIndex);
+            ObjOptions.Refresh(ignore_focus);
 
             Btnobjgetloc.IsEnabled = index < 0 ? false : true;
             Btnobjrotchain.IsEnabled = index < 0 ? false : true;

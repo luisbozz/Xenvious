@@ -175,6 +175,8 @@ namespace Xenvious
             {
                 _vehLoading = wasLoading;
             }
+            VehOptions.Bind(() => ddvehno.SelectedIndex);
+            VehOptions.Refresh(ignore_focus);
         }
 
         private void ReadVehicle(bool skipcategorymodel, bool ignore_focus)

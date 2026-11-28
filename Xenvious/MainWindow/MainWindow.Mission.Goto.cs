@@ -17,6 +17,8 @@ namespace Xenvious
         public void GetGoto()
         {
             int index = ddgotono.SelectedIndex;
+            GotoOptions.Bind(() => ddgotono.SelectedIndex);
+            GotoOptions.Refresh();
 
             Btngotogetstart.IsEnabled = index < 0 ? false : true;
             Btngotogetend.IsEnabled = index < 0 ? false : true;
