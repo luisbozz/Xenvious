@@ -571,6 +571,10 @@ namespace Xenvious
             d.OFFSETS.actor_pbs13 = 5074486;
             d.OFFSETS.actor_pbs14 = 5074487;
             d.OFFSETS.actor_pbs15 = 5074488;
+            d.OFFSETS.actor_pbs17 = 5074490;
+            d.OFFSETS.actor_pbs21 = 5074494;
+            d.OFFSETS.actor_pbs22 = 5074495;
+            d.OFFSETS.actor_pbs23 = 5074496;
             d.OFFSETS.actor_pbs25 = 5074498;
             d.OFFSETS.actor_psort = 5074651;
             d.OFFSETS.actor_pcash = 5074647;

@@ -1102,6 +1102,10 @@ namespace Xenvious
                     public static long pbs13 = 0;
                     public static long pbs14 = 0;
                     public static long pbs15 = 0;
+                    public static long pbs17 = 0;
+                    public static long pbs21 = 0;
+                    public static long pbs22 = 0;
+                    public static long pbs23 = 0;
                     public static long pbs25 = 0;   // bit 13 + team: mission critical "Auto"
                     public static long psort = 0;
                     public static long pcash = 0;

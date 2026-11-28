@@ -8637,6 +8637,7 @@
                                                                     </Expander>
                                                                 </Border>
                                                             </StackPanel>
+                                                            <local:PedOptionsCard x:Name="PedOptions"/>
                                                         </local:MasonryPanel>
                                                     </ScrollViewer>
                                                 </DockPanel>

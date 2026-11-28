@@ -47,6 +47,8 @@ namespace Xenvious
         public void GetActorValues(bool skipcategorymodel = false, bool ignore_focus = false)
         {
             int index = ddactorno.SelectedIndex;
+            PedOptions.Bind(() => ddactorno.SelectedIndex);
+            PedOptions.Refresh(ignore_focus);
 
             ddactormodelswicther.IsEnabled = index < 0 ? false : true;
             Btnactorgetloc.IsEnabled = index < 0 ? false : true;

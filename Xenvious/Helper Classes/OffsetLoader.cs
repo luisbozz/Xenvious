@@ -570,6 +570,10 @@ namespace Xenvious
             GTA.Offsets.Editor.Actor.pbs13 = d.OFFSETS.actor_pbs13;
             GTA.Offsets.Editor.Actor.pbs14 = d.OFFSETS.actor_pbs14;
             GTA.Offsets.Editor.Actor.pbs15 = d.OFFSETS.actor_pbs15;
+            GTA.Offsets.Editor.Actor.pbs17 = d.OFFSETS.actor_pbs17;
+            GTA.Offsets.Editor.Actor.pbs21 = d.OFFSETS.actor_pbs21;
+            GTA.Offsets.Editor.Actor.pbs22 = d.OFFSETS.actor_pbs22;
+            GTA.Offsets.Editor.Actor.pbs23 = d.OFFSETS.actor_pbs23;
             GTA.Offsets.Editor.Actor.pbs25 = d.OFFSETS.actor_pbs25;
             GTA.Offsets.Editor.Actor.psort = d.OFFSETS.actor_psort;
             GTA.Offsets.Editor.Actor.pcash = d.OFFSETS.actor_pcash;

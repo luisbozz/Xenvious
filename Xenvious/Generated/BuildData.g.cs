@@ -672,6 +672,10 @@ namespace Xenvious
             public long actor_pbs13;
             public long actor_pbs14;
             public long actor_pbs15;
+            public long actor_pbs17;
+            public long actor_pbs21;
+            public long actor_pbs22;
+            public long actor_pbs23;
             public long actor_pbs25;
             public long actor_psort;
             public long actor_pcash;
@@ -1880,6 +1884,10 @@ namespace Xenvious
                     case "actor_pbs13": return actor_pbs13;
                     case "actor_pbs14": return actor_pbs14;
                     case "actor_pbs15": return actor_pbs15;
+                    case "actor_pbs17": return actor_pbs17;
+                    case "actor_pbs21": return actor_pbs21;
+                    case "actor_pbs22": return actor_pbs22;
+                    case "actor_pbs23": return actor_pbs23;
                     case "actor_pbs25": return actor_pbs25;
                     case "actor_psort": return actor_psort;
                     case "actor_pcash": return actor_pcash;
