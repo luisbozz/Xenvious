@@ -8060,7 +8060,7 @@
                                                                                 <ColumnDefinition Width="*"/>
                                                                                 <ColumnDefinition Width="46"/>
                                                                             </Grid.ColumnDefinitions>
-                                                                            <TextBlock Style="{StaticResource FormLabel}" Text="{Binding Translation[actordiw], FallbackValue=Doesn't die in water}" IsEnabled="{Binding ElementName=cbactordiw, Path=IsEnabled}"/>
+                                                                            <TextBlock Style="{StaticResource FormLabel}" Text="{Binding Translation[actordiw], FallbackValue='Does not die in water'}" IsEnabled="{Binding ElementName=cbactordiw, Path=IsEnabled}"/>
                                                                             <CheckBox x:Name="cbactordiw" Checked="cbactordiw_Checked" Unchecked="cbactordiw_Checked" IsEnabled="False" Grid.Column="1" Style="{StaticResource FormToggle}"/>
                                                                         </Grid>
                                                                         <Grid Style="{StaticResource FormRow}">
