@@ -49,9 +49,29 @@ namespace Xenvious
                 Props.model, Props.prpbs, Props.prpbs2, Props.prpatn, Props.prpasn, Props.prpsgg, Props.prpssg, Props.prplod, Props.prpclc, Props.prpclcr,
                 Props.prpscr0_, Props.prpscr1_, Props.prpscr2_, Props.prpscr3_, Props.aldel, Props.alsnd, Props.alteam, Props.flvfx, Props.flcl, Props.prpcl,
                 Props.pprst, Props.sndid, Props.sndtri, Props.sndlmt, Props.trtact, Props.fwTeam, Props.ptfxst, Props.updtime, Props.upddel,
+                F.prpSlRl, F.prpSlTm, F.prpSlSd, F.prpSlPr, F.prpAOPR, F.prpAAOPR, F.prpLOT, F.prpLOI, F.pci, F.ptfxcpt, F.agIDpp,
             };
-            long[] watchedFloat = { Props.trppd, Props.ttph, Props.fwTSize, Props.fwTPos, Props.fwTPos + 1, Props.fwTPos + 2, Props.ptfxtr, Props.updatez };
+            long[] watchedFloat = { Props.trppd, Props.ttph, Props.fwTSize, Props.fwTPos, Props.fwTPos + 1, Props.fwTPos + 2, Props.ptfxtr, Props.updatez,
+                F.prpSlSp, F.prpSlVc, F.prpSlVc + 1, F.prpSlVc + 2 };
             return string.Join("|", watched.Select(f => GetInt(f, i))) + "|" + string.Join("|", watchedFloat.Select(f => GetFloat(f, i)));
+        }
+
+        // Fields added for the options card (only the card uses them).
+        private static class F
+        {
+            public static long prpSlRl => GTA.Offsets.Editor.Props.prpSlRl;
+            public static long prpSlTm => GTA.Offsets.Editor.Props.prpSlTm;
+            public static long prpSlVc => GTA.Offsets.Editor.Props.prpSlVc;
+            public static long prpSlSp => GTA.Offsets.Editor.Props.prpSlSp;
+            public static long prpSlSd => GTA.Offsets.Editor.Props.prpSlSd;
+            public static long prpSlPr => GTA.Offsets.Editor.Props.prpSlPr;
+            public static long prpAOPR => GTA.Offsets.Editor.Props.prpAOPR;
+            public static long prpAAOPR => GTA.Offsets.Editor.Props.prpAAOPR;
+            public static long prpLOT => GTA.Offsets.Editor.Props.prpLOT;
+            public static long prpLOI => GTA.Offsets.Editor.Props.prpLOI;
+            public static long pci => GTA.Offsets.Editor.Props.pci;
+            public static long ptfxcpt => GTA.Offsets.Editor.Props.ptfxcpt;
+            public static long agIDpp => GTA.Offsets.Editor.Props.agIDpp;
         }
 
         private static class Props
@@ -120,6 +140,33 @@ namespace Xenvious
             BitRow(Props.prpbs2, i, 2, T("po_c2", "Can be tagged"), null);
             Row(T("po_lod", "Forced LOD distance"), IntBox(GetInt(Props.prplod, i), v => SetInt(Props.prplod, i, v)),
                 T("po_lod_help", "-1 = off. Set every frame in missions, over the render distance above."));
+            Row(T("po_aopr", "Appears at prerequisite"), IntBox(GetInt(F.prpAOPR, i), v => SetInt(F.prpAOPR, i, v)),
+                T("po_aopr_help", "-1 = off, 0-100 = prerequisite (mission flag). Until it is met the prop is invisible and has no collision. Mission controller v3 only."));
+            Row(T("po_pci", "Continuity ID"), IntBox(GetInt(F.pci, i), v => SetInt(F.pci, i, v)),
+                T("po_pci_help", "-1 = off. Remembers across a strand whether the prop was collected. Needs the mission's prop continuity; v3 only."));
+            Row(T("po_aggro", "Aggro indexes"), Bits10(F.agIDpp, i),
+                T("po_aggro_help", "Which alarm (aggro) indexes the prop's aggro conditions react to. None ticked = index 0. Mission controller v3 only."));
+
+            Group(T("po_g_slide", "Move or turn"));
+            Row(T("po_slrl", "From rule"), IntBox(GetInt(F.prpSlRl, i), v => SetInt(F.prpSlRl, i, v)),
+                T("po_slrl_help", "-1 = never. The prop moves once the team below reaches this rule (0 = rule 1). Mission controller v3 only."));
+            Row(T("po_tied_team", "Team"), TeamCombo(GetInt(F.prpSlTm, i), true, v => SetInt(F.prpSlTm, i, v)), null);
+            Row(T("po_slvc", "Offset (right, forward, up)"), Vec3(F.prpSlVc, i),
+                T("po_slvc_help", "In metres along the prop."));
+            Row(T("po_slsp", "Speed"), FloatBox(GetFloat(F.prpSlSp, i), v => SetFloat(F.prpSlSp, i, v)), T("po_slsp_help", "Default 1.35; slows down towards the end."));
+            Row(T("po_slsd", "Sound"), Combo(new[]
+            {
+                (-1, T("po_sl_none", "None")), (0, T("po_sl_garage", "Garage door")), (1, T("po_sl_fence", "Security fence")),
+                (2, T("po_sl_lift", "FIB lift")), (3, T("po_sl_lift2", "FIB lift (lift sound bank)")), (4, T("po_sl_hangar", "Carrier hangar door")),
+            }, GetInt(F.prpSlSd, i), v => SetInt(F.prpSlSd, i, v)), null);
+            Row(T("po_slpr", "Only with prerequisite"), IntBox(GetInt(F.prpSlPr, i), v => SetInt(F.prpSlPr, i, v)),
+                T("po_slpr_help", "-1 = none; otherwise the move also waits for this prerequisite."));
+
+            Group(T("po_g_loot", "Loot link"));
+            Row(T("po_lot", "Linked to"), Combo(new[] { (-1, T("po_sl_none", "None")), (2, T("po_lot_obj", "Object")), (5, T("po_lot_int", "Interactable")) },
+                GetInt(F.prpLOT, i), v => SetInt(F.prpLOT, i, v)),
+                T("po_lot_help", "Only for loot models; the prop disappears when the linked entry is looted. Mission controller v3 only."));
+            Row(T("po_loi", "Index"), IntBox(GetInt(F.prpLOI, i), v => SetInt(F.prpLOI, i, v)), T("po_loi_help", "Object 0-32 or interactable 0-60; -1 = none."));
 
             Group(T("po_g_colour", "Colour by rule"));
             int clc = GetInt(Props.prpclc, i);
@@ -149,6 +196,8 @@ namespace Xenvious
                 Row(T("po_alsnd", "Sound"), Combo(AlarmSounds(), GetInt(Props.alsnd, i), v => SetInt(Props.alsnd, i, v)), null);
                 Row(T("po_alteam", "Heard by"), TeamCombo(GetInt(Props.alteam, i), true, v => SetInt(Props.alteam, i, v)),
                     T("po_alteam_help", "The alarm only plays for players of this team."));
+                Row(T("po_aaopr", "Starts at prerequisite"), IntBox(GetInt(F.prpAAOPR, i), v => SetInt(F.prpAAOPR, i, v)),
+                    T("po_aaopr_help", "-1 = off, 0-100 = the sound waits for this prerequisite. Mission controller v3 only."));
                 BitRow(Props.prpbs2, i, 4, T("po_c4", "Only when a CCTV camera raises the alarm"), null);
             }
 
@@ -235,6 +284,8 @@ namespace Xenvious
                 Group(T("po_g_racefx", "Race effect"));
                 Row(T("po_ptfxst", "Effect"), Combo(RaceEffects(), GetInt(Props.ptfxst, i), v => SetInt(Props.ptfxst, i, v)), null);
                 Row(T("po_ptfxtr", "Trigger radius (m)"), FloatBox(GetFloat(Props.ptfxtr, i), v => SetFloat(Props.ptfxtr, i, v)), T("po_always", "0 = always."));
+                Row(T("po_ptfxcpt", "Fires at checkpoint"), IntBox(GetInt(F.ptfxcpt, i), v => SetInt(F.ptfxcpt, i, v)),
+                    T("po_ptfxcpt_help", "-1 = off; otherwise the effect fires when this checkpoint is passed, and the radius is not used."));
                 BitRow(Props.prpbs, i, 15, T("po_b15", "Fires for every racer"), T("po_b15_help", "Otherwise only for the leader."));
                 BitRow(Props.prpbs, i, 16, T("po_b16", "Fires on every lap"), T("po_b16_help", "Otherwise only on the last lap."));
             }
@@ -247,6 +298,20 @@ namespace Xenvious
                 Row(T("po_upddel", "Delay (ms)"), IntBox(GetInt(Props.upddel, i), v => SetInt(Props.upddel, i, v)), null);
                 BitRow(Props.prpbs2, i, 5, T("po_c5", "Turn the other way"), T("po_v1", "Oldest mission controller only."));
             }
+        }
+
+        // Aggro indexes 0-9 as small toggles.
+        private System.Windows.FrameworkElement Bits10(long field, int i)
+        {
+            var panel = new WrapPanel { MaxWidth = 260 };
+            for (int b = 0; b < 10; b++)
+            {
+                int bit = b;
+                var c = new CheckBox { Content = b.ToString(CultureInfo.CurrentCulture), IsChecked = Bit(field, i, b), Margin = new Thickness(0, 0, 8, 4) };
+                c.Click += (_, __) => SetBit(field, i, bit, c.IsChecked == true);
+                panel.Children.Add(c);
+            }
+            return panel;
         }
 
         private static IEnumerable<(int, string)> AlarmSounds()
