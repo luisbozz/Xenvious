@@ -283,7 +283,8 @@ namespace Xenvious
 
         private void tbgotoloc2rd_TextChanged(object sender, TextChangedEventArgs e)
         {
-            new Global(GTA.Offsets.Editor.Locations.loc2rd + GTA.Offsets.Editor.Locations.NEXT * ddgotono.SelectedIndex + ddgototeam.SelectedIndex).SetFloat(tbgotoloc2rd.Text);
+            // One float for the whole location, not one per team.
+            new Global(GTA.Offsets.Editor.Locations.loc2rd + GTA.Offsets.Editor.Locations.NEXT * ddgotono.SelectedIndex).SetFloat(tbgotoloc2rd.Text);
         }
 
         private void ddgotovariation_SelectionChanged(object sender, SelectionChangedEventArgs e)

@@ -792,7 +792,7 @@ namespace Xenvious
             var panel = new StackPanel();
             OptionRow(panel, RuleOptions.GameText("PMCT_OL_SCORE", "Score Limit"),
                 NumberBox(rule.TargetScore, null, v => Rules.SetField(GTA.Offsets.Editor.tsc, _team, rule.Index, v)),
-                RuleOptions.Help("OL_SCORE"), T("rl_target_hint", "How many of the objective's entities must be done, e.g. destroy 6 of 10."));
+                RuleOptions.Help("OL_SCORE"), T("rl_target_hint", "Index into the creator's target table: 0-10 is the count itself, 11 = 15, 12 = 20, 13 = 30, 14 = 50, 15 = 100, 16 = number of players."));
             OptionRow(panel, RuleOptions.GameText("PMCT_OL_POINTS", "Objective Score"),
                 NumberBox(rule.ObjectiveScore, null, v => Rules.SetField(GTA.Offsets.Editor.tms, _team, rule.Index, v)), RuleOptions.Help("OL_POINTS"));
 
@@ -971,7 +971,8 @@ namespace Xenvious
                     OptionRow(panel, "   " + RuleOptions.GameText("PMCT_OPL_TM", "Wait for Midpoint"),
                         Toggle(RuleOptions.OtherTeamFlag(_team, rule.Index, other), on => RuleOptions.SetOtherTeamFlag(_team, rule.Index, other, on)), RuleOptions.Help("OPL_TM"));
                     OptionRow(panel, "   " + RuleOptions.GameText("PMCT_OPL_AFR", "Consider Later Objectives"),
-                        Toggle(RuleOptions.OtherTeamFlag(_team, rule.Index, 4 + other), on => RuleOptions.SetOtherTeamFlag(_team, rule.Index, 4 + other, on)), RuleOptions.Help("OPL_AFR"));
+                        // Inverted like the creator: bit 4 + other set means only that exact rule counts.
+                        Toggle(!RuleOptions.OtherTeamFlag(_team, rule.Index, 4 + other), on => RuleOptions.SetOtherTeamFlag(_team, rule.Index, 4 + other, !on)), RuleOptions.Help("OPL_AFR"));
                 }
             }
             if (Rules.Teams() > 2)

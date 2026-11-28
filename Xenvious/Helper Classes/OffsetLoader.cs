@@ -224,6 +224,19 @@ namespace Xenvious
             GTA.Offsets.Editor.Props.prpsbt = d.OFFSETS.props_prpsbt;
             GTA.Offsets.Editor.Props.prpsgg = d.OFFSETS.props_prpsgg;
             GTA.Offsets.Editor.Props.prpssg = d.OFFSETS.props_prpssg;
+            GTA.Offsets.Editor.Props.prpSlRl = d.OFFSETS.props_prpSlRl;
+            GTA.Offsets.Editor.Props.prpSlTm = d.OFFSETS.props_prpSlTm;
+            GTA.Offsets.Editor.Props.prpSlVc = d.OFFSETS.props_prpSlVc;
+            GTA.Offsets.Editor.Props.prpSlSp = d.OFFSETS.props_prpSlSp;
+            GTA.Offsets.Editor.Props.prpSlSd = d.OFFSETS.props_prpSlSd;
+            GTA.Offsets.Editor.Props.prpSlPr = d.OFFSETS.props_prpSlPr;
+            GTA.Offsets.Editor.Props.prpAOPR = d.OFFSETS.props_prpAOPR;
+            GTA.Offsets.Editor.Props.prpAAOPR = d.OFFSETS.props_prpAAOPR;
+            GTA.Offsets.Editor.Props.prpLOT = d.OFFSETS.props_prpLOT;
+            GTA.Offsets.Editor.Props.prpLOI = d.OFFSETS.props_prpLOI;
+            GTA.Offsets.Editor.Props.pci = d.OFFSETS.props_pci;
+            GTA.Offsets.Editor.Props.ptfxcpt = d.OFFSETS.props_ptfxcpt;
+            GTA.Offsets.Editor.Props.agIDpp = d.OFFSETS.props_agIDpp;
             GTA.Offsets.Editor.Props.prpsdp = d.OFFSETS.props_prpsdp;
             GTA.Offsets.Editor.Props.pdip = d.OFFSETS.props_pdip;
             GTA.Offsets.Editor.Props.fwTPos = d.OFFSETS.props_fwTPos;
@@ -449,6 +462,7 @@ namespace Xenvious
             GTA.Offsets.Editor.Locations.lbs = d.OFFSETS.goto_lbs;
             GTA.Offsets.Editor.Locations.lcbs2 = d.OFFSETS.goto_lcbs2;
             GTA.Offsets.Editor.Locations.lcbs3 = d.OFFSETS.goto_lcbs3;
+            GTA.Offsets.Editor.Locations.lcbs4 = d.OFFSETS.goto_lcbs4;
             GTA.Offsets.Editor.Locations.air = d.OFFSETS.goto_air;
             GTA.Offsets.Editor.Locations.dir = d.OFFSETS.goto_dir;
             GTA.Offsets.Editor.Locations.cmp = d.OFFSETS.goto_cmp;
@@ -659,6 +673,7 @@ namespace Xenvious
 
             GTA.Offsets.Editor.Race.Checkpoints.chs = d.OFFSETS.cps_chs;
             GTA.Offsets.Editor.Race.Checkpoints.chs2 = d.OFFSETS.cps_chs2;
+            GTA.Offsets.Editor.Race.Checkpoints.cpwwt = d.OFFSETS.cps_cpwwt;
             GTA.Offsets.Editor.Race.Checkpoints.chh = d.OFFSETS.cps_chh;
             GTA.Offsets.Editor.Race.Checkpoints.locx = d.OFFSETS.cps_locx;
             GTA.Offsets.Editor.Race.Checkpoints.locy = d.OFFSETS.cps_locy;
@@ -1115,6 +1130,7 @@ namespace Xenvious
             GTA.Offsets.Editor.rcvs = d.OFFSETS.rcvs;
             GTA.Offsets.Editor.tmtsr = d.OFFSETS.tmtsr;
             GTA.Offsets.Editor.tmrph = d.OFFSETS.tmrph;
+            GTA.Offsets.Editor.tmrph_NEXT = d.OFFSETS.tmrph_NEXT;
             GTA.Offsets.Editor.spar = d.OFFSETS.spar;
             GTA.Offsets.Editor.nrcid = d.OFFSETS.nrcid;
             GTA.Offsets.Editor.nrmtt = d.OFFSETS.nrmtt;

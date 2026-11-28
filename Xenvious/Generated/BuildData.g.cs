@@ -320,6 +320,19 @@ namespace Xenvious
             public long props_prpsbt;
             public long props_prpsgg;
             public long props_prpssg;
+            public long props_prpSlRl;
+            public long props_prpSlTm;
+            public long props_prpSlVc;
+            public long props_prpSlSp;
+            public long props_prpSlSd;
+            public long props_prpSlPr;
+            public long props_prpAOPR;
+            public long props_prpAAOPR;
+            public long props_prpLOT;
+            public long props_prpLOI;
+            public long props_pci;
+            public long props_ptfxcpt;
+            public long props_agIDpp;
             public long props_number;
             public long props_next;
             public long dprops_loc;
@@ -557,6 +570,7 @@ namespace Xenvious
             public long goto_lbs;
             public long goto_lcbs2;
             public long goto_lcbs3;
+            public long goto_lcbs4;
             public long goto_air;
             public long goto_dir;
             public long goto_cmp;
@@ -770,6 +784,7 @@ namespace Xenvious
             public long ptemp_NEXT;
             public long cps_chs;
             public long cps_chs2;
+            public long cps_cpwwt;
             public long cps_chh;
             public long cps_locx;
             public long cps_locy;
@@ -1023,6 +1038,7 @@ namespace Xenvious
             public long apeds;
             public long geard;
             public long tmrph;
+            public long tmrph_NEXT;
             public long tmtsr;
             public long dtn;
             public long cposr;
@@ -1512,6 +1528,19 @@ namespace Xenvious
                     case "props_prpsbt": return props_prpsbt;
                     case "props_prpsgg": return props_prpsgg;
                     case "props_prpssg": return props_prpssg;
+                    case "props_prpslrl": return props_prpSlRl;
+                    case "props_prpsltm": return props_prpSlTm;
+                    case "props_prpslvc": return props_prpSlVc;
+                    case "props_prpslsp": return props_prpSlSp;
+                    case "props_prpslsd": return props_prpSlSd;
+                    case "props_prpslpr": return props_prpSlPr;
+                    case "props_prpaopr": return props_prpAOPR;
+                    case "props_prpaaopr": return props_prpAAOPR;
+                    case "props_prplot": return props_prpLOT;
+                    case "props_prploi": return props_prpLOI;
+                    case "props_pci": return props_pci;
+                    case "props_ptfxcpt": return props_ptfxcpt;
+                    case "props_agidpp": return props_agIDpp;
                     case "props_number": return props_number;
                     case "props_next": return props_next;
                     case "dprops_loc": return dprops_loc;
@@ -1749,6 +1778,7 @@ namespace Xenvious
                     case "goto_lbs": return goto_lbs;
                     case "goto_lcbs2": return goto_lcbs2;
                     case "goto_lcbs3": return goto_lcbs3;
+                    case "goto_lcbs4": return goto_lcbs4;
                     case "goto_air": return goto_air;
                     case "goto_dir": return goto_dir;
                     case "goto_cmp": return goto_cmp;
@@ -1962,6 +1992,7 @@ namespace Xenvious
                     case "ptemp_next": return ptemp_NEXT;
                     case "cps_chs": return cps_chs;
                     case "cps_chs2": return cps_chs2;
+                    case "cps_cpwwt": return cps_cpwwt;
                     case "cps_chh": return cps_chh;
                     case "cps_locx": return cps_locx;
                     case "cps_locy": return cps_locy;
@@ -2215,6 +2246,7 @@ namespace Xenvious
                     case "apeds": return apeds;
                     case "geard": return geard;
                     case "tmrph": return tmrph;
+                    case "tmrph_next": return tmrph_NEXT;
                     case "tmtsr": return tmtsr;
                     case "dtn": return dtn;
                     case "cposr": return cposr;

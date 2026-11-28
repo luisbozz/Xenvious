@@ -242,6 +242,8 @@ namespace Xenvious
             {
                 _propsLoading = false;
             }
+            PropOptions.Bind(() => ddpropno.SelectedIndex);
+            PropOptions.Refresh(ignore_focus);
         }
 
         private void ReadProps(bool skipcategorymodel, bool ignore_focus)

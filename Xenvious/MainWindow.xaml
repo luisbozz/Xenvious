@@ -2285,6 +2285,7 @@
                                                                                 </Expander>
                                                                             </Border>
                                                                         </StackPanel>
+                                                                        <local:PropOptionsCard x:Name="PropOptions"/>
                                                                     </local:MasonryPanel>
                                                                 </ScrollViewer>
                                                             </DockPanel>
@@ -2581,7 +2582,7 @@
                                                                                         </StackPanel>
                                                                                         <StackPanel Grid.Column="2">
                                                                                         <TextBlock Style="{StaticResource FieldLabelRaw}" Text="prpbs"/>
-                                                                                        <TextBox x:Name="tbdpropssettings1" Style="{StaticResource Watermark}"  ToolTip="Advanced Danymic Prop Settings" IsEnabled="False" TextChanged="tbdpropssettings1_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
+                                                                                        <TextBox x:Name="tbdpropssettings1" Style="{StaticResource Watermark}"  ToolTip="Advanced Dynamic Prop Settings" IsEnabled="False" TextChanged="tbdpropssettings1_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
                                                                                         </StackPanel>
                                                                                     </Grid>
                                                                                     <Grid>
@@ -2633,6 +2634,7 @@
                                                                                 </Expander>
                                                                             </Border>
                                                                         </StackPanel>
+                                                                        <local:DPropOptionsCard x:Name="DPropOptions"/>
                                                                     </local:MasonryPanel>
                                                                 </ScrollViewer>
                                                             </DockPanel>
@@ -3138,7 +3140,7 @@
                                                                             <CheckBox x:Name="cb_veh_engine" Checked="cb_veh_engine_Checked" Unchecked="cb_veh_engine_Checked" IsEnabled="False" Style="{StaticResource ChipToggle}" Content="{Binding Translation[vehengineon], FallbackValue=Engine on}" ToolTip="{Binding Translation[vehengineoninfo], FallbackValue=Engine on}"/>
                                                                             <CheckBox x:Name="cb_veh_explodeinwater" Checked="cb_veh_explodeinwater_Checked" Unchecked="cb_veh_explodeinwater_Checked" IsEnabled="False" Style="{StaticResource ChipToggle}" Content="{Binding Translation[veheiw], FallbackValue=Explode in Water}"/>
                                                                             <CheckBox x:Name="cb_veh_nottargetable" Checked="cb_veh_nottargetable_Checked" Unchecked="cb_veh_nottargetable_Checked" IsEnabled="False" Style="{StaticResource ChipToggle}" Content="{Binding Translation[nottargetable], FallbackValue=Not Targetable}"/>
-                                                                            <CheckBox x:Name="cb_veh_mark" Checked="cb_veh_mark_Checked" Unchecked="cb_veh_mark_Checked" IsEnabled="False" Style="{StaticResource ChipToggle}" Content="{Binding Translation[markveh], FallbackValue=Mark Vehicle}"/>
+                                                                            <CheckBox x:Name="cb_veh_mark" Checked="cb_veh_mark_Checked" Unchecked="cb_veh_mark_Checked" IsEnabled="False" Style="{StaticResource ChipToggle}" Content="{Binding Translation[markveh], FallbackValue=Team-coloured blip when occupied}"/>
                                                                             <!-- Vehicle bitset (drbs, iVehBitSet) bits 16, 22, 25: MainWindow.Vehicles.cs. -->
                                                                             <CheckBox x:Name="cb_veh_stolen" Click="cb_veh_drbs_Click" Tag="16" IsEnabled="False" Style="{StaticResource ChipToggle}" Content="{Binding Translation[veh_stolen], FallbackValue=Stolen}" ToolTip="{Binding Translation[veh_stolen_tip], FallbackValue='Behaves as a stolen vehicle when entered: wanted level.'}"/>
                                                                             <CheckBox x:Name="cb_veh_easyexplode" Click="cb_veh_drbs_Click" Tag="22" IsEnabled="False" Style="{StaticResource ChipToggle}" Content="{Binding Translation[veh_easyexplode], FallbackValue=Explodes easily}"/>
@@ -3296,11 +3298,11 @@
                                                                             </Grid.ColumnDefinitions>
                                                                             <StackPanel Grid.Column="0">
                                                                             <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[jtop], FallbackValue='Jump To Objective(Pass)'}"/>
-                                                                            <TextBox x:Name="tbvehjtop" Style="{StaticResource Watermark}" IsEnabled="False" TextChanged="tbkilljtop_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
+                                                                            <TextBox x:Name="tbvehjtop" Style="{StaticResource Watermark}" IsEnabled="False" TextChanged="tbvehjtop_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
                                                                             </StackPanel>
                                                                             <StackPanel Grid.Column="2">
                                                                             <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[jtof], FallbackValue='Jump To Objective(Fail)'}"/>
-                                                                            <TextBox x:Name="tbvehjtof" Style="{StaticResource Watermark}" IsEnabled="False" TextChanged="tbkilljtof_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
+                                                                            <TextBox x:Name="tbvehjtof" Style="{StaticResource Watermark}" IsEnabled="False" TextChanged="tbvehjtof_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
                                                                             </StackPanel>
                                                                         </Grid>
                                                                         <Grid>
@@ -4318,7 +4320,7 @@
                                                                                                 <ColumnDefinition Width="46"/>
                                                                                             </Grid.ColumnDefinitions>
                                                                                             <TextBlock Style="{StaticResource FormLabel}" Text="{Binding Translation[missiontrel12], FallbackValue='Team 1/Team 2 Friendly'}"/>
-                                                                                            <CheckBox x:Name="cbmissiontrel12" Checked="cbmissiontrel12_Checked" Unchecked="cbmissiontrel12_Checked" Grid.Column="1" Style="{StaticResource FormToggle}"/>
+                                                                                            <CheckBox x:Name="cbmissiontrel12" Click="cbmissiontrel_Click" Grid.Column="1" Style="{StaticResource FormToggle}"/>
                                                                                         </Grid>
                                                                                         <Grid Style="{StaticResource FormRow}">
                                                                                             <Grid.ColumnDefinitions>
@@ -4326,7 +4328,7 @@
                                                                                                 <ColumnDefinition Width="46"/>
                                                                                             </Grid.ColumnDefinitions>
                                                                                             <TextBlock Style="{StaticResource FormLabel}" Text="{Binding Translation[missiontrel13], FallbackValue='Team 1/Team 3 Friendly'}"/>
-                                                                                            <CheckBox x:Name="cbmissiontrel13" Checked="cbmissiontrel13_Checked" Unchecked="cbmissiontrel13_Checked" Grid.Column="1" Style="{StaticResource FormToggle}"/>
+                                                                                            <CheckBox x:Name="cbmissiontrel13" Click="cbmissiontrel_Click" Grid.Column="1" Style="{StaticResource FormToggle}"/>
                                                                                         </Grid>
                                                                                         <Grid Style="{StaticResource FormRow}">
                                                                                             <Grid.ColumnDefinitions>
@@ -4334,7 +4336,7 @@
                                                                                                 <ColumnDefinition Width="46"/>
                                                                                             </Grid.ColumnDefinitions>
                                                                                             <TextBlock Style="{StaticResource FormLabel}" Text="{Binding Translation[missiontrel14], FallbackValue='Team 1/Team 4 Friendly'}"/>
-                                                                                            <CheckBox x:Name="cbmissiontrel14" Checked="cbmissiontrel14_Checked" Unchecked="cbmissiontrel14_Checked" Grid.Column="1" Style="{StaticResource FormToggle}"/>
+                                                                                            <CheckBox x:Name="cbmissiontrel14" Click="cbmissiontrel_Click" Grid.Column="1" Style="{StaticResource FormToggle}"/>
                                                                                         </Grid>
                                                                                         <Grid Style="{StaticResource FormRow}">
                                                                                             <Grid.ColumnDefinitions>
@@ -4342,7 +4344,7 @@
                                                                                                 <ColumnDefinition Width="46"/>
                                                                                             </Grid.ColumnDefinitions>
                                                                                             <TextBlock Style="{StaticResource FormLabel}" Text="{Binding Translation[missiontrel23], FallbackValue='Team 2/Team 3 Friendly'}"/>
-                                                                                            <CheckBox x:Name="cbmissiontrel23" Checked="cbmissiontrel23_Checked" Unchecked="cbmissiontrel23_Checked" Grid.Column="1" Style="{StaticResource FormToggle}"/>
+                                                                                            <CheckBox x:Name="cbmissiontrel23" Click="cbmissiontrel_Click" Grid.Column="1" Style="{StaticResource FormToggle}"/>
                                                                                         </Grid>
                                                                                         <Grid Style="{StaticResource FormRow}">
                                                                                             <Grid.ColumnDefinitions>
@@ -4350,7 +4352,7 @@
                                                                                                 <ColumnDefinition Width="46"/>
                                                                                             </Grid.ColumnDefinitions>
                                                                                             <TextBlock Style="{StaticResource FormLabel}" Text="{Binding Translation[missiontrel24], FallbackValue='Team 2/Team 4 Friendly'}"/>
-                                                                                            <CheckBox x:Name="cbmissiontrel24" Checked="cbmissiontrel24_Checked" Unchecked="cbmissiontrel24_Checked" Grid.Column="1" Style="{StaticResource FormToggle}"/>
+                                                                                            <CheckBox x:Name="cbmissiontrel24" Click="cbmissiontrel_Click" Grid.Column="1" Style="{StaticResource FormToggle}"/>
                                                                                         </Grid>
                                                                                         <Grid Style="{StaticResource FormRow}">
                                                                                             <Grid.ColumnDefinitions>
@@ -4358,7 +4360,7 @@
                                                                                                 <ColumnDefinition Width="46"/>
                                                                                             </Grid.ColumnDefinitions>
                                                                                             <TextBlock Style="{StaticResource FormLabel}" Text="{Binding Translation[missiontrel34], FallbackValue='Team 3/Team 4 Friendly'}"/>
-                                                                                            <CheckBox x:Name="cbmissiontrel34" Checked="cbmissiontrel34_Checked" Unchecked="cbmissiontrel34_Checked" Grid.Column="1" Style="{StaticResource FormToggle}"/>
+                                                                                            <CheckBox x:Name="cbmissiontrel34" Click="cbmissiontrel_Click" Grid.Column="1" Style="{StaticResource FormToggle}"/>
                                                                                         </Grid>
                                                                                         <TextBlock Style="{StaticResource CardSub}" Text="{Binding Translation[missionexthud], FallbackValue='HUD and Camera'}"/>
                                                                                         <Grid Style="{StaticResource FormRow}">
@@ -4797,7 +4799,7 @@
                                                                                                 <ColumnDefinition Width="*"/>
                                                                                                 <ColumnDefinition Width="46"/>
                                                                                             </Grid.ColumnDefinitions>
-                                                                                            <TextBlock Style="{StaticResource FormLabel}" Text="{Binding Translation[olorounds], FallbackValue='Rounds'}"/>
+                                                                                            <TextBlock Style="{StaticResource FormLabel}" Text="{Binding Translation[olorounds], FallbackValue='Bikes: knocked off only by a big fall'}"/>
                                                                                             <CheckBox x:Name="cbolorounds" Checked="cbolorounds_Checked" Unchecked="cbolorounds_Checked" Grid.Column="1" Style="{StaticResource FormToggle}"/>
                                                                                         </Grid>
                                                                                         <Grid Style="{StaticResource FormRow}">
@@ -4984,7 +4986,7 @@
                                                                                                 <ColumnDefinition Width="*"/>
                                                                                             </Grid.ColumnDefinitions>
                                                                                             <StackPanel Grid.Column="0">
-                                                                                            <TextBlock Style="{StaticResource FieldLabelRaw}" Text="vsbout"/>
+                                                                                            <TextBlock Style="{StaticResource FieldLabelRaw}" Text="vsbsout"/>
                                                                                             <TextBox x:Name="tbMissionvsbsout" Style="{StaticResource Watermark}" TextChanged="tbMissionvsbsout_TextChanged" KeyDown="FormatTextForInteger" Height="30" Margin="0,0,0,10"/>
                                                                                             </StackPanel>
                                                                                             <StackPanel Grid.Column="2">
@@ -5405,7 +5407,7 @@
                                                                                         <TextBox x:Name="tbplyrvfre" Style="{StaticResource Watermark}" IsEnabled="False" TextChanged="tbplyrvfre_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
                                                                                         <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[ty], FallbackValue=ty}"/>
                                                                                         <TextBox x:Name="tbplyrty" Style="{StaticResource Watermark}" IsEnabled="False" TextChanged="tbplyrty_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
-                                                                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[as], FallbackValue=as}"/>
+                                                                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[as], FallbackValue=Area scale (as)}"/>
                                                                                         <TextBox x:Name="tbplyras" Style="{StaticResource Watermark}" IsEnabled="False" TextChanged="tbplyras_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
                                                                                         <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[qu], FallbackValue=qu}"/>
                                                                                         <TextBox x:Name="tbplyrqu" Style="{StaticResource Watermark}" IsEnabled="False" TextChanged="tbplyrqu_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
@@ -5835,7 +5837,7 @@
                                                                                                 <ColumnDefinition Width="*"/>
                                                                                                 <ColumnDefinition Width="46"/>
                                                                                             </Grid.ColumnDefinitions>
-                                                                                            <TextBlock Style="{StaticResource FormLabel}" Text="{Binding Translation[missiondob], FallbackValue=Drive only Backwards}"/>
+                                                                                            <TextBlock Style="{StaticResource FormLabel}" Text="{Binding Translation[missiondob], FallbackValue=Vehicle swap: front weapon (Tampa)}"/>
                                                                                             <CheckBox x:Name="cbmissiondob" Checked="cbmissiondob_Checked" Unchecked="cbmissiondob_Checked" Grid.Column="1" Style="{StaticResource FormToggle}"/>
                                                                                         </Grid>
                                                                                         <Grid Style="{StaticResource FormRow}">
@@ -5851,7 +5853,7 @@
                                                                                                 <ColumnDefinition Width="*"/>
                                                                                                 <ColumnDefinition Width="46"/>
                                                                                             </Grid.ColumnDefinitions>
-                                                                                            <TextBlock Style="{StaticResource FormLabel}" Text="{Binding Translation[missionvehsabar], FallbackValue=Vehicle Special Ability Bar}"/>
+                                                                                            <TextBlock Style="{StaticResource FormLabel}" Text="{Binding Translation[missionvehsabar], FallbackValue=Disable melee}"/>
                                                                                             <CheckBox x:Name="cbmissionvehsabar" Checked="cbmissionvehsabar_Checked" Unchecked="cbmissionvehsabar_Checked" Grid.Column="1" Style="{StaticResource FormToggle}"/>
                                                                                         </Grid>
                                                                                         <Grid Style="{StaticResource FormRow}">
@@ -6090,7 +6092,7 @@
                                                                                         <TextBox x:Name="tbmissiondogps" Style="{StaticResource Watermark}" ToolTip="{Binding Translation[missiondogps], FallbackValue=dogps}" TextChanged="tbmissiondogps_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
                                                                                         <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[missionmnumpt], FallbackValue=mnumpt}"/>
                                                                                         <TextBox x:Name="tbmissionmnumpt" Style="{StaticResource Watermark}" TextChanged="tbmissionmnumpt_TextChanged" KeyDown="FormatTextForInteger" ToolTip="{Binding Translation[missionmnumptinfo], FallbackValue=Maximum Players per Team}" Height="30" Margin="0,0,0,10"/>
-                                                                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[missionnumpt], FallbackValue=numpt}"/>
+                                                                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[missionnumpt], FallbackValue=Min. players per team (numpt)}"/>
                                                                                         <TextBox x:Name="tbmissionnumpt" Style="{StaticResource Watermark}" TextChanged="tbmissionnumpt_TextChanged" KeyDown="FormatTextForInteger" ToolTip="{Binding Translation[missionnumptinfo], FallbackValue=Minimum Players per Team}" Height="30" Margin="0,0,0,10"/>
                                                                                         <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[missionboudinfo], FallbackValue=Bound to play Area}"/>
                                                                                         <TextBox x:Name="tbmissionboud" Style="{StaticResource Watermark}" ToolTip="{Binding Translation[missionboud], FallbackValue=boud}" TextChanged="tbmissionboud_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
@@ -6110,8 +6112,8 @@
                                                                                         <TextBox x:Name="tbmissioninpts" Style="{StaticResource Watermark}" TextChanged="tbmissioninpts_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
                                                                                         <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[missiontmtsr], FallbackValue=tmtsr}"/>
                                                                                         <TextBox x:Name="tbmissiontmtsr" Style="{StaticResource Watermark}" ToolTip="{Binding Translation[missiontmtsr], FallbackValue=Custom Target String Rule Bitset}" TextChanged="tbmissiontmtsr_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
-                                                                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[missiontmvhp], FallbackValue=tmvhp (RSP-Veh Health)}"/>
-                                                                                        <TextBox x:Name="tbmissiontmrph" Style="{StaticResource Watermark}" TextChanged="tbmissiontmrph_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
+                                                                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[missiontmrph], FallbackValue=tmrph (custom target text 2)}"/>
+                                                                                        <TextBox x:Name="tbmissiontmrph" Style="{StaticResource Watermark}" TextChanged="tbmissiontmrph_TextChanged" MaxLength="63" Height="30" Margin="0,0,0,10"/>
                                                                                         <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[missionspar], FallbackValue=spar (Spawn Area)}"/>
                                                                                         <TextBox x:Name="tbmissionspar" Style="{StaticResource Watermark}" TextChanged="tbmissionspar_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
                                                                                         <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[missionmslr], FallbackValue=mslr (Mission Score Limit)}"/>
@@ -6133,7 +6135,7 @@
                                                                                                 <ColumnDefinition Width="46"/>
                                                                                             </Grid.ColumnDefinitions>
                                                                                             <TextBlock Style="{StaticResource FormLabel}" Text="{Binding Translation[enablembs], FallbackValue='Enable Menubs Settings'}"/>
-                                                                                            <CheckBox x:Name="cbmissionbeastenablembs" Checked="cbmissionbeastenablembs_Checked" Unchecked="cbmissionbeastenablembs_Checked" Grid.Column="1" Style="{StaticResource FormToggle}">
+                                                                                            <CheckBox x:Name="cbmissionbeastenablembs" Click="cbmissionbeastenablembs_Click" Grid.Column="1" Style="{StaticResource FormToggle}">
                                                                                             </CheckBox>
                                                                                         </Grid>
                                                                                         <Grid Style="{StaticResource FormRow}">
@@ -7921,9 +7923,9 @@
                                                                             <StackPanel Grid.Column="2">
                                                                             <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[actorrel], FallbackValue=Team Relationship}"/>
                                                                             <ComboBox x:Name="ddActorrel" ToolTip="{Binding Translation[actorrel], FallbackValue=Team Relationship}" IsEnabled="False" SelectionChanged="ddActorrel_SelectionChanged" Height="30" Margin="0,0,0,10">
-                                                                                <ComboBoxItem Content="{Binding Translation[actorrel1], FallbackValue='Neutral'}"/>
-                                                                                <ComboBoxItem Content="{Binding Translation[actorrel2], FallbackValue='Friendly'}"/>
-                                                                                <ComboBoxItem Content="{Binding Translation[actorrel3], FallbackValue='Hostile'}"/>
+                                                                                <ComboBoxItem Content="{Binding Translation[actorrel1], FallbackValue='Hostile'}"/>
+                                                                                <ComboBoxItem Content="{Binding Translation[actorrel2], FallbackValue='Dislike'}"/>
+                                                                                <ComboBoxItem Content="{Binding Translation[actorrel3], FallbackValue='Friendly'}"/>
                                                                             </ComboBox>
                                                                             </StackPanel>
                                                                         </Grid>
@@ -8060,7 +8062,7 @@
                                                                                 <ColumnDefinition Width="*"/>
                                                                                 <ColumnDefinition Width="46"/>
                                                                             </Grid.ColumnDefinitions>
-                                                                            <TextBlock Style="{StaticResource FormLabel}" Text="{Binding Translation[actordiw], FallbackValue=Die in water}" IsEnabled="{Binding ElementName=cbactordiw, Path=IsEnabled}"/>
+                                                                            <TextBlock Style="{StaticResource FormLabel}" Text="{Binding Translation[actordiw], FallbackValue='Does not die in water'}" IsEnabled="{Binding ElementName=cbactordiw, Path=IsEnabled}"/>
                                                                             <CheckBox x:Name="cbactordiw" Checked="cbactordiw_Checked" Unchecked="cbactordiw_Checked" IsEnabled="False" Grid.Column="1" Style="{StaticResource FormToggle}"/>
                                                                         </Grid>
                                                                         <Grid Style="{StaticResource FormRow}">
@@ -9190,7 +9192,7 @@
                                                                                     </Border>
                                                                                     <StackPanel Margin="14,12,14,4">
                                                                                     <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[renderdist], FallbackValue=Render Distance}"/>
-                                                                                    <TextBox x:Name="tbobjrender" Style="{StaticResource Watermark}" ToolTip="{Binding Translation[renderdistinfo], FallbackValue=Render Distance}" IsEnabled="False" TextChanged="tbobjrender_TextChanged" KeyDown="FormatTextForInteger" Height="30" Margin="0,0,0,10"/>
+                                                                                    <TextBox x:Name="tbobjrender" Style="{StaticResource Watermark}" ToolTip="{Binding Translation[objrenderdistinfo], FallbackValue=Render Distance}" IsEnabled="False" TextChanged="tbobjrender_TextChanged" KeyDown="FormatTextForInteger" Height="30" Margin="0,0,0,10"/>
                                                                                     <Grid Style="{StaticResource FormRow}">
                                                                                         <Grid.ColumnDefinitions>
                                                                                             <ColumnDefinition Width="*"/>
@@ -9247,7 +9249,7 @@
                                                                                     <TextBox x:Name="tbobjbits4" Style="{StaticResource Watermark}" IsEnabled="False" TextChanged="tbobjbits4_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
                                                                                     <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[objcr], FallbackValue=objcr}"/>
                                                                                     <TextBox x:Name="tbobjobjcr" Style="{StaticResource Watermark}" IsEnabled="False" TextChanged="tbobjobjcr_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
-                                                                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[objvalu], FallbackValue=valu}"/>
+                                                                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[objvalu], FallbackValue=Ammo level (ammoforwep)}"/>
                                                                                     <TextBox x:Name="tbobjvalu" Style="{StaticResource Watermark}" IsEnabled="False" TextChanged="tbobjvalu_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
                                                                                     <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[objrsp], FallbackValue=rsp}"/>
                                                                                     <TextBox x:Name="tbobjrsp" Style="{StaticResource Watermark}" IsEnabled="False" TextChanged="tbobjrsp_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
@@ -9257,11 +9259,11 @@
                                                                                     <TextBox x:Name="tbobjnmfail" Style="{StaticResource Watermark}" IsEnabled="False" TextChanged="tbobjnmfail_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
                                                                                     <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[nmpass], FallbackValue=nmpass}"/>
                                                                                     <TextBox x:Name="tbobjnmpass" Style="{StaticResource Watermark}" IsEnabled="False" TextChanged="tbobjnmpass_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
-                                                                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[mgbs], FallbackValue=mgbs}"/>
+                                                                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[mgbs], FallbackValue=Content (cont)}"/>
                                                                                     <TextBox x:Name="tbobjmgbs" Style="{StaticResource Watermark}" IsEnabled="False" TextChanged="tbobjmgbs_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
                                                                                     <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[objhlt], FallbackValue=hlt}"/>
                                                                                     <TextBox x:Name="tbobjhlt" Style="{StaticResource Watermark}" IsEnabled="False" TextChanged="tbobjhlt_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
-                                                                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[objcont], FallbackValue=cont}"/>
+                                                                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[objcont], FallbackValue=Value (valu)}"/>
                                                                                     <TextBox x:Name="tbobjcont" Style="{StaticResource Watermark}" IsEnabled="False" TextChanged="tbobjcont_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>
                                                                                     <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Translation[objobint], FallbackValue=obint}"/>
                                                                                     <TextBox x:Name="tbobjobint" Style="{StaticResource Watermark}" IsEnabled="False" TextChanged="tbobjobint_TextChanged" KeyDown="FormatTextForModel" Height="30" Margin="0,0,0,10"/>

@@ -96,7 +96,7 @@ namespace Xenvious
                                 {
                                     tb_maxp.Text = (new Global(GTA.Offsets.Editor.num).Get<int>() + MaxPlayersAdjust()).ToString();
                                 }
-                                if (!tb_Rounds.IsFocused) tb_Rounds.Text = (Functions.Read.isMission()) ? (new Global(GTA.Offsets.Editor.numRounds).Get<int>()).ToString() : (new Global(GTA.Offsets.Editor.Race.Checkpoints.lap).Get<int>() + 1).ToString();
+                                if (!tb_Rounds.IsFocused) tb_Rounds.Text = (Functions.Read.isMission() || Functions.Read.isDeathmatch()) ? (new Global(GTA.Offsets.Editor.numRounds).Get<int>()).ToString() : (new Global(GTA.Offsets.Editor.Race.Checkpoints.lap).Get<int>() + 1).ToString();
 
                                 if (Functions.Read.checkbinary(15, GTA.Offsets.Editor.menubs2, cb_customdaytime))
                                 {
