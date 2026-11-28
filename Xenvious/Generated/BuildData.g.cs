@@ -557,6 +557,7 @@ namespace Xenvious
             public long goto_lbs;
             public long goto_lcbs2;
             public long goto_lcbs3;
+            public long goto_lcbs4;
             public long goto_air;
             public long goto_dir;
             public long goto_cmp;
@@ -770,6 +771,7 @@ namespace Xenvious
             public long ptemp_NEXT;
             public long cps_chs;
             public long cps_chs2;
+            public long cps_cpwwt;
             public long cps_chh;
             public long cps_locx;
             public long cps_locy;
@@ -1748,6 +1750,7 @@ namespace Xenvious
                     case "goto_lbs": return goto_lbs;
                     case "goto_lcbs2": return goto_lcbs2;
                     case "goto_lcbs3": return goto_lcbs3;
+                    case "goto_lcbs4": return goto_lcbs4;
                     case "goto_air": return goto_air;
                     case "goto_dir": return goto_dir;
                     case "goto_cmp": return goto_cmp;
@@ -1961,6 +1964,7 @@ namespace Xenvious
                     case "ptemp_next": return ptemp_NEXT;
                     case "cps_chs": return cps_chs;
                     case "cps_chs2": return cps_chs2;
+                    case "cps_cpwwt": return cps_cpwwt;
                     case "cps_chh": return cps_chh;
                     case "cps_locx": return cps_locx;
                     case "cps_locy": return cps_locy;
