@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json.Linq;
@@ -297,7 +297,8 @@ namespace Xenvious
                 new Global(OplAt(team, rule, other)).SetInt(value);
         }
 
-        // f_18976[rule]: bit other = wait for its midpoint, bit 4 + other = later objectives count too.
+        // f_18976[rule]: bit other = wait for its midpoint, bit 4 + other = only that exact rule counts
+        // (cleared = later objectives count too, the creator's "Consider Later Objectives: On").
         public static bool OtherTeamFlag(int team, int rule, int bit) =>
             OtherTeamsAvailable && (new Global(TeamAt(GTA.Offsets.Editor.rl_oplbs, team) + rule).Get<int>() & (1 << bit)) != 0;
 

@@ -971,7 +971,8 @@ namespace Xenvious
                     OptionRow(panel, "   " + RuleOptions.GameText("PMCT_OPL_TM", "Wait for Midpoint"),
                         Toggle(RuleOptions.OtherTeamFlag(_team, rule.Index, other), on => RuleOptions.SetOtherTeamFlag(_team, rule.Index, other, on)), RuleOptions.Help("OPL_TM"));
                     OptionRow(panel, "   " + RuleOptions.GameText("PMCT_OPL_AFR", "Consider Later Objectives"),
-                        Toggle(RuleOptions.OtherTeamFlag(_team, rule.Index, 4 + other), on => RuleOptions.SetOtherTeamFlag(_team, rule.Index, 4 + other, on)), RuleOptions.Help("OPL_AFR"));
+                        // Inverted like the creator: bit 4 + other set means only that exact rule counts.
+                        Toggle(!RuleOptions.OtherTeamFlag(_team, rule.Index, 4 + other), on => RuleOptions.SetOtherTeamFlag(_team, rule.Index, 4 + other, !on)), RuleOptions.Help("OPL_AFR"));
                 }
             }
             if (Rules.Teams() > 2)
