@@ -1041,7 +1041,7 @@ namespace Xenvious
                         #region Grid
 
 
-                        new Global(GTA.Offsets.Editor.num).SetInt((int)jobjson.Mission.Gen.Num - (jobjson.Mission.Gen.Type == 2 ? 2 : 1));
+                        new Global(GTA.Offsets.Editor.num).SetInt((int)jobjson.Mission.Gen.Num - MaxPlayersAdjust());
                         new Global(GTA.Offsets.Editor.Vehicle.number).SetInt((int)jobjson.Mission.Veh.No);
                         for (int i = 0; i < jobjson.Mission.Veh.No; i++)
                         {
@@ -1149,7 +1149,7 @@ namespace Xenvious
                         if (jobjson.Mission.Race.Retl != null) new Global(GTA.Offsets.Editor.Race.Checkpoints.retl).SetInt((int)jobjson.Mission.Race.Retl);
                         if (jobjson.Mission.Race.Cemn != null) new Global(GTA.Offsets.Editor.Race.Checkpoints.cemn).SetInt((int)jobjson.Mission.Race.Cemn);
                         if (jobjson.Mission.Race.Cemx != null) new Global(GTA.Offsets.Editor.Race.Checkpoints.cemx).SetInt((int)jobjson.Mission.Race.Cemx);
-                        if (jobjson.Mission.Race.Subtype != null) new Global(GTA.Offsets.Editor.racetype).SetInt((int)jobjson.Mission.Race.Subtype);
+                        if (jobjson.Mission.Race.Subtype != null) new Global(GTA.Offsets.Editor.subtype).SetInt((int)jobjson.Mission.Race.Subtype);
                         if (jobjson.Mission.Gen.Ivm != null) new Global(GTA.Offsets.Editor.ivm).SetInt((int)jobjson.Mission.Gen.Ivm);
                     }
                     else
@@ -1692,13 +1692,14 @@ namespace Xenvious
                                 if (jobjson.Mission.Endcon.Bnd2 != null && jobjson.Mission.Endcon.Bnd2.Any()) new Global(GTA.Offsets.Editor.bnd2 + (i * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Bnd2[i]);
                                 if (jobjson.Mission.Endcon.Boud != null && jobjson.Mission.Endcon.Boud.Any()) new Global(GTA.Offsets.Editor.boud + (i * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Boud[i]);
                                 if (jobjson.Mission.Endcon.Patm != null && jobjson.Mission.Endcon.Patm.Any()) new Global(GTA.Offsets.Editor.patm + (i * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Patm[i]);
-                                if (jobjson.Mission.Endcon.Tenms != null && jobjson.Mission.Endcon.Tenms.Any()) new Global(GTA.Offsets.Editor.tenms + (i * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Tenms[i]);
+                                if (jobjson.Mission.Endcon.Tenms != null && jobjson.Mission.Endcon.Tenms.Any()) new Global(GTA.Offsets.Editor.tenms + (i * 1)).SetInt((int)jobjson.Mission.Endcon.Tenms[i]);
                                 if (jobjson.Mission.Endcon.Tmbt2 != null && jobjson.Mission.Endcon.Tmbt2.Any()) new Global(GTA.Offsets.Editor.tmbt2 + (i * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Tmbt2[i]);
                                 if (jobjson.Mission.Endcon.Tmbt3 != null && jobjson.Mission.Endcon.Tmbt3.Any()) new Global(GTA.Offsets.Editor.tmbt3 + (i * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Tmbt3[i]);
                                 if (jobjson.Mission.Endcon.Tmbt4 != null && jobjson.Mission.Endcon.Tmbt4.Any()) new Global(GTA.Offsets.Editor.tmbt4 + (i * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Tmbt4[i]);
                                 if (jobjson.Mission.Endcon.Tmbts != null && jobjson.Mission.Endcon.Tmbts.Any()) new Global(GTA.Offsets.Editor.tmbts + (i * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Tmbts[i]);
                                 if (jobjson.Mission.Endcon.Vehrsp != null && jobjson.Mission.Endcon.Vehrsp.Any()) new Global(GTA.Offsets.Editor.vehrsp + (i * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Vehrsp[i]);
-                                if (jobjson.Mission.Endcon.Tehlh != null && jobjson.Mission.Endcon.Tehlh.Any()) new Global(GTA.Offsets.Editor.tehrn + (i * 1)).SetInt((int)jobjson.Mission.Endcon.Tehlh[i]);
+                                if (jobjson.Mission.Endcon.Tehlh != null && jobjson.Mission.Endcon.Tehlh.Any()) new Global(GTA.Offsets.Editor.tehlh + (i * 1)).SetInt((int)jobjson.Mission.Endcon.Tehlh[i]);
+                                if (jobjson.Mission.Endcon.Tehrn != null && jobjson.Mission.Endcon.Tehrn.Any()) new Global(GTA.Offsets.Editor.tehrn + (i * 1)).SetInt((int)jobjson.Mission.Endcon.Tehrn[i]);
                                 if (jobjson.Mission.Endcon.Inpts != null && jobjson.Mission.Endcon.Inpts.Any()) new Global(GTA.Offsets.Editor.inpts + (i * 1)).SetInt((int)jobjson.Mission.Endcon.Inpts[i]);
                                 if (jobjson.Mission.Endcon.Mnumpt != null && jobjson.Mission.Endcon.Mnumpt.Any()) new Global(GTA.Offsets.Editor.mnumpt + (i * 1)).SetInt((int)jobjson.Mission.Endcon.Mnumpt[i]);
                                 if (jobjson.Mission.Endcon.Numpt != null && jobjson.Mission.Endcon.Numpt.Any()) new Global(GTA.Offsets.Editor.numpt + (i * 1)).SetInt((int)jobjson.Mission.Endcon.Numpt[i]);
@@ -1722,11 +1723,10 @@ namespace Xenvious
 
                 if (cbCopyGen.IsChecked == true)
                 {
-                    if (jobjson.Mission.Gen.Min != null) new Global(GTA.Offsets.Editor.tnum).SetInt((int)jobjson.Mission.Gen.Min);
-                    if (jobjson.Mission.Gen.Num != null) new Global(GTA.Offsets.Editor.tnum).SetInt((int)jobjson.Mission.Gen.Num);
+                    if (jobjson.Mission.Gen.Min != null) new Global(GTA.Offsets.Editor.min).SetInt((int)jobjson.Mission.Gen.Min);
+                    if (jobjson.Mission.Gen.Num != null) new Global(GTA.Offsets.Editor.num).SetInt((int)jobjson.Mission.Gen.Num - MaxPlayersAdjust());
                     if (jobjson.Mission.Gen.Tnum != null) new Global(GTA.Offsets.Editor.tnum).SetInt((int)jobjson.Mission.Gen.Tnum);
                     if (jobjson.Mission.Gen.Adverm != null) new Global(GTA.Offsets.Editor.adverm).SetInt((int)jobjson.Mission.Gen.Adverm);
-                    if (jobjson.Mission.Gen.Alttype != null) new Global(GTA.Offsets.Editor.alttype).SetInt((int)jobjson.Mission.Gen.Alttype);
                     if (jobjson.Mission.Gen.Ausc != null) new Global(GTA.Offsets.Editor.ausc).SetInt((int)jobjson.Mission.Gen.Ausc);
                     if (jobjson.Mission.Gen.Blmpmsg != null) new Global(GTA.Offsets.Editor.blmpmsg).SetString(jobjson.Mission.Gen.Blmpmsg);
                     if (jobjson.Mission.Gen.Cam != null) new Global(GTA.Offsets.Editor.cam + 0).SetFloat(jobjson.Mission.Gen.Cam.X);
@@ -1747,7 +1747,7 @@ namespace Xenvious
                     if (jobjson.Mission.Gen.Start != null) new Global(GTA.Offsets.Editor.start + 1).SetFloat(jobjson.Mission.Gen.Start.Y);
                     if (jobjson.Mission.Gen.Start != null) new Global(GTA.Offsets.Editor.start + 2).SetFloat(jobjson.Mission.Gen.Start.Z);
                     if (jobjson.Mission.Gen.Type != null) new Global(GTA.Offsets.Editor.type).SetInt((int)jobjson.Mission.Gen.Type);
-                    if (jobjson.Mission.Gen.Subtype != null) new Global(GTA.Offsets.Editor.subtype).SetInt((int)jobjson.Mission.Gen.Subtype);
+                    if (jobjson.Mission.Gen.Subtype != null) CopyGenSubtype(jobjson);
                     if (jobjson.Mission.Gen.Todhr != null) new Global(GTA.Offsets.Editor.todhr).SetInt((int)jobjson.Mission.Gen.Todhr);
                     if (jobjson.Mission.Gen.Todmn != null) new Global(GTA.Offsets.Editor.todmn).SetInt((int)jobjson.Mission.Gen.Todmn);
                     if (jobjson.Mission.Gen.Nm != null) new Global(GTA.Offsets.Editor.nm).SetString(jobjson.Mission.Gen.Nm);
@@ -1760,11 +1760,10 @@ namespace Xenvious
                     if (jobjson.Mission.Gen.Start != null) new Global(GTA.Offsets.Editor.start + 1).SetFloat(jobjson.Mission.Gen.Start.Y);
                     if (jobjson.Mission.Gen.Start != null) new Global(GTA.Offsets.Editor.start + 2).SetFloat(jobjson.Mission.Gen.Start.Z);
                     if (jobjson.Mission.Gen.Type != null) new Global(GTA.Offsets.Editor.type).SetInt((int)jobjson.Mission.Gen.Type);
-                    if (jobjson.Mission.Gen.Subtype != null) new Global(GTA.Offsets.Editor.subtype).SetInt((int)jobjson.Mission.Gen.Subtype);
+                    if (jobjson.Mission.Gen.Subtype != null) CopyGenSubtype(jobjson);
                     if (jobjson.Mission.Gen.Todhr != null) new Global(GTA.Offsets.Editor.todhr).SetInt((int)jobjson.Mission.Gen.Todhr);
                     if (jobjson.Mission.Gen.Todmn != null) new Global(GTA.Offsets.Editor.todmn).SetInt((int)jobjson.Mission.Gen.Todmn);
                     if (jobjson.Mission.Gen.NumRounds != null) new Global(GTA.Offsets.Editor.numRounds).SetInt((int)jobjson.Mission.Gen.NumRounds);
-                    if (jobjson.Mission.Gen.Alttype != null) new Global(GTA.Offsets.Editor.alttype).SetInt((int)jobjson.Mission.Gen.Alttype);
                     if (jobjson.Mission.Gen.Ausc != null) new Global(GTA.Offsets.Editor.ausc).SetInt((int)jobjson.Mission.Gen.Ausc);
                     if (jobjson.Mission.Gen.Newausc != null) new Global(GTA.Offsets.Editor.newausc).SetInt((int)jobjson.Mission.Gen.Newausc);
                     if (jobjson.Mission.Gen.Blmpmsg != null) new Global(GTA.Offsets.Editor.blmpmsg).SetString(jobjson.Mission.Gen.Blmpmsg);
@@ -1776,7 +1775,7 @@ namespace Xenvious
                     if (jobjson.Mission.Gen.Camf != null) new Global(GTA.Offsets.Editor.camf + 2).SetFloat(jobjson.Mission.Gen.Camf.Z);
                     if (jobjson.Mission.Gen.Endtype != null) new Global(GTA.Offsets.Editor.endtype).SetInt((int)jobjson.Mission.Gen.Endtype);
                     if (jobjson.Mission.Gen.Min != null) new Global(GTA.Offsets.Editor.min).SetInt((int)jobjson.Mission.Gen.Min);
-                    if (jobjson.Mission.Gen.Num != null) new Global(GTA.Offsets.Editor.num).SetInt((int)jobjson.Mission.Gen.Num);
+                    if (jobjson.Mission.Gen.Num != null) new Global(GTA.Offsets.Editor.num).SetInt((int)jobjson.Mission.Gen.Num - MaxPlayersAdjust());
                     if (jobjson.Mission.Gen.Tnum != null) new Global(GTA.Offsets.Editor.tnum).SetInt((int)jobjson.Mission.Gen.Tnum);
                     if (jobjson.Mission.Rule.Weth != null) new Global(GTA.Offsets.Editor.weth).SetInt((int)jobjson.Mission.Rule.Weth);
                     if (jobjson.Mission.Rule.Tod != null) new Global(GTA.Offsets.Editor.tod).SetInt((int)jobjson.Mission.Rule.Tod);
@@ -1787,6 +1786,16 @@ namespace Xenvious
             // Make the copied data visible, then save or publish if asked to.
             if (jobjson != null)
                 _ = FinishCopyJobAsync();
+        }
+
+        // A race keeps its race type (iRaceType) in "subtype"; every other creator keeps the
+        // mission subtype there (fm_race_creator saves f_128458 for races, f_2 otherwise).
+        // "alttype" is not copied: it is derived by the creator and shares f_2 with subtype,
+        // so writing it turned a Capture into subtype 0 and an LTS into 7.
+        private static void CopyGenSubtype(JSON.Json jobjson)
+        {
+            long offset = jobjson.Mission.Gen.Type == 2 ? GTA.Offsets.Editor.racetype : GTA.Offsets.Editor.subtype;
+            new Global(offset).SetInt((int)jobjson.Mission.Gen.Subtype);
         }
 
         // Lap races store the checkpoint lists shifted by one (see the right() calls above).

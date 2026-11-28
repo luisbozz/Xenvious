@@ -254,17 +254,18 @@ namespace Xenvious
                 return;
             if (IsValidInt(tb_maxp.Text, false) && m.IsProcOpen)
             {
-                int maxpadjustvalue = 0;
-                if (Functions.Read.isRace() || Functions.Read.isDeathmatch())
-                {
-                    maxpadjustvalue = 2;
-                }
-                else if (Functions.Read.isMission())
-                {
-                    maxpadjustvalue = 1;
-                }
-                new Global(GTA.Offsets.Editor.num).SetInt(Functions.int_parse(tb_maxp.Text) - maxpadjustvalue);
+                new Global(GTA.Offsets.Editor.num).SetInt(Functions.int_parse(tb_maxp.Text) - MaxPlayersAdjust());
             }
+        }
+
+        // The creator stores max players lower than the job JSON and the menu show them: on save
+        // it adds 2 for races and deathmatches and 1 for missions (GET_CORRECT_MAX_FOR_UGC) and
+        // takes the same off after loading. Survival keeps the value.
+        private static int MaxPlayersAdjust()
+        {
+            if (Functions.Read.isRace() || Functions.Read.isDeathmatch())
+                return 2;
+            return Functions.Read.isMission() ? 1 : 0;
         }
 
         private void tb_JobDec_TextChanged(object sender, TextChangedEventArgs e)

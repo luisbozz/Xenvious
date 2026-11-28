@@ -48,7 +48,7 @@ namespace Xenvious
         private void tbnrcidjc_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (m.IsProcOpen)
-                new Global(GTA.Offsets.Editor.nrcid + ddnrcidjcno.SelectedIndex * 0x30).SetString(tbnrcidjc.Text);
+                new Global(GTA.Offsets.Editor.nrcid + ddnrcidjcno.SelectedIndex * GTA.Offsets.Editor.nrcid_NEXT).SetString(tbnrcidjc.Text);
         }
 
         private void tbnrmttjc_TextChanged(object sender, TextChangedEventArgs e)
@@ -61,7 +61,7 @@ namespace Xenvious
         {
             if (m.IsProcOpen && ddnrcidjcno.SelectedIndex > -1)
             {
-                if (!tbnrcidjc.IsFocused || ignore_focus) tbnrcidjc.Text = new Global(GTA.Offsets.Editor.nrcid + ddnrcidjcno.SelectedIndex * 0x30).GetString();
+                if (!tbnrcidjc.IsFocused || ignore_focus) tbnrcidjc.Text = new Global(GTA.Offsets.Editor.nrcid + ddnrcidjcno.SelectedIndex * GTA.Offsets.Editor.nrcid_NEXT).GetString();
                 if (!tbnrmttjc.IsFocused || ignore_focus) tbnrmttjc.Text = new Global(GTA.Offsets.Editor.nrmtt + ddnrcidjcno.SelectedIndex).Get<int>().ToString();
                 if (ignore_focus)
                     SelectActiveTextBox();
@@ -119,8 +119,8 @@ namespace Xenvious
                 new Global(GTA.Offsets.Editor.drpr).SetFloat(3);
 
                 new Global(GTA.Offsets.Editor.cam).SetFloat(3537.481f);
-                new Global(GTA.Offsets.Editor.cam).SetFloat(3665.026f);
-                new Global(GTA.Offsets.Editor.cam).SetFloat(28.5f);
+                new Global(GTA.Offsets.Editor.cam + 1).SetFloat(3665.026f);
+                new Global(GTA.Offsets.Editor.cam + 2).SetFloat(28.5f);
                 new Global(GTA.Offsets.Editor.camh).SetFloat(170.5f);
                 new Global(GTA.Offsets.Editor.camp).SetFloat(2.6f);
 

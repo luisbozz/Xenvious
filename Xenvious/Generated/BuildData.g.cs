@@ -1193,6 +1193,7 @@ namespace Xenvious
             public long spar;
             public long nrcid;
             public long nrmtt;
+            public long nrcid_NEXT;
             public long chksfx;
             public long alrtLocal;
             public long creator_end;
@@ -2384,6 +2385,7 @@ namespace Xenvious
                     case "spar": return spar;
                     case "nrcid": return nrcid;
                     case "nrmtt": return nrmtt;
+                    case "nrcid_next": return nrcid_NEXT;
                     case "chksfx": return chksfx;
                     case "alrtlocal": return alrtLocal;
                     case "creator_end": return creator_end;

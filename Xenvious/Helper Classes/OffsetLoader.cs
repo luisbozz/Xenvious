@@ -1118,6 +1118,7 @@ namespace Xenvious
             GTA.Offsets.Editor.spar = d.OFFSETS.spar;
             GTA.Offsets.Editor.nrcid = d.OFFSETS.nrcid;
             GTA.Offsets.Editor.nrmtt = d.OFFSETS.nrmtt;
+            GTA.Offsets.Editor.nrcid_NEXT = d.OFFSETS.nrcid_NEXT;
             GTA.Offsets.Editor.chksfx = d.OFFSETS.chksfx;
             GTA.Offsets.Editor.alrtLocal = d.OFFSETS.alrtLocal;
             GTA.Offsets.Editor.creator_end = d.OFFSETS.creator_end;
