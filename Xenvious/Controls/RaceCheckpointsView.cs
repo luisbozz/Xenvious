@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -493,14 +493,14 @@ namespace Xenvious
             };
             body.Children.Add(Pair(Field("cp_deluxo", "Deluxo", _deluxo), Field("cp_stromberg", "Stromberg", _stromberg)));
 
-            Fill(_random, ("cp_rt_off", "Off"), ("cp_rt_marked", "Checkpoints set to random"), ("cp_rt_all", "Every checkpoint"));
+            Fill(_random, ("cp_rt_off", "Off"), ("cp_rt_marked", "Random from the transform list"), ("cp_rt_all", "Random from the vehicle library"));
             _random.SelectionChanged += (_, __) =>
             {
                 if (!_loading && RaceCheckpoints.Ready && _random.SelectedIndex >= 0)
                     RaceCheckpoints.RandomTransform = _random.SelectedIndex;
             };
             var random = Field("cp_randomtransform", "Random transform (whole race)", _random);
-            random.ToolTip = T("cp_randomtransform_tip", "Gives random vehicles at the checkpoints whose transform is set to random, or at every checkpoint.");
+            random.ToolTip = T("cp_randomtransform_tip", "Both only apply at checkpoints whose transform is set to random. The vehicle library also randomises the start vehicle.");
             body.Children.Add(random);
             return Card("cp_transform", "Transform", body);
         }

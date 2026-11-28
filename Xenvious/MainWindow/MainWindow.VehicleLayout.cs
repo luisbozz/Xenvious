@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -272,7 +272,7 @@ namespace Xenvious
                     }
                     finally { _vehPickSync = false; }
                     FillRulePicker(VehDespawnFrom, Math.Max(0, dTeam), dValue, false);
-                    FillRulePicker(VehDespawnTo, Math.Max(0, dTeam), dEnd, true, TranslateOr("lc_to_end", "to the end"));
+                    FillRulePicker(VehDespawnTo, Math.Max(0, dTeam), dEnd, true, TranslateOr("lc_no_trigger", "none (never triggers)"));
                 }
                 VehDespawnTeamBox.Visibility = dType >= 1 && dType <= 3 ? Visibility.Visible : Visibility.Hidden;
                 VehDespawnRules.Visibility = VehDespawnMidBox.Visibility = dType == 1 ? Visibility.Visible : Visibility.Collapsed;

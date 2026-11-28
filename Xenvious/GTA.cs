@@ -2109,7 +2109,8 @@ namespace Xenvious
 
             public static readonly string[] rvc = new[] { "None", "Black", "Black Poly", "Silver", "Gunmetal", "Matte Light Gray", "White", "Red", "Matt Dark Red", "Matte Orange", "Matte Yellow", "Dark Green", "Green", "Gasoline Green", "Blue Poly", "Dark Blue", "Blue", "Yellow", "Race Yellow", "Sandy Brown", "Gold", "Bronze", "Hot Pink", "Pfister Pink", "Salmon Pink", "Bright Purple", "Schafter Purple", "Lime Green", "Bright Green", "Ultra Blue", "Grace Red", "Cabernet Red", "Orange", "Bright Orange", "Matte Black", "Matte Gray", "Matte Ice White", "Matte Blue", "Matte Red", "Matte Green", "Matte Lime Green", "Matte Schafter Purple", "Matte Dark Earth", "Matte Desert Tan", "Brushed Steel", "Brushed Aluminum", "Brushed Gold", "Chrome" };
             public static readonly int[] window_value = new[] { -1, 0, 1, 2, 3 };
-            public static readonly string[] window_name = new[] { "None", "Light Smoke", "Dark Smoke", "Limo", "Pure Black" };
+            // Values -1..3: -1 leaves the tint alone, 0 is no tint, 3 is limo (pure black).
+            public static readonly string[] window_name = new[] { "Default", "None", "Light Smoke", "Dark Smoke", "Limo" };
 
             public static int[] iplopArray = { };
             public static string jobdata;

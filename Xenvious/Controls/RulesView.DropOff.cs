@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Globalization;
 using System.Linq;
 using System.Numerics;
@@ -99,7 +99,7 @@ namespace Xenvious
                 FloatBox(DropOffs.Radius(team, r), "m", v => DropOffs.SetRadius(team, r, v)), null);
             if (type == DropOffs.Cylinder)
                 OptionRow(panel, T("dof_height", "Height"), FloatBox(DropOffs.Height(team, r), "m", v => DropOffs.SetHeight(team, r, v)),
-                    _help ? T("dof_height_help", "0 = 1000 m.") : null);
+                    _help ? T("dof_height_help", "The creator draws 0 as 1000 m, but in game 0 is a height of 0. 0.001 = automatic height (2 m on foot, the radius in a helicopter, plane or large vehicle).") : null);
             return panel;
         }
 
