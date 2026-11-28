@@ -94,16 +94,7 @@ namespace Xenvious
                                 if (!tb_minp.IsFocused) tb_minp.Text = new Global(GTA.Offsets.Editor.min).Get<int>().ToString();
                                 if (!tb_maxp.IsFocused)
                                 {
-                                    int maxpadjustvalue = 0;
-                                    if (Functions.Read.isRace() || Functions.Read.isDeathmatch())
-                                    {
-                                        maxpadjustvalue = 2;
-                                    }
-                                    else if (Functions.Read.isMission())
-                                    {
-                                        maxpadjustvalue = 1;
-                                    }
-                                    tb_maxp.Text = (new Global(GTA.Offsets.Editor.num).Get<int>() + maxpadjustvalue).ToString();
+                                    tb_maxp.Text = (new Global(GTA.Offsets.Editor.num).Get<int>() + MaxPlayersAdjust()).ToString();
                                 }
                                 if (!tb_Rounds.IsFocused) tb_Rounds.Text = (Functions.Read.isMission()) ? (new Global(GTA.Offsets.Editor.numRounds).Get<int>()).ToString() : (new Global(GTA.Offsets.Editor.Race.Checkpoints.lap).Get<int>() + 1).ToString();
 
