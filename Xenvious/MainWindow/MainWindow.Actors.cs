@@ -423,6 +423,8 @@ namespace Xenvious
                     return 1;
                 case 4:
                     return 4;
+                case 5:
+                    return 5;
                 default:
                     return -1;
             }
@@ -442,6 +444,8 @@ namespace Xenvious
                     return 3;
                 case 4:
                     return 4;
+                case 5:
+                    return 5;
                 default:
                     return -1;
             }
@@ -601,7 +605,7 @@ namespace Xenvious
 
         private void cbactorie_Checked(object sender, RoutedEventArgs e)
         {
-            Functions.Write.writebinary(18, GTA.Offsets.Editor.Actor.pbs5 + ddactorno.SelectedIndex * GTA.Offsets.Editor.Actor.NEXT, cbactorie);
+            Functions.Write.writebinary(3, GTA.Offsets.Editor.Actor.pbs5 + ddactorno.SelectedIndex * GTA.Offsets.Editor.Actor.NEXT, cbactorie);
         }
 
         private void cbactorfmdc_Checked(object sender, RoutedEventArgs e)
