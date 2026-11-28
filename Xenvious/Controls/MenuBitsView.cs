@@ -19,7 +19,7 @@ namespace Xenvious
     /// </summary>
     public class MenuBitsView : Border
     {
-        private const int Sets = 30;
+        private const int Sets = 32;
         private static Dictionary<int, Dictionary<int, string>> _names;
 
         private readonly TextBox _search = new TextBox { Height = 30 };
