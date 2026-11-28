@@ -1177,6 +1177,7 @@ namespace Xenvious
                         if (jobjson.Mission.Race.Head != null) new Global(GTA.Offsets.Editor.Race.Checkpoints.head).SetFloat((float)jobjson.Mission.Race.Head);
                         if (jobjson.Mission.Race.Iprem != null) new Global(GTA.Offsets.Editor.Race.Checkpoints.iprem).SetInt(jobjson.Mission.Race.Iprem == true ? 1 : 0);
                         if (jobjson.Mission.Race.Bsted != null) new Global(GTA.Offsets.Editor.Race.Checkpoints.bsted).SetInt((int)jobjson.Mission.Race.Bsted);
+                        if (jobjson.Mission.Race.Bstol != null) new Global(GTA.Offsets.Editor.Race.Checkpoints.bstol).SetInt((int)jobjson.Mission.Race.Bstol);
                         if (jobjson.Mission.Race.Retl != null) new Global(GTA.Offsets.Editor.Race.Checkpoints.retl).SetInt((int)jobjson.Mission.Race.Retl);
                         if (jobjson.Mission.Race.Cemn != null) new Global(GTA.Offsets.Editor.Race.Checkpoints.cemn).SetInt((int)jobjson.Mission.Race.Cemn);
                         if (jobjson.Mission.Race.Cemx != null) new Global(GTA.Offsets.Editor.Race.Checkpoints.cemx).SetInt((int)jobjson.Mission.Race.Cemx);
