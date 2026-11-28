@@ -2285,6 +2285,7 @@
                                                                                 </Expander>
                                                                             </Border>
                                                                         </StackPanel>
+                                                                        <local:PropOptionsCard x:Name="PropOptions"/>
                                                                     </local:MasonryPanel>
                                                                 </ScrollViewer>
                                                             </DockPanel>
