@@ -4583,6 +4583,10 @@ namespace Xenvious.Translation
             { "pdo_2_2", "Respawnt in einem neuen Fahrzeug" },
             { "pdo_pdcra", "Aufräum-Abstand (m, 0 = sofort)" },
             { "pdo_flag_dead", "Setzt Prerequisite beim Tod (-1 = keins)" },
+            { "pdo_17_20", "Lässt beim Tod keine Munition fallen" },
+            { "pdo_17_21", "Mit der Polizei befreundet" },
+            { "pdo_17_22", "Sein Aggro löst keinen Kamera-Alarm aus" },
+            { "pdo_17_27", "Erscheint nur durch ein Event" },
 
 };
 
@@ -9029,6 +9033,10 @@ namespace Xenvious.Translation
             { "pdo_2_2", "Respawns in a new vehicle" },
             { "pdo_pdcra", "Clean-up range (m, 0 = at once)" },
             { "pdo_flag_dead", "Sets prerequisite when killed (-1 = none)" },
+            { "pdo_17_20", "Drops no ammo on death" },
+            { "pdo_17_21", "Friendly with the cops" },
+            { "pdo_17_22", "Its aggro does not set off the CCTV alarm" },
+            { "pdo_17_27", "Only spawns by an event" },
         };
 
         public static Translator<string, string> ru = new Translator<string, string>(defaultValue: "missing translation")
@@ -13475,6 +13483,10 @@ namespace Xenvious.Translation
             { "pdo_2_2", "Возрождается в новом транспорте" },
             { "pdo_pdcra", "Дистанция удаления (м, 0 = сразу)" },
             { "pdo_flag_dead", "Ставит условие при гибели (-1 = нет)" },
+            { "pdo_17_20", "Не роняет патроны при смерти" },
+            { "pdo_17_21", "Дружит с полицией" },
+            { "pdo_17_22", "Его тревога не включает сигнал камер" },
+            { "pdo_17_27", "Появляется только по событию" },
 
 };
 
@@ -17922,6 +17934,10 @@ namespace Xenvious.Translation
             { "pdo_2_2", "Odradza się w nowym pojeździe" },
             { "pdo_pdcra", "Odległość usuwania (m, 0 = od razu)" },
             { "pdo_flag_dead", "Ustawia warunek po śmierci (-1 = brak)" },
+            { "pdo_17_20", "Nie upuszcza amunicji po śmierci" },
+            { "pdo_17_21", "Przyjaźni się z policją" },
+            { "pdo_17_22", "Jego alarm nie uruchamia alarmu kamer" },
+            { "pdo_17_27", "Pojawia się tylko przez zdarzenie" },
 
 };
 
@@ -22369,6 +22385,10 @@ namespace Xenvious.Translation
             { "pdo_2_2", "Réapparaît dans un nouveau véhicule" },
             { "pdo_pdcra", "Distance de nettoyage (m, 0 = immédiat)" },
             { "pdo_flag_dead", "Active le prérequis à la mort (-1 = aucun)" },
+            { "pdo_17_20", "Ne lâche pas de munitions à la mort" },
+            { "pdo_17_21", "Ami avec la police" },
+            { "pdo_17_22", "Son alerte ne déclenche pas l'alarme des caméras" },
+            { "pdo_17_27", "N'apparaît que par un événement" },
 
 };
 
@@ -26816,6 +26836,10 @@ namespace Xenvious.Translation
             { "pdo_2_2", "在新载具中重生" },
             { "pdo_pdcra", "清理距离（米，0 = 立即）" },
             { "pdo_flag_dead", "死亡时设置前置条件（-1 = 无）" },
+            { "pdo_17_20", "死亡时不掉落弹药" },
+            { "pdo_17_21", "与警察友好" },
+            { "pdo_17_22", "其警戒不会触发监控警报" },
+            { "pdo_17_27", "仅由事件生成" },
 
 };
 

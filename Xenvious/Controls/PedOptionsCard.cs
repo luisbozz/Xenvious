@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace Xenvious
 {
@@ -27,6 +27,7 @@ namespace Xenvious
         private static long P13 => GTA.Offsets.Editor.Actor.pbs13;
         private static long P14 => GTA.Offsets.Editor.Actor.pbs14;
         private static long P15 => GTA.Offsets.Editor.Actor.pbs15;
+        private static long P17 => GTA.Offsets.Editor.Actor.pbs17;
         private static long P21 => GTA.Offsets.Editor.Actor.pbs21;
         private static long P22 => GTA.Offsets.Editor.Actor.pbs22;
         private static long P23 => GTA.Offsets.Editor.Actor.pbs23;
@@ -151,6 +152,10 @@ namespace Xenvious
             B(() => P21, 25, "pdo_21_25", "Starts its tasks at once after respawning"),
             B(() => P21, 27, "pdo_21_27", "Stops speaking on spawn"),
             V3(B(() => P22, 25, "pdo_22_25", "Fades in on spawn")),
+            V3(B(() => P17, 20, "pdo_17_20", "Drops no ammo on death")),
+            V3(B(() => P17, 21, "pdo_17_21", "Friendly with the cops")),
+            V3(B(() => P17, 22, "pdo_17_22", "Its aggro does not set off the CCTV alarm")),
+            V3(B(() => P17, 27, "pdo_17_27", "Only spawns by an event")),
             V3(B(() => P25, 0, "pdo_25_0", "Does not climb over obstacles")),
             V3(B(() => P25, 2, "pdo_25_2", "Not a priority target")),
 
