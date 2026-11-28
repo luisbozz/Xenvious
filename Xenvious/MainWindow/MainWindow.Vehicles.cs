@@ -399,7 +399,7 @@ namespace Xenvious
                 }
                 Functions.Read.checkbinary(6, GTA.Offsets.Editor.Vehicle.drbs + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_lights);
                 Functions.Read.checkbinary(7, GTA.Offsets.Editor.Vehicle.drbs + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_locveh);
-                Functions.Read.checkbinary(13, GTA.Offsets.Editor.Vehicle.vbs4 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_locvehforp);
+                Functions.Read.checkbinary(13, GTA.Offsets.Editor.Vehicle.vbs5 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_locvehforp);
                 Functions.Read.checkbinary(19, GTA.Offsets.Editor.Vehicle.vbs3 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_remove_windows);
                 Functions.Read.checkbinary(0, GTA.Offsets.Editor.Vehicle.vbs2 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_engine);
                 Functions.Read.checkbinary(24, GTA.Offsets.Editor.Vehicle.vbs4 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_freeze);
@@ -538,11 +538,13 @@ namespace Xenvious
             Functions.Write.writebinary(7, GTA.Offsets.Editor.Vehicle.drbs + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_locveh);
         }
 
+        // vbs5 bit 13 locks the doors for players only (with Lock Vehicle, drbs bit 7). vbs4 bit 13
+        // is the bonnet lock of the door loop, the same as the bonnet "close" box.
         private void cb_veh_locvehforp_Checked(object sender, RoutedEventArgs e)
         {
             if (_vehLoading)
                 return;
-            Functions.Write.writebinary(13, GTA.Offsets.Editor.Vehicle.vbs4 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_locvehforp);
+            Functions.Write.writebinary(13, GTA.Offsets.Editor.Vehicle.vbs5 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_locvehforp);
         }
 
         private void cb_veh_lights_Checked(object sender, RoutedEventArgs e)
