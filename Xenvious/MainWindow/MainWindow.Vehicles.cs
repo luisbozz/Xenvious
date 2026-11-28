@@ -17,22 +17,30 @@ namespace Xenvious
     {
         private void ddvehcol2_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             if (ddvehcol2.SelectedIndex > -1)
                 new Global(GTA.Offsets.Editor.Vehicle.col2 + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex).SetInt(((VehicleColors)ddvehcol2.SelectedItem).id);
         }
 
         private void ddvehcol1_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             if (ddvehcol1.SelectedIndex > -1)
                 new Global(GTA.Offsets.Editor.Vehicle.col + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex).SetInt(((VehicleColors)ddvehcol1.SelectedItem).id);
         }
 
         private void cb_veh_freeze_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(24, GTA.Offsets.Editor.Vehicle.vbs4 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_freeze);
         }
         private void cb_veh_remove_windows_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             for (int i = 19; i < 28; i++)
             {
                 Functions.Write.writebinary(i, GTA.Offsets.Editor.Vehicle.vbs3 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_remove_windows);
@@ -77,36 +85,50 @@ namespace Xenvious
 
         private void tbvehlocz_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             new Global((GTA.Offsets.Editor.Vehicle.loc + 2 + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetFloat(tbvehlocz.Text);
         }
 
         private void tbvehlocy_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             new Global((GTA.Offsets.Editor.Vehicle.loc + 1 + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetFloat(tbvehlocy.Text);
         }
 
         private void tbvehlocx_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             new Global((GTA.Offsets.Editor.Vehicle.loc + 0 + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetFloat(tbvehlocx.Text);
         }
 
         private void tbvehrotx_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             new Global((GTA.Offsets.Editor.Vehicle.vrot + 0 + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetFloat(tbvehrotx.Text);
         }
 
         private void tbvehroty_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             new Global((GTA.Offsets.Editor.Vehicle.vrot + 1 + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetFloat(tbvehroty.Text);
         }
 
         private void tbvehrotz_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             new Global((GTA.Offsets.Editor.Vehicle.vrot + 2 + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetFloat(tbvehrotz.Text);
         }
 
         private void ddvehwindowtint_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             if (ddvehwindowtint.SelectedIndex > -1)
                 new Global(GTA.Offsets.Editor.Vehicle.vehwtci + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex).SetInt(GTA.Editor.window_value[ddvehwindowtint.SelectedIndex].ToString());
         }
@@ -136,7 +158,26 @@ namespace Xenvious
             SelectActiveTextBox();
         }
 
+        // True while the fields are filled from the game. Their change handlers write to the
+        // game, so without it showing a vehicle wrote it back: floats rounded by ToString(),
+        // the neon colour reset to 0 and the blip reset to -2.
+        private bool _vehLoading;
+
         public void GetVehicle(bool skipcategorymodel = false, bool ignore_focus = false)
+        {
+            bool wasLoading = _vehLoading;
+            _vehLoading = true;
+            try
+            {
+                ReadVehicle(skipcategorymodel, ignore_focus);
+            }
+            finally
+            {
+                _vehLoading = wasLoading;
+            }
+        }
+
+        private void ReadVehicle(bool skipcategorymodel, bool ignore_focus)
         {
             int index = ddvehno.SelectedIndex;
 
@@ -416,6 +457,8 @@ namespace Xenvious
 
         private void tbvehmodel_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             if (IsValidInt(tbvehmodel.Text))
             {
                 new Global((GTA.Offsets.Editor.Vehicle.model + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetInt(tbvehmodel.Text);
@@ -424,6 +467,8 @@ namespace Xenvious
 
         private void ddvehicon_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             if (ddvehicon.SelectedIndex > 0)
             {
                 new Global((GTA.Offsets.Editor.Vehicle.vbvrr + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetInt(0);
@@ -437,75 +482,102 @@ namespace Xenvious
 
         private void tbvehiconsize_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             new Global((GTA.Offsets.Editor.Vehicle.vehbs + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetFloat(tbvehiconsize.Text);
         }
 
         private void tbvehenghp_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             new Global((GTA.Offsets.Editor.Vehicle.enghp + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetFloat(tbvehenghp.Text);
         }
 
         private void tbvehptrhp_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             new Global((GTA.Offsets.Editor.Vehicle.ptrhp + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetFloat(tbvehptrhp.Text);
         }
 
         private void tbvehbdyhp_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             new Global((GTA.Offsets.Editor.Vehicle.bdyhp + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetFloat(tbvehbdyhp.Text);
         }
 
         private void tbvehhlth_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             if (IsValidInt(tbvehhlth.Text, false))
                 new Global((GTA.Offsets.Editor.Vehicle.hlth + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetInt(tbvehhlth.Text);
         }
 
         private void tbvehlivery_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             if (IsValidInt(tbvehlivery.Text, false))
                 new Global((GTA.Offsets.Editor.Vehicle.liv + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetInt(tbvehlivery.Text);
         }
 
         private void cb_veh_mark_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(17, GTA.Offsets.Editor.Vehicle.vbs6 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_mark);
         }
 
         private void cb_veh_locveh_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(7, GTA.Offsets.Editor.Vehicle.drbs + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_locveh);
         }
 
         private void cb_veh_locvehforp_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(13, GTA.Offsets.Editor.Vehicle.vbs4 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_locvehforp);
         }
 
         private void cb_veh_lights_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(6, GTA.Offsets.Editor.Vehicle.drbs + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_lights);
         }
 
         private void cb_veh_sirens_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(13, GTA.Offsets.Editor.Vehicle.drbs + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_sirens);
         }
 
         private void cb_veh_sirens_audio_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(14, GTA.Offsets.Editor.Vehicle.drbs + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_sirens_audio);
         }
 
         private void cb_veh_bptires_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(21, GTA.Offsets.Editor.Vehicle.vbs7 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_bptires);
         }
 
 
         private void cb_veh_godmode_Checked(object sender, RoutedEventArgs e)
         {
-            Functions.Write.writebinary(5, GTA.Offsets.Editor.Vehicle.vbs4 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_godmode);
+            if (!_vehLoading)
+                Functions.Write.writebinary(5, GTA.Offsets.Editor.Vehicle.vbs4 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_godmode);
             tbvehenghp.IsEnabled = cb_veh_godmode.IsChecked == false;
             tbvehptrhp.IsEnabled = cb_veh_godmode.IsChecked == false;
             tbvehbdyhp.IsEnabled = cb_veh_godmode.IsChecked == false;
@@ -514,6 +586,8 @@ namespace Xenvious
 
         private void cb_veh_engine_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(0, GTA.Offsets.Editor.Vehicle.vbs2 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_engine);
         }
 
@@ -521,6 +595,8 @@ namespace Xenvious
         // team 1..4.
         private void cb_veh_lockteam_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             if (ddvehno.SelectedIndex < 0)
                 return;
 
@@ -532,16 +608,22 @@ namespace Xenvious
 
         private void cb_veh_neon_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             new Global((GTA.Offsets.Editor.Vehicle.ncol + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetInt(0);
         }
 
         private void cb_veh_nottargetable_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(31, GTA.Offsets.Editor.Vehicle.vbs4 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_nottargetable);
         }
 
         private void cb_veh_box_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(9, GTA.Offsets.Editor.Vehicle.drbs + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_box);
         }
 
@@ -571,71 +653,99 @@ namespace Xenvious
         // "Blip off" of the creator's vehicle blip menu: bit 15 of the vehicle bitset (FMMC_BLIPOFF).
         private void cb_veh_blipoff_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(15, GTA.Offsets.Editor.Vehicle.drbs + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_blipoff);
         }
 
         private void cb_veh_door_open_lf_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(0, GTA.Offsets.Editor.Vehicle.drbs + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_door_open_fl);
         }
 
         private void cb_veh_door_open_lr_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(1, GTA.Offsets.Editor.Vehicle.drbs + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_door_open_fr);
         }
 
         private void cb_veh_door_open_rf_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(2, GTA.Offsets.Editor.Vehicle.drbs + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_door_open_rl);
         }
 
         private void cb_veh_door_open_rr_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(3, GTA.Offsets.Editor.Vehicle.drbs + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_door_open_rr);
         }
 
         private void cb_veh_door_open_hood_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(4, GTA.Offsets.Editor.Vehicle.drbs + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_door_open_hood);
         }
 
         private void cb_veh_door_open_trunk_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(5, GTA.Offsets.Editor.Vehicle.drbs + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_door_open_trunk);
         }
 
         private void cb_veh_door_close_lf_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(9, GTA.Offsets.Editor.Vehicle.vbs4 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_door_close_fl);
         }
 
         private void cb_veh_door_close_lr_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(10, GTA.Offsets.Editor.Vehicle.vbs4 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_door_close_fr);
         }
 
         private void cb_veh_door_close_rf_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(11, GTA.Offsets.Editor.Vehicle.vbs4 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_door_close_rl);
         }
 
         private void cb_veh_door_close_rr_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(12, GTA.Offsets.Editor.Vehicle.vbs4 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_door_close_rr);
         }
 
         private void cb_veh_door_close_hood_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(13, GTA.Offsets.Editor.Vehicle.vbs4 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_door_close_hood);
         }
 
         private void cb_veh_door_close_trunk_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(14, GTA.Offsets.Editor.Vehicle.vbs4 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_door_close_trunk);
         }
 
         private void vehModelList_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             if (vehModelList.SelectedIndex > -1 && m.IsProcOpen)
                 new Global(GTA.Offsets.Editor.Vehicle.model + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT).SetInt((vehModelList.SelectedItem as GTA.Vehicle).Int32);
         }
@@ -692,6 +802,8 @@ namespace Xenvious
 
         private void tbvehvbs_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             if (m.IsProcOpen && IsValidInt(tbvehvbs.Text))
             {
                 new Global(GTA.Offsets.Editor.Vehicle.vbs2 + (1 * ddvehvbs.SelectedIndex) + (GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetInt(tbvehvbs.Text);
@@ -714,17 +826,23 @@ namespace Xenvious
 
         private void tbvehrule_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             new Global((GTA.Offsets.Editor.Vehicle.rule + ddvehteamrlprio.SelectedIndex + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetInt(tbvehrule.Text);
         }
 
         private void tbvehpriority_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             new Global((GTA.Offsets.Editor.Vehicle.pri + ddvehteamrlprio.SelectedIndex + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetInt(tbvehpriority.Text);
         }
 
 
         private void cb_veh_explodeinwater_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(3, GTA.Offsets.Editor.Vehicle.vbs8 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_explodeinwater);
         }
 
@@ -732,8 +850,22 @@ namespace Xenvious
 
         private void tbvehvebs_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             if (m.IsProcOpen && IsValidInt(tbvehvebs.Text))
                 new Global((GTA.Offsets.Editor.Vehicle.vebs + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetInt(tbvehvebs.Text);
+        }
+
+        private void tbvehjtop_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (!_vehLoading && m.IsProcOpen && ddvehno.SelectedIndex > -1 && IsValidInt(tbvehjtop.Text))
+                new Global(GTA.Offsets.Editor.Vehicle.jtop + ddvehteamrlprio.SelectedIndex + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex).SetInt(tbvehjtop.Text);
+        }
+
+        private void tbvehjtof_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (!_vehLoading && m.IsProcOpen && ddvehno.SelectedIndex > -1 && IsValidInt(tbvehjtof.Text))
+                new Global(GTA.Offsets.Editor.Vehicle.jtof + ddvehteamrlprio.SelectedIndex + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex).SetInt(tbvehjtof.Text);
         }
 
         private void tbkilljtof_TextChanged(object sender, TextChangedEventArgs e)
@@ -747,6 +879,20 @@ namespace Xenvious
         }
 
         public void GetVehSpecialValues(bool ignore_focus = false)
+        {
+            bool wasLoading = _vehLoading;
+            _vehLoading = true;
+            try
+            {
+                ReadVehSpecialValues(ignore_focus);
+            }
+            finally
+            {
+                _vehLoading = wasLoading;
+            }
+        }
+
+        private void ReadVehSpecialValues(bool ignore_focus)
         {
             if (ddvehteamrlprio != null)
             {
@@ -794,6 +940,8 @@ namespace Xenvious
 
         private void tbvehobjt_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             if (m.IsProcOpen && IsValidInt(tbvehobjt.Text))
             {
                 if (ddvehteamrlprio.SelectedIndex == 0)
@@ -817,6 +965,8 @@ namespace Xenvious
 
         private void tbvehspwn_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             if (m.IsProcOpen && IsValidInt(tbvehspwn.Text))
             {
                 if (ddvehteamrlprio.SelectedIndex == 0)
@@ -840,6 +990,8 @@ namespace Xenvious
 
         private void tbvehteam_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             if (m.IsProcOpen && IsValidInt(tbvehteam.Text))
             {
                 if (ddvehteamrlprio.SelectedIndex == 0)
@@ -863,6 +1015,8 @@ namespace Xenvious
 
         private void tbvehspsrc_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             if (m.IsProcOpen && IsValidInt(tbvehspsrc.Text))
             {
                 if (ddvehteamrlprio.SelectedIndex == 0)
@@ -886,6 +1040,8 @@ namespace Xenvious
 
         private void tbvehspasr_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             if (m.IsProcOpen && IsValidInt(tbvehspasr.Text))
             {
                 if (ddvehteamrlprio.SelectedIndex == 0)
@@ -909,12 +1065,16 @@ namespace Xenvious
 
         private void tbvehdrbs_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             if (m.IsProcOpen && IsValidInt(tbvehdrbs.Text))
                 new Global((GTA.Offsets.Editor.Vehicle.drbs + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetInt(tbvehdrbs.Text);
         }
 
         private void tbvehvehcr_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             if (IsValidInt(tbvehvehcr.Text))
             {
                 new Global((GTA.Offsets.Editor.Vehicle.vehcr + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetInt(tbvehvehcr.Text);
@@ -923,6 +1083,8 @@ namespace Xenvious
 
         private void tbvehvehct_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             if (IsValidInt(tbvehvehct.Text))
             {
                 new Global((GTA.Offsets.Editor.Vehicle.vehct + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetInt(tbvehvehct.Text);
@@ -931,22 +1093,30 @@ namespace Xenvious
 
         private void ddvehteamclear_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             new Global(GTA.Offsets.Editor.Vehicle.vehct + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT).SetInt(ddvehteamclear.SelectedIndex - 1);
         }
 
         private void tbvehclearrule_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             if (IsValidInt(tbvehclearrule.Text))
                 new Global(GTA.Offsets.Editor.Vehicle.vehcr + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT).SetInt(tbvehclearrule.Text);
         }
 
         private void cb_veh_clrlivc_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(19, GTA.Offsets.Editor.Vehicle.drbs + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_clrlivc);
         }
 
         private void cb_veh_spwnrlivc_Checked(object sender, RoutedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             Functions.Write.writebinary(18, GTA.Offsets.Editor.Vehicle.drbs + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_spwnrlivc);
         }
 
@@ -971,13 +1141,27 @@ namespace Xenvious
                 spwn = GTA.Offsets.Editor.Vehicle.spwn;
             }
 
-            if (m.IsProcOpen && ddvehno.SelectedIndex > -1 && ddvehspawnon.SelectedIndex > -1)
+            if (!_vehLoading && m.IsProcOpen && ddvehno.SelectedIndex > -1 && ddvehspawnon.SelectedIndex > -1)
                 SetVehicleSpawnOn(spwn, ddvehspawnon.SelectedIndex);
 
             GetVehicalASRLValues(true);
         }
 
         public void GetVehicalASRLValues(bool ignore_focus = false)
+        {
+            bool wasLoading = _vehLoading;
+            _vehLoading = true;
+            try
+            {
+                ReadVehicalASRLValues(ignore_focus);
+            }
+            finally
+            {
+                _vehLoading = wasLoading;
+            }
+        }
+
+        private void ReadVehicalASRLValues(bool ignore_focus)
         {
             long team, spwn, objt;
 
@@ -1024,6 +1208,8 @@ namespace Xenvious
 
         private void ddvehspawnteam_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             long team;
 
             if (ddvehteamrlprio.SelectedIndex == 1)
@@ -1048,6 +1234,8 @@ namespace Xenvious
 
         private void tbvehspawnrule_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             if (IsValidInt(tbvehspawnrule.Text))
             {
                 long objt;
@@ -1075,12 +1263,16 @@ namespace Xenvious
 
         private void ddvehrsp_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             if (ddvehrsp.SelectedIndex > -1)
                 new Global(GTA.Offsets.Editor.Vehicle.rsp + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex).SetInt(ddvehrsp.SelectedIndex);
         }
 
         private void tbvehvrr_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_vehLoading)
+                return;
             new Global(GTA.Offsets.Editor.Vehicle.vrr + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex).SetFloat(tbvehvrr.Text);
         }
     }
