@@ -113,28 +113,35 @@ namespace Xenvious
                 missionitem.SetBinding(ComboBoxItem.ContentProperty, new Binding { Path = new PropertyPath("Translation[missiongeardb]"), FallbackValue = "Duffle Bag" });
                 ddmissiongear.Items.Add(missionitem);
 
+                // Gear(bitset, default): the default is the gear's bit number (HG_* index in the
+                // creator), and it only counts when that bit is in the bitset.
                 missionitem = new ComboBoxItem();
-                missionitem.Tag = new Gear(16, 2);
+                missionitem.Tag = new Gear(8, 3);
                 missionitem.SetBinding(ComboBoxItem.ContentProperty, new Binding { Path = new PropertyPath("Translation[missiongearrb]"), FallbackValue = "Rebreather" });
                 ddmissiongear.Items.Add(missionitem);
 
                 missionitem = new ComboBoxItem();
-                missionitem.Tag = new Gear(32, 2);
+                missionitem.Tag = new Gear(16, 4);
+                missionitem.SetBinding(ComboBoxItem.ContentProperty, new Binding { Path = new PropertyPath("Translation[missiongearnv]"), FallbackValue = "Night Vision" });
+                ddmissiongear.Items.Add(missionitem);
+
+                missionitem = new ComboBoxItem();
+                missionitem.Tag = new Gear(32, 5);
                 missionitem.SetBinding(ComboBoxItem.ContentProperty, new Binding { Path = new PropertyPath("Translation[missiongeargrayep]"), FallbackValue = "Gray Earpiece" });
                 ddmissiongear.Items.Add(missionitem);
 
                 missionitem = new ComboBoxItem();
-                missionitem.Tag = new Gear(64, 2);
+                missionitem.Tag = new Gear(64, 6);
                 missionitem.SetBinding(ComboBoxItem.ContentProperty, new Binding { Path = new PropertyPath("Translation[missiongearredep]"), FallbackValue = "Red Earpiece" });
                 ddmissiongear.Items.Add(missionitem);
 
                 missionitem = new ComboBoxItem();
-                missionitem.Tag = new Gear(128, 2);
+                missionitem.Tag = new Gear(128, 7);
                 missionitem.SetBinding(ComboBoxItem.ContentProperty, new Binding { Path = new PropertyPath("Translation[missiongearlcdep]"), FallbackValue = "LCD Earpiece" });
                 ddmissiongear.Items.Add(missionitem);
 
                 missionitem = new ComboBoxItem();
-                missionitem.Tag = new Gear(256, 2);
+                missionitem.Tag = new Gear(256, 8);
                 missionitem.SetBinding(ComboBoxItem.ContentProperty, new Binding { Path = new PropertyPath("Translation[missiongearheadset]"), FallbackValue = "Headset" });
                 ddmissiongear.Items.Add(missionitem);
 
