@@ -917,6 +917,7 @@ namespace Xenvious
             d.OFFSETS.apeds = 4858488;
             d.OFFSETS.geard = 4888359;
             d.OFFSETS.tmrph = 4919656;
+            d.OFFSETS.tmrph_NEXT = 16;
             d.OFFSETS.tmtsr = 4919721;
             d.OFFSETS.dtn = 4722364;
             d.OFFSETS.cposr = 4919808;

@@ -382,12 +382,12 @@ namespace Xenvious
                     if (!tbmissiontblpv2.IsFocused || ignore_focus) tbmissiontblpv2.Text = new Global(GTA.Offsets.Editor.tblpv2 + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT).Get<int>().ToString();
                     if (!tbmissiontblpv3.IsFocused || ignore_focus) tbmissiontblpv3.Text = new Global(GTA.Offsets.Editor.tblpv3 + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT).Get<int>().ToString();
                     if (!tbmissiontblpv4.IsFocused || ignore_focus) tbmissiontblpv4.Text = new Global(GTA.Offsets.Editor.tblpv4 + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT).Get<int>().ToString();
-                    if (!tbmissionfail.IsFocused || ignore_focus) tbmissionfail.Text = new Global(GTA.Offsets.Editor.fail + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT).Get<int>().ToString();
+                    if (!tbmissionfail.IsFocused || ignore_focus) tbmissionfail.Text = new Global(GTA.Offsets.Editor.teamfail + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT).Get<int>().ToString();
                     if (!tbmissionpcbd.IsFocused || ignore_focus) tbmissionpcbd.Text = new Global(GTA.Offsets.Editor.pcbd + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT).Get<int>().ToString();
                     if (!tbmissionvehrsp.IsFocused || ignore_focus) tbmissionvehrsp.Text = new Global(GTA.Offsets.Editor.vehrsp + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT).Get<int>().ToString();
                     if (!tbmissioninpts.IsFocused || ignore_focus) tbmissioninpts.Text = new Global(GTA.Offsets.Editor.inpts + ddmissionteamno.SelectedIndex).Get<int>().ToString();
                     if (!tbmissiontmtsr.IsFocused || ignore_focus) tbmissiontmtsr.Text = new Global(GTA.Offsets.Editor.tmtsr + ddmissionteamno.SelectedIndex).Get<int>().ToString();
-                    if (!tbmissiontmrph.IsFocused || ignore_focus) tbmissiontmrph.Text = new Global(GTA.Offsets.Editor.tmrph + ddmissionteamno.SelectedIndex).Get<int>().ToString();
+                    if (!tbmissiontmrph.IsFocused || ignore_focus) tbmissiontmrph.Text = new Global(GTA.Offsets.Editor.tmrph + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.tmrph_NEXT).GetString(64);
                     if (!tbmissionspar.IsFocused || ignore_focus) tbmissionspar.Text = new Global(GTA.Offsets.Editor.spar + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT).Get<int>().ToString();
                     if (!tbmissionmslr.IsFocused || ignore_focus) tbmissionmslr.Text = new Global(GTA.Offsets.Editor.mslr + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT).Get<int>().ToString();
                     if (!tbmissionppk.IsFocused || ignore_focus) tbmissionppk.Text = new Global(GTA.Offsets.Editor.ppk + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT).Get<int>().ToString();
@@ -1154,7 +1154,7 @@ namespace Xenvious
         private void tbmissionfail_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (IsValidInt(tbmissionfail.Text))
-                new Global(GTA.Offsets.Editor.fail + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT).SetInt(tbmissionfail.Text);
+                new Global(GTA.Offsets.Editor.teamfail + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT).SetInt(tbmissionfail.Text);
         }
 
         private void tbmissionpcbd_TextChanged(object sender, TextChangedEventArgs e)
@@ -1315,8 +1315,10 @@ namespace Xenvious
 
         private void tbmissiontmrph_TextChanged(object sender, TextChangedEventArgs e)
         {
-            if (IsValidInt(tbmissiontmrph.Text))
-                new Global(GTA.Offsets.Editor.tmrph + ddmissionteamno.SelectedIndex).SetInt(tbmissiontmrph.Text);
+            // tmrph is a text label per team (16 slots each), not a number: writing an int
+            // overwrote the start of team 0's string.
+            if (tbmissiontmrph.IsKeyboardFocusWithin && tbmissiontmrph.Text.Length < 64)
+                new Global(GTA.Offsets.Editor.tmrph + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.tmrph_NEXT).SetString(tbmissiontmrph.Text);
         }
 
         private void tbmissionspar_TextChanged(object sender, TextChangedEventArgs e)
@@ -1397,7 +1399,7 @@ namespace Xenvious
         {
             int index = ddmissionplyl.SelectedIndex;
             plylfreeze[ddmissionteamno.SelectedIndex] = index;
-            new Global((GTA.Offsets.Editor.plyl + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT + ddmissionnrlno.SelectedIndex)).SetInt(index);
+            new Global((GTA.Offsets.Editor.plyl + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.team_NEXT)).SetInt(index);
             if (index == 16 || index == 17)
             {
                 tbmissionplvrl.Visibility = Visibility.Visible;

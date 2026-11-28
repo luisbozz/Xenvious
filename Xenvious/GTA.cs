@@ -1974,6 +1974,7 @@ namespace Xenvious
                 public static long rcvs = 0;
                 public static long tmtsr = 0;
                 public static long tmrph = 0;
+                public static long tmrph_NEXT = 0;
                 public static long spar = 0;
                 public static long nrcid = 0;
                 public static long nrmtt = 0;

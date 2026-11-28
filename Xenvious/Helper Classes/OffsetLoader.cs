@@ -1115,6 +1115,7 @@ namespace Xenvious
             GTA.Offsets.Editor.rcvs = d.OFFSETS.rcvs;
             GTA.Offsets.Editor.tmtsr = d.OFFSETS.tmtsr;
             GTA.Offsets.Editor.tmrph = d.OFFSETS.tmrph;
+            GTA.Offsets.Editor.tmrph_NEXT = d.OFFSETS.tmrph_NEXT;
             GTA.Offsets.Editor.spar = d.OFFSETS.spar;
             GTA.Offsets.Editor.nrcid = d.OFFSETS.nrcid;
             GTA.Offsets.Editor.nrmtt = d.OFFSETS.nrmtt;
