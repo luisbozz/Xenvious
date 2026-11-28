@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -17,6 +17,7 @@ namespace Xenvious
             public Func<long> Field;
             public int Bit = -1;
             public bool IsGroup, IsFloat;
+            public (int Value, string Key, string Fallback)[] Choices;
         }
 
         protected TableOptionsCard(string titleKey, string titleFallback) : base(titleKey, titleFallback) { }
@@ -33,6 +34,9 @@ namespace Xenvious
 
         protected static Entry F(Func<long> field, string key, string fallback, string noteKey = null, string noteFallback = null) =>
             new Entry { Field = field, IsFloat = true, Key = key, Fallback = fallback, NoteKey = noteKey, NoteFallback = noteFallback };
+
+        protected static Entry C(Func<long> field, string key, string fallback, params (int Value, string Key, string Fallback)[] choices) =>
+            new Entry { Field = field, Key = key, Fallback = fallback, Choices = choices };
 
         // Notes used by many rows.
         protected static Entry V3(Entry e) { e.NoteKey = "po_v3"; e.NoteFallback = "Mission controller v3 only."; return e; }
@@ -59,6 +63,8 @@ namespace Xenvious
                 string note = e.NoteKey == null ? null : T(e.NoteKey, e.NoteFallback);
                 if (e.Bit >= 0)
                     BitRow(field, i, e.Bit, T(e.Key, e.Fallback), note);
+                else if (e.Choices != null)
+                    Row(T(e.Key, e.Fallback), Combo(e.Choices.Select(c => (c.Value, c.Key == null ? c.Fallback : T(c.Key, c.Fallback))), GetInt(field, i), v => SetInt(field, i, v)), note);
                 else if (e.IsFloat)
                     Row(T(e.Key, e.Fallback), FloatBox(GetFloat(field, i), v => SetFloat(field, i, v)), note);
                 else

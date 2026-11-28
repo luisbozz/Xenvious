@@ -666,6 +666,10 @@ namespace Xenvious
                                         if (!tbMissioniplop2.IsFocused) tbMissioniplop2.Text = new Global(GTA.Offsets.Editor.iplop2).Get<int>().ToString();
                                         if (!tbMissionintop.IsFocused) tbMissionintop.Text = new Global(GTA.Offsets.Editor.intop).Get<int>().ToString();
                                         if (!tbMissionintop2.IsFocused) tbMissionintop2.Text = new Global(GTA.Offsets.Editor.intop2).Get<int>().ToString();
+                                        InteriorOptions.Bind(() => 0);
+                                        InteriorOptions.Refresh();
+                                        JobOptions.Bind(() => 0);
+                                        JobOptions.Refresh();
                                         if (!tbMissionintop3.IsFocused) tbMissionintop3.Text = new Global(GTA.Offsets.Editor.intop3).Get<int>().ToString();
                                     }
                                     else if (PageInnerMission.SelectedItem == PageInnerMissionTeleportMarkers)

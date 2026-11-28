@@ -5049,6 +5049,7 @@
                                                                                     </Expander>
                                                                                 </Border>
                                                                             </StackPanel>
+                                                                            <local:JobOptionsCard x:Name="JobOptions"/>
                                                                         </local:MasonryPanel>
                                                                     </ScrollViewer>
                                                                 </DockPanel>
@@ -5285,6 +5286,7 @@
                                                                             <local:IPL x:Name="IPLIAA"           HeaderText="IAA Base"/>
                                                                             <local:IPL x:Name="IPLFIB"           HeaderText="FIB"/>
                                                                             <local:IPL x:Name="IPLCaypPerico"    HeaderText="Cayo Perico"/>
+                                                                            <local:InteriorOptionsCard x:Name="InteriorOptions" Width="560" Margin="0,0,12,12" VerticalAlignment="Top"/>
                                                                         </WrapPanel>
                                                                     </ScrollViewer>
                                                                 </DockPanel>
