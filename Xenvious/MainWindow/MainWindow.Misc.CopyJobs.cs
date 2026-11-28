@@ -780,7 +780,8 @@ namespace Xenvious
                             if (jobjson.Mission.Dprop.Prpbs != null) new Global(GTA.Offsets.Editor.DProps.prpbs + (i * GTA.Offsets.Editor.DProps.NEXT)).SetInt((int)jobjson.Mission.Dprop.Prpbs[i]);
                             if (jobjson.Mission.Dprop.Dprorc != null) new Global(GTA.Offsets.Editor.DProps.dprorc + (i * GTA.Offsets.Editor.DProps.NEXT)).SetInt((int)jobjson.Mission.Dprop.Dprorc[i]);
                             if (jobjson.Mission.Dprop.Dptrpx != null) new Global(GTA.Offsets.Editor.DProps.dptrpx + (i * GTA.Offsets.Editor.DProps.NEXT)).SetFloat((float)jobjson.Mission.Dprop.Dptrpx[i]);
-                            if (jobjson.Mission.Dprop.Obref != null) new Global(GTA.Offsets.Editor.DProps.obref + (i * GTA.Offsets.Editor.DProps.NEXT)).SetInt((int)jobjson.Mission.Dprop.Obref[i]);
+                            // obref is an object index of the source job; the loader and PropMover reset it to -1 too.
+                            new Global(GTA.Offsets.Editor.DProps.obref + (i * GTA.Offsets.Editor.DProps.NEXT)).SetInt(-1);
                             if (jobjson.Mission.Dprop.Prcra != null) new Global(GTA.Offsets.Editor.DProps.prcra + (i * GTA.Offsets.Editor.DProps.NEXT)).SetInt((int)jobjson.Mission.Dprop.Prcra[i]);
                             if (jobjson.Mission.Dprop.Prpbs != null) new Global(GTA.Offsets.Editor.DProps.prpbs + (i * GTA.Offsets.Editor.DProps.NEXT)).SetInt((int)jobjson.Mission.Dprop.Prpbs[i]);
                             if (jobjson.Mission.Dprop.Prpcr != null) new Global(GTA.Offsets.Editor.DProps.prpcr + (i * GTA.Offsets.Editor.DProps.NEXT)).SetInt((int)jobjson.Mission.Dprop.Prpcr[i]);

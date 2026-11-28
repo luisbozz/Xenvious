@@ -14,59 +14,12 @@ namespace Xenvious
     /// slowdown, race effects, rotating doors). Values, models and controllers are from the JSON
     /// key docs (prop.* entries); the options only write when the user changes them.
     /// </summary>
-    public class PropOptionsCard : Border
+    public class PropOptionsCard : EntityOptionsCard
     {
-        private readonly StackPanel _body = new StackPanel { Margin = new Thickness(14, 12, 14, 6) };
-        private Func<int> _index = () => -1;
-        private string _shown;
-        private bool _loading;
+        public PropOptionsCard() : base("po_card", "More prop options") { }
 
-        public PropOptionsCard()
-        {
-            SetResourceReference(StyleProperty, "DashCard");
-            var title = new TextBlock { Text = T("po_card", "More prop options") };
-            title.SetResourceReference(StyleProperty, "DashCardTitle");
-            var header = new Border { Child = title };
-            header.SetResourceReference(StyleProperty, "DashCardHeader");
-            var dock = new DockPanel();
-            DockPanel.SetDock(header, Dock.Top);
-            dock.Children.Add(header);
-            dock.Children.Add(_body);
-            Child = dock;
-        }
-
-        public void Bind(Func<int> index) => _index = index;
-
-        private static string T(string key, string fallback) => MainWindow.Instance?.TranslateOr(key, fallback) ?? fallback;
-
-        // ---- game access -------------------------------------------------------------------
-
-        private static bool Ready => MainWindow.m != null && MainWindow.m.IsProcOpen && GTA.Offsets.Editor.Props.NEXT != 0;
-
-        private static long At(long field, int i) => field + (long)i * GTA.Offsets.Editor.Props.NEXT;
-
-        private static int GetInt(long field, int i) => field == 0 ? 0 : new Global(At(field, i)).Get<int>();
-        private static float GetFloat(long field, int i) => field == 0 ? 0f : new Global(At(field, i)).Get<float>();
-
-        private void SetInt(long field, int i, int v)
-        {
-            if (!_loading && Ready && field != 0) new Global(At(field, i)).SetInt(v);
-        }
-
-        private void SetFloat(long field, int i, float v)
-        {
-            if (!_loading && Ready && field != 0) new Global(At(field, i)).SetFloat(v);
-        }
-
-        private static bool Bit(long field, int i, int bit) => (GetInt(field, i) & (1 << bit)) != 0;
-
-        private void SetBit(long field, int i, int bit, bool on)
-        {
-            if (_loading || !Ready || field == 0) return;
-            var g = new Global(At(field, i));
-            int v = g.Get<int>();
-            g.SetInt(on ? v | (1 << bit) : v & ~(1 << bit));
-        }
+        protected override long Next => GTA.Offsets.Editor.Props.NEXT;
+        protected override long CountGlobal => GTA.Offsets.Editor.Props.number;
 
         // ---- models ------------------------------------------------------------------------
 
@@ -89,17 +42,8 @@ namespace Xenvious
 
         // ---- refresh -----------------------------------------------------------------------
 
-        public void Refresh(bool force = false)
+        protected override string State(int i)
         {
-            int i = _index();
-            bool ready = Ready && i >= 0 && i < new Global(GTA.Offsets.Editor.Props.number).Get<int>();
-            IsEnabled = ready;
-            if (!ready)
-            {
-                _shown = null;
-                _body.Children.Clear();
-                return;
-            }
             long[] watched =
             {
                 Props.model, Props.prpbs, Props.prpbs2, Props.prpatn, Props.prpasn, Props.prpsgg, Props.prpssg, Props.prplod, Props.prpclc, Props.prpclcr,
@@ -107,13 +51,7 @@ namespace Xenvious
                 Props.pprst, Props.sndid, Props.sndtri, Props.sndlmt, Props.trtact, Props.fwTeam, Props.ptfxst, Props.updtime, Props.upddel,
             };
             long[] watchedFloat = { Props.trppd, Props.ttph, Props.fwTSize, Props.fwTPos, Props.fwTPos + 1, Props.fwTPos + 2, Props.ptfxtr, Props.updatez };
-            string state = i + "|" + string.Join("|", watched.Select(f => GetInt(f, i))) + "|" + string.Join("|", watchedFloat.Select(f => GetFloat(f, i)));
-            if (!force && (state == _shown || IsKeyboardFocusWithin))
-                return;
-            _shown = state;
-            _loading = true;
-            try { Build(i, GetInt(Props.model, i)); }
-            finally { _loading = false; }
+            return string.Join("|", watched.Select(f => GetInt(f, i))) + "|" + string.Join("|", watchedFloat.Select(f => GetFloat(f, i)));
         }
 
         private static class Props
@@ -155,11 +93,9 @@ namespace Xenvious
             public static long upddel => GTA.Offsets.Editor.Props.upddel;
         }
 
-        // ---- layout ------------------------------------------------------------------------
-
-        private void Build(int i, int model)
+        protected override void Build(int i)
         {
-            _body.Children.Clear();
+            int model = GetInt(Props.model, i);
 
             Group(T("po_g_spawn", "Spawn and clean-up"));
             bool tied = Bit(Props.prpbs, i, 12);
@@ -187,10 +123,9 @@ namespace Xenvious
 
             Group(T("po_g_colour", "Colour by rule"));
             int clc = GetInt(Props.prpclc, i);
-            Row(T("po_clc", "Tint at the rules below"), IntBox(clc, v => { SetInt(Props.prpclc, i, v); Refresh(true); }),
+            Row(T("po_clc", "Tint at the rules below"), IntBox(clc, v => SetInt(Props.prpclc, i, v)),
                 T("po_clc_help", "-1 = off. The prop takes this tint while its team is on a ticked rule, otherwise its normal colour."));
-            if (clc > -1)
-                Row(T("po_clcr", "Rules"), RuleBits(GetInt(Props.prpclcr, i), v => SetInt(Props.prpclcr, i, v)), null);
+            Row(T("po_clcr", "Rules"), RuleBits(GetInt(Props.prpclcr, i), v => SetInt(Props.prpclcr, i, v)), null);
 
             Group(T("po_g_score", "Score to spawn"));
             var scores = new WrapPanel { MaxWidth = 320 };
@@ -338,130 +273,5 @@ namespace Xenvious
             (10, "Lunar burst large"), (11, "Lunar shape: face"), (12, "Lunar shape: heart"), (13, "Lunar shape: star"),
         };
 
-        // ---- editors -----------------------------------------------------------------------
-
-        private void Group(string title)
-        {
-            var t = new TextBlock { Text = title, FontSize = 13, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, _body.Children.Count == 0 ? 0 : 10, 0, 6) };
-            t.SetResourceReference(TextBlock.ForegroundProperty, "TextColor");
-            _body.Children.Add(t);
-        }
-
-        private void BitRow(long field, int i, int bit, string label, string help) =>
-            Row(label, Toggle(Bit(field, i, bit), on => SetBit(field, i, bit, on)), help);
-
-        private CheckBox Toggle(bool on, Action<bool> write)
-        {
-            var c = new CheckBox { IsChecked = on };
-            c.SetResourceReference(StyleProperty, "FormToggle");
-            c.Click += (_, __) => { if (!_loading) write(c.IsChecked == true); };
-            return c;
-        }
-
-        private TextBox IntBox(int value, Action<int> write)
-        {
-            var box = new TextBox { Height = 28, Text = value.ToString(CultureInfo.InvariantCulture) };
-            box.SetResourceReference(StyleProperty, "Watermark");
-            box.TextChanged += (_, __) =>
-            {
-                if (!_loading && box.IsKeyboardFocusWithin && int.TryParse(box.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int v))
-                    write(v);
-            };
-            return box;
-        }
-
-        private TextBox FloatBox(float value, Action<float> write)
-        {
-            var box = new TextBox { Height = 28, Text = value.ToString(CultureInfo.CurrentCulture) };
-            box.SetResourceReference(StyleProperty, "Watermark");
-            box.TextChanged += (_, __) =>
-            {
-                if (_loading || !box.IsKeyboardFocusWithin) return;
-                if (float.TryParse(box.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out float v)
-                    || float.TryParse(box.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out v))
-                    write(v);
-            };
-            return box;
-        }
-
-        private FrameworkElement Vec3(long field, int i)
-        {
-            var row = new System.Windows.Controls.Primitives.UniformGrid { Columns = 3 };
-            for (int a = 0; a < 3; a++)
-            {
-                long f = field + a;
-                var box = FloatBox(GetFloat(f, i), v => SetFloat(f, i, v));
-                box.Margin = new Thickness(0, 0, a < 2 ? 6 : 0, 0);
-                row.Children.Add(box);
-            }
-            return row;
-        }
-
-        private ComboBox Combo(IEnumerable<(int Value, string Text)> items, int current, Action<int> write)
-        {
-            var box = new ComboBox { Height = 28 };
-            foreach (var (v, text) in items)
-                box.Items.Add(new ComboBoxItem { Content = text, Tag = v });
-            var hit = box.Items.Cast<ComboBoxItem>().FirstOrDefault(x => (int)x.Tag == current);
-            if (hit == null)
-            {
-                hit = new ComboBoxItem { Content = current.ToString(CultureInfo.InvariantCulture), Tag = current };
-                box.Items.Add(hit);
-            }
-            box.SelectedItem = hit;
-            box.SelectionChanged += (_, __) => { if (!_loading && box.SelectedItem is ComboBoxItem it) write((int)it.Tag); };
-            return box;
-        }
-
-        private ComboBox TeamCombo(int current, bool allowAll, Action<int> write)
-        {
-            var items = new List<(int, string)>();
-            if (allowAll) items.Add((-1, T("po_allteams", "All teams")));
-            for (int t = 0; t < 4; t++) items.Add((t, T("dash_team", "Team") + " " + (t + 1)));
-            return Combo(items, current, write);
-        }
-
-        // Rules 1-17 as small toggles; the controllers only check bits 0-16.
-        private FrameworkElement RuleBits(int value, Action<int> write)
-        {
-            var panel = new WrapPanel { MaxWidth = 260 };
-            int bits = value;
-            for (int r = 0; r < 17; r++)
-            {
-                int bit = r;
-                var c = new CheckBox { Content = (r + 1).ToString(CultureInfo.CurrentCulture), IsChecked = (bits & (1 << r)) != 0, Margin = new Thickness(0, 0, 8, 4) };
-                c.Click += (_, __) =>
-                {
-                    if (_loading) return;
-                    bits = c.IsChecked == true ? bits | (1 << bit) : bits & ~(1 << bit);
-                    write(bits);
-                };
-                panel.Children.Add(c);
-            }
-            return panel;
-        }
-
-        // A label on the left, the editor on the right, the help text under both.
-        private void Row(string label, FrameworkElement editor, string help)
-        {
-            var cell = new StackPanel { Margin = new Thickness(0, 0, 0, 8) };
-            var row = new DockPanel { Margin = new Thickness(0, 0, 0, 2) };
-            editor.VerticalAlignment = VerticalAlignment.Center;
-            if (editor is TextBox || editor is ComboBox || editor is System.Windows.Controls.Primitives.UniformGrid)
-                editor.Width = 210;
-            DockPanel.SetDock(editor, Dock.Right);
-            row.Children.Add(editor);
-            var l = new TextBlock { Text = label, FontSize = 13, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
-            l.SetResourceReference(TextBlock.ForegroundProperty, "TextColor");
-            row.Children.Add(l);
-            cell.Children.Add(row);
-            if (!string.IsNullOrEmpty(help))
-            {
-                var h = new TextBlock { Text = help, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) };
-                h.SetResourceReference(TextBlock.ForegroundProperty, "FaintTextBrush");
-                cell.Children.Add(h);
-            }
-            _body.Children.Add(cell);
-        }
     }
 }

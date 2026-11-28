@@ -2634,6 +2634,7 @@
                                                                                 </Expander>
                                                                             </Border>
                                                                         </StackPanel>
+                                                                        <local:DPropOptionsCard x:Name="DPropOptions"/>
                                                                     </local:MasonryPanel>
                                                                 </ScrollViewer>
                                                             </DockPanel>

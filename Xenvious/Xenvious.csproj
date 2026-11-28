@@ -215,6 +215,8 @@
     <Compile Include="Controls\SoloTestCard.cs" />
     <Compile Include="Controls\WeaponPickupCard.cs" />
     <Compile Include="Controls\ObjectTransformCard.cs" />
+    <Compile Include="Controls\DPropOptionsCard.cs" />
+    <Compile Include="Controls\EntityOptionsCard.cs" />
     <Compile Include="Controls\PropOptionsCard.cs" />
     <Compile Include="Controls\SmsOptionsCard.cs" />
     <Compile Include="Controls\OnlineTestView.cs" />
