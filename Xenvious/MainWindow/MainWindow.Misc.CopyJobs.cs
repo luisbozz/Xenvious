@@ -1610,75 +1610,75 @@ namespace Xenvious
                     {
                         #region irbs
 
-                        if (jobjson.Mission.Endcon.Irbs0 != null && jobjson.Mission.Endcon.Irbs0.Any()) new Global(GTA.Offsets.Editor.irbs + (0 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs0[0]);
-                        if (jobjson.Mission.Endcon.Irbs1 != null && jobjson.Mission.Endcon.Irbs1.Any()) new Global(GTA.Offsets.Editor.irbs + (1 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs1[0]);
-                        if (jobjson.Mission.Endcon.Irbs2 != null && jobjson.Mission.Endcon.Irbs2.Any()) new Global(GTA.Offsets.Editor.irbs + (2 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs2[0]);
-                        if (jobjson.Mission.Endcon.Irbs3 != null && jobjson.Mission.Endcon.Irbs3.Any()) new Global(GTA.Offsets.Editor.irbs + (3 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs3[0]);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs + (0 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs0);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs + (1 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs1);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs + (2 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs2);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs + (3 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs3);
 
-                        if (jobjson.Mission.Endcon.Irbs20 != null && jobjson.Mission.Endcon.Irbs20.Any()) new Global(GTA.Offsets.Editor.irbs2 + (0 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs20[0]);
-                        if (jobjson.Mission.Endcon.Irbs21 != null && jobjson.Mission.Endcon.Irbs21.Any()) new Global(GTA.Offsets.Editor.irbs2 + (1 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs21[0]);
-                        if (jobjson.Mission.Endcon.Irbs22 != null && jobjson.Mission.Endcon.Irbs22.Any()) new Global(GTA.Offsets.Editor.irbs2 + (2 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs22[0]);
-                        if (jobjson.Mission.Endcon.Irbs23 != null && jobjson.Mission.Endcon.Irbs23.Any()) new Global(GTA.Offsets.Editor.irbs2 + (3 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs23[0]);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs2 + (0 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs20);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs2 + (1 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs21);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs2 + (2 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs22);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs2 + (3 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs23);
 
-                        if (jobjson.Mission.Endcon.Irbs30 != null && jobjson.Mission.Endcon.Irbs30.Any()) new Global(GTA.Offsets.Editor.irbs3 + (0 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs30[0]);
-                        if (jobjson.Mission.Endcon.Irbs31 != null && jobjson.Mission.Endcon.Irbs31.Any()) new Global(GTA.Offsets.Editor.irbs3 + (1 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs31[0]);
-                        if (jobjson.Mission.Endcon.Irbs32 != null && jobjson.Mission.Endcon.Irbs32.Any()) new Global(GTA.Offsets.Editor.irbs3 + (2 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs32[0]);
-                        if (jobjson.Mission.Endcon.Irbs33 != null && jobjson.Mission.Endcon.Irbs33.Any()) new Global(GTA.Offsets.Editor.irbs3 + (3 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs33[0]);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs3 + (0 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs30);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs3 + (1 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs31);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs3 + (2 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs32);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs3 + (3 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs33);
 
-                        if (jobjson.Mission.Endcon.Irbs40 != null && jobjson.Mission.Endcon.Irbs40.Any()) new Global(GTA.Offsets.Editor.irbs4 + (0 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs40[0]);
-                        if (jobjson.Mission.Endcon.Irbs41 != null && jobjson.Mission.Endcon.Irbs41.Any()) new Global(GTA.Offsets.Editor.irbs4 + (1 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs41[0]);
-                        if (jobjson.Mission.Endcon.Irbs42 != null && jobjson.Mission.Endcon.Irbs42.Any()) new Global(GTA.Offsets.Editor.irbs4 + (2 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs42[0]);
-                        if (jobjson.Mission.Endcon.Irbs43 != null && jobjson.Mission.Endcon.Irbs43.Any()) new Global(GTA.Offsets.Editor.irbs4 + (3 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs43[0]);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs4 + (0 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs40);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs4 + (1 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs41);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs4 + (2 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs42);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs4 + (3 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs43);
 
-                        if (jobjson.Mission.Endcon.Irbs50 != null && jobjson.Mission.Endcon.Irbs50.Any()) new Global(GTA.Offsets.Editor.irbs5 + (0 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs50[0]);
-                        if (jobjson.Mission.Endcon.Irbs51 != null && jobjson.Mission.Endcon.Irbs51.Any()) new Global(GTA.Offsets.Editor.irbs5 + (1 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs51[0]);
-                        if (jobjson.Mission.Endcon.Irbs52 != null && jobjson.Mission.Endcon.Irbs52.Any()) new Global(GTA.Offsets.Editor.irbs5 + (2 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs52[0]);
-                        if (jobjson.Mission.Endcon.Irbs53 != null && jobjson.Mission.Endcon.Irbs53.Any()) new Global(GTA.Offsets.Editor.irbs5 + (3 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs53[0]);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs5 + (0 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs50);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs5 + (1 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs51);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs5 + (2 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs52);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs5 + (3 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs53);
 
-                        if (jobjson.Mission.Endcon.Irbs60 != null && jobjson.Mission.Endcon.Irbs60.Any()) new Global(GTA.Offsets.Editor.irbs6 + (0 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs60[0]);
-                        if (jobjson.Mission.Endcon.Irbs61 != null && jobjson.Mission.Endcon.Irbs61.Any()) new Global(GTA.Offsets.Editor.irbs6 + (1 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs61[0]);
-                        if (jobjson.Mission.Endcon.Irbs62 != null && jobjson.Mission.Endcon.Irbs62.Any()) new Global(GTA.Offsets.Editor.irbs6 + (2 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs62[0]);
-                        if (jobjson.Mission.Endcon.Irbs63 != null && jobjson.Mission.Endcon.Irbs63.Any()) new Global(GTA.Offsets.Editor.irbs6 + (3 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs63[0]);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs6 + (0 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs60);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs6 + (1 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs61);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs6 + (2 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs62);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs6 + (3 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs63);
 
-                        if (jobjson.Mission.Endcon.Irbs70 != null && jobjson.Mission.Endcon.Irbs70.Any()) new Global(GTA.Offsets.Editor.irbs7 + (0 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs70[0]);
-                        if (jobjson.Mission.Endcon.Irbs71 != null && jobjson.Mission.Endcon.Irbs71.Any()) new Global(GTA.Offsets.Editor.irbs7 + (1 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs71[0]);
-                        if (jobjson.Mission.Endcon.Irbs72 != null && jobjson.Mission.Endcon.Irbs72.Any()) new Global(GTA.Offsets.Editor.irbs7 + (2 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs72[0]);
-                        if (jobjson.Mission.Endcon.Irbs73 != null && jobjson.Mission.Endcon.Irbs73.Any()) new Global(GTA.Offsets.Editor.irbs7 + (3 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs73[0]);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs7 + (0 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs70);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs7 + (1 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs71);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs7 + (2 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs72);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs7 + (3 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs73);
 
-                        if (jobjson.Mission.Endcon.Irbs80 != null && jobjson.Mission.Endcon.Irbs80.Any()) new Global(GTA.Offsets.Editor.irbs8 + (0 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs80[0]);
-                        if (jobjson.Mission.Endcon.Irbs81 != null && jobjson.Mission.Endcon.Irbs81.Any()) new Global(GTA.Offsets.Editor.irbs8 + (1 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs81[0]);
-                        if (jobjson.Mission.Endcon.Irbs82 != null && jobjson.Mission.Endcon.Irbs82.Any()) new Global(GTA.Offsets.Editor.irbs8 + (2 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs82[0]);
-                        if (jobjson.Mission.Endcon.Irbs83 != null && jobjson.Mission.Endcon.Irbs83.Any()) new Global(GTA.Offsets.Editor.irbs8 + (3 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs83[0]);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs8 + (0 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs80);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs8 + (1 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs81);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs8 + (2 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs82);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs8 + (3 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs83);
 
-                        if (jobjson.Mission.Endcon.Irbs90 != null && jobjson.Mission.Endcon.Irbs90.Any()) new Global(GTA.Offsets.Editor.irbs9 + (0 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs90[0]);
-                        if (jobjson.Mission.Endcon.Irbs91 != null && jobjson.Mission.Endcon.Irbs91.Any()) new Global(GTA.Offsets.Editor.irbs9 + (1 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs91[0]);
-                        if (jobjson.Mission.Endcon.Irbs92 != null && jobjson.Mission.Endcon.Irbs92.Any()) new Global(GTA.Offsets.Editor.irbs9 + (2 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs92[0]);
-                        if (jobjson.Mission.Endcon.Irbs93 != null && jobjson.Mission.Endcon.Irbs93.Any()) new Global(GTA.Offsets.Editor.irbs9 + (3 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs93[0]);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs9 + (0 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs90);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs9 + (1 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs91);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs9 + (2 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs92);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs9 + (3 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs93);
 
-                        if (jobjson.Mission.Endcon.Irbs100 != null && jobjson.Mission.Endcon.Irbs100.Any()) new Global(GTA.Offsets.Editor.irbs10 + (0 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs100[0]);
-                        if (jobjson.Mission.Endcon.Irbs101 != null && jobjson.Mission.Endcon.Irbs101.Any()) new Global(GTA.Offsets.Editor.irbs10 + (1 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs101[0]);
-                        if (jobjson.Mission.Endcon.Irbs102 != null && jobjson.Mission.Endcon.Irbs102.Any()) new Global(GTA.Offsets.Editor.irbs10 + (2 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs102[0]);
-                        if (jobjson.Mission.Endcon.Irbs103 != null && jobjson.Mission.Endcon.Irbs103.Any()) new Global(GTA.Offsets.Editor.irbs10 + (3 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs103[0]);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs10 + (0 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs100);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs10 + (1 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs101);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs10 + (2 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs102);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs10 + (3 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs103);
 
-                        if (jobjson.Mission.Endcon.Irbs110 != null && jobjson.Mission.Endcon.Irbs110.Any()) new Global(GTA.Offsets.Editor.irbs11 + (0 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs110[0]);
-                        if (jobjson.Mission.Endcon.Irbs111 != null && jobjson.Mission.Endcon.Irbs111.Any()) new Global(GTA.Offsets.Editor.irbs11 + (1 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs111[0]);
-                        if (jobjson.Mission.Endcon.Irbs112 != null && jobjson.Mission.Endcon.Irbs112.Any()) new Global(GTA.Offsets.Editor.irbs11 + (2 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs112[0]);
-                        if (jobjson.Mission.Endcon.Irbs113 != null && jobjson.Mission.Endcon.Irbs113.Any()) new Global(GTA.Offsets.Editor.irbs11 + (3 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs113[0]);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs11 + (0 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs110);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs11 + (1 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs111);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs11 + (2 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs112);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs11 + (3 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs113);
 
-                        if (jobjson.Mission.Endcon.Irbs120 != null && jobjson.Mission.Endcon.Irbs120.Any()) new Global(GTA.Offsets.Editor.irbs12 + (0 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs120[0]);
-                        if (jobjson.Mission.Endcon.Irbs121 != null && jobjson.Mission.Endcon.Irbs121.Any()) new Global(GTA.Offsets.Editor.irbs12 + (1 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs121[0]);
-                        if (jobjson.Mission.Endcon.Irbs122 != null && jobjson.Mission.Endcon.Irbs122.Any()) new Global(GTA.Offsets.Editor.irbs12 + (2 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs122[0]);
-                        if (jobjson.Mission.Endcon.Irbs123 != null && jobjson.Mission.Endcon.Irbs123.Any()) new Global(GTA.Offsets.Editor.irbs12 + (3 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs123[0]);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs12 + (0 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs120);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs12 + (1 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs121);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs12 + (2 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs122);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs12 + (3 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs123);
 
-                        if (jobjson.Mission.Endcon.Irbs130 != null && jobjson.Mission.Endcon.Irbs130.Any()) new Global(GTA.Offsets.Editor.irbs13 + (0 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs130[0]);
-                        if (jobjson.Mission.Endcon.Irbs131 != null && jobjson.Mission.Endcon.Irbs131.Any()) new Global(GTA.Offsets.Editor.irbs13 + (1 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs131[0]);
-                        if (jobjson.Mission.Endcon.Irbs132 != null && jobjson.Mission.Endcon.Irbs132.Any()) new Global(GTA.Offsets.Editor.irbs13 + (2 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs132[0]);
-                        if (jobjson.Mission.Endcon.Irbs133 != null && jobjson.Mission.Endcon.Irbs133.Any()) new Global(GTA.Offsets.Editor.irbs13 + (3 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs133[0]);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs13 + (0 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs130);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs13 + (1 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs131);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs13 + (2 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs132);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs13 + (3 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs133);
 
-                        if (jobjson.Mission.Endcon.Irbs140 != null && jobjson.Mission.Endcon.Irbs140.Any()) new Global(GTA.Offsets.Editor.irbs14 + (0 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs140[0]);
-                        if (jobjson.Mission.Endcon.Irbs141 != null && jobjson.Mission.Endcon.Irbs141.Any()) new Global(GTA.Offsets.Editor.irbs14 + (1 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs141[0]);
-                        if (jobjson.Mission.Endcon.Irbs142 != null && jobjson.Mission.Endcon.Irbs142.Any()) new Global(GTA.Offsets.Editor.irbs14 + (2 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs142[0]);
-                        if (jobjson.Mission.Endcon.Irbs143 != null && jobjson.Mission.Endcon.Irbs143.Any()) new Global(GTA.Offsets.Editor.irbs14 + (3 * GTA.Offsets.Editor.team_NEXT)).SetInt((int)jobjson.Mission.Endcon.Irbs143[0]);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs14 + (0 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs140);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs14 + (1 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs141);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs14 + (2 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs142);
+                        CopyRuleValues(GTA.Offsets.Editor.irbs14 + (3 * GTA.Offsets.Editor.team_NEXT), jobjson.Mission.Endcon.Irbs143);
 
                         #endregion
 
@@ -1824,6 +1824,15 @@ namespace Xenvious
         // mission subtype there (fm_race_creator saves f_128458 for races, f_2 otherwise).
         // "alttype" is not copied: it is derived by the creator and shares f_2 with subtype,
         // so writing it turned a Capture into subtype 0 and an LTS into 7.
+        // A per-rule array of a team (one slot per rule, rules 0-16); the JSON holds one value per rule.
+        private static void CopyRuleValues(long first, System.Collections.IList values)
+        {
+            if (first == 0 || values == null)
+                return;
+            for (int r = 0; r < values.Count && r < 17; r++)
+                new Global(first + r).SetInt(Convert.ToInt32(values[r], CultureInfo.InvariantCulture));
+        }
+
         private static void CopyGenSubtype(JSON.Json jobjson)
         {
             long offset = jobjson.Mission.Gen.Type == 2 ? GTA.Offsets.Editor.racetype : GTA.Offsets.Editor.subtype;
