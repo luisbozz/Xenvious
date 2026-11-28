@@ -610,7 +610,8 @@ namespace Xenvious
         {
             if (_vehLoading)
                 return;
-            new Global((GTA.Offsets.Editor.Vehicle.ncol + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetInt(0);
+            // Checked and Unchecked share this handler; -1 is "no neon" (GetVehicle reads it so).
+            new Global((GTA.Offsets.Editor.Vehicle.ncol + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetInt(cb_veh_neon.IsChecked == true ? 0 : -1);
         }
 
         private void cb_veh_nottargetable_Checked(object sender, RoutedEventArgs e)
