@@ -429,8 +429,8 @@ namespace Xenvious
 
                 if (!tbvehrule.IsFocused || ignore_focus) tbvehrule.Text = new Global((GTA.Offsets.Editor.Vehicle.rule + ddvehteamrlprio.SelectedIndex + GTA.Offsets.Editor.Vehicle.NEXT * index)).Get<int>().ToString();
                 if (!tbvehpriority.IsFocused || ignore_focus) tbvehpriority.Text = new Global((GTA.Offsets.Editor.Vehicle.pri + ddvehteamrlprio.SelectedIndex + GTA.Offsets.Editor.Vehicle.NEXT * index)).Get<int>().ToString();
-                if (!tbvehjtop.IsFocused || ignore_focus) tbvehjtop.Text = new Global((GTA.Offsets.Editor.Vehicle.jtop + ddvehteamrlprio.SelectedIndex + GTA.Offsets.Editor.Vehicle.NEXT * index)).Get<int>().ToString();
-                if (!tbvehjtof.IsFocused || ignore_focus) tbvehjtof.Text = new Global((GTA.Offsets.Editor.Vehicle.jtof + ddvehteamrlprio.SelectedIndex + GTA.Offsets.Editor.Vehicle.NEXT * index)).Get<int>().ToString();
+                if (!tbvehjtop.IsFocused || ignore_focus) tbvehjtop.Text = new Global((GTA.Offsets.Editor.Vehicle.jtp + ddvehteamrlprio.SelectedIndex + GTA.Offsets.Editor.Vehicle.NEXT * index)).Get<int>().ToString();
+                if (!tbvehjtof.IsFocused || ignore_focus) tbvehjtof.Text = new Global((GTA.Offsets.Editor.Vehicle.jtf + ddvehteamrlprio.SelectedIndex + GTA.Offsets.Editor.Vehicle.NEXT * index)).Get<int>().ToString();
 
                 GetVehSpecialValues(ignore_focus);
 
@@ -817,8 +817,8 @@ namespace Xenvious
             {
                 tbvehrule.Text = new Global((GTA.Offsets.Editor.Vehicle.rule + ddvehteamrlprio.SelectedIndex + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).Get<int>().ToString();
                 tbvehpriority.Text = new Global((GTA.Offsets.Editor.Vehicle.pri + ddvehteamrlprio.SelectedIndex + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).Get<int>().ToString();
-                tbvehjtop.Text = new Global((GTA.Offsets.Editor.Vehicle.jtop + ddvehteamrlprio.SelectedIndex + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).Get<int>().ToString();
-                tbvehjtof.Text = new Global((GTA.Offsets.Editor.Vehicle.jtof + ddvehteamrlprio.SelectedIndex + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).Get<int>().ToString();
+                tbvehjtop.Text = new Global((GTA.Offsets.Editor.Vehicle.jtp + ddvehteamrlprio.SelectedIndex + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).Get<int>().ToString();
+                tbvehjtof.Text = new Global((GTA.Offsets.Editor.Vehicle.jtf + ddvehteamrlprio.SelectedIndex + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).Get<int>().ToString();
                 GetVehSpecialValues(true);
                 GetVehicalASRLValues(true);
                 SelectActiveTextBox();
@@ -860,13 +860,13 @@ namespace Xenvious
         private void tbvehjtop_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (!_vehLoading && m.IsProcOpen && ddvehno.SelectedIndex > -1 && IsValidInt(tbvehjtop.Text))
-                new Global(GTA.Offsets.Editor.Vehicle.jtop + ddvehteamrlprio.SelectedIndex + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex).SetInt(tbvehjtop.Text);
+                new Global(GTA.Offsets.Editor.Vehicle.jtp + ddvehteamrlprio.SelectedIndex + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex).SetInt(tbvehjtop.Text);
         }
 
         private void tbvehjtof_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (!_vehLoading && m.IsProcOpen && ddvehno.SelectedIndex > -1 && IsValidInt(tbvehjtof.Text))
-                new Global(GTA.Offsets.Editor.Vehicle.jtof + ddvehteamrlprio.SelectedIndex + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex).SetInt(tbvehjtof.Text);
+                new Global(GTA.Offsets.Editor.Vehicle.jtf + ddvehteamrlprio.SelectedIndex + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex).SetInt(tbvehjtof.Text);
         }
 
         private void tbkilljtof_TextChanged(object sender, TextChangedEventArgs e)
