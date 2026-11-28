@@ -1977,6 +1977,7 @@ namespace Xenvious
                 public static long spar = 0;
                 public static long nrcid = 0;
                 public static long nrmtt = 0;
+                public static long nrcid_NEXT = 0;
                 public static long chksfx = 0;
                 public static long alrtLocal = 0;
                 public static long creator_end = 0;

@@ -354,7 +354,7 @@ namespace Xenvious
         private void tbmissionnrcid_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (m.IsProcOpen)
-                new Global(GTA.Offsets.Editor.nrcid + ddmissionnrcidno.SelectedIndex * 0x30).SetString(tbmissionnrcid.Text);
+                new Global(GTA.Offsets.Editor.nrcid + ddmissionnrcidno.SelectedIndex * GTA.Offsets.Editor.nrcid_NEXT).SetString(tbmissionnrcid.Text);
         }
 
         private void tbmissionnrmtt_TextChanged(object sender, TextChangedEventArgs e)
@@ -372,7 +372,7 @@ namespace Xenvious
         {
             if (m.IsProcOpen && ddmissionnrcidno.SelectedIndex > -1)
             {
-                if (!tbmissionnrcid.IsFocused || ignore_focus) tbmissionnrcid.Text = new Global(GTA.Offsets.Editor.nrcid + ddmissionnrcidno.SelectedIndex * 0x30).GetString();
+                if (!tbmissionnrcid.IsFocused || ignore_focus) tbmissionnrcid.Text = new Global(GTA.Offsets.Editor.nrcid + ddmissionnrcidno.SelectedIndex * GTA.Offsets.Editor.nrcid_NEXT).GetString();
                 if (!tbmissionnrmtt.IsFocused || ignore_focus) tbmissionnrmtt.Text = new Global(GTA.Offsets.Editor.nrmtt + ddmissionnrcidno.SelectedIndex).Get<int>().ToString();
                 if (ignore_focus)
                     SelectActiveTextBox();

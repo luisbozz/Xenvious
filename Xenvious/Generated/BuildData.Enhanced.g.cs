@@ -1087,6 +1087,7 @@ namespace Xenvious
             d.OFFSETS.spar = 4728371;
             d.OFFSETS.nrcid = 4858345;
             d.OFFSETS.nrmtt = 4858382;
+            d.OFFSETS.nrcid_NEXT = 6;
             d.OFFSETS.chksfx = 4832934;
             d.OFFSETS.alrtLocal = 4923570;
             d.OFFSETS.creator_end = 5204780;
