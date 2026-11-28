@@ -31,36 +31,48 @@ namespace Xenvious
 
         private void tbdpropslocx_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_dpropsLoading)
+                return;
             if (m.IsProcOpen)
                 new Global((GTA.Offsets.Editor.DProps.loc + 0 + GTA.Offsets.Editor.DProps.NEXT * dddpropno.SelectedIndex)).SetFloat(tbdpropslocx.Text);
         }
 
         private void tbdpropslocy_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_dpropsLoading)
+                return;
             if (m.IsProcOpen)
                 new Global((GTA.Offsets.Editor.DProps.loc + 1 + GTA.Offsets.Editor.DProps.NEXT * dddpropno.SelectedIndex)).SetFloat(tbdpropslocy.Text);
         }
 
         private void tbdpropslocz_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_dpropsLoading)
+                return;
             if (m.IsProcOpen)
                 new Global((GTA.Offsets.Editor.DProps.loc + 2 + GTA.Offsets.Editor.DProps.NEXT * dddpropno.SelectedIndex)).SetFloat(tbdpropslocz.Text);
         }
 
         private void tbdpropsrotx_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_dpropsLoading)
+                return;
             if (m.IsProcOpen)
                 new Global((GTA.Offsets.Editor.DProps.vrot + 0 + GTA.Offsets.Editor.DProps.NEXT * dddpropno.SelectedIndex)).SetFloat(tbdpropsrotx.Text);
         }
 
         private void tbdpropsroty_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_dpropsLoading)
+                return;
             if (m.IsProcOpen)
                 new Global((GTA.Offsets.Editor.DProps.vrot + 1 + GTA.Offsets.Editor.DProps.NEXT * dddpropno.SelectedIndex)).SetFloat(tbdpropsroty.Text);
         }
 
         private void tbdpropsrotz_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_dpropsLoading)
+                return;
             if (m.IsProcOpen)
                 new Global((GTA.Offsets.Editor.DProps.vrot + 2 + GTA.Offsets.Editor.DProps.NEXT * dddpropno.SelectedIndex)).SetFloat(tbdpropsrotz.Text);
             // Typed rotation Z is the heading too.
@@ -70,6 +82,8 @@ namespace Xenvious
 
         private void tbdpropshead_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_dpropsLoading)
+                return;
             // Only a typed heading: a shown one was copied into rotation Z.
             if (!tbdpropshead.IsKeyboardFocusWithin)
                 return;
@@ -79,12 +93,16 @@ namespace Xenvious
 
         private void tbdpropssettings1_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_dpropsLoading)
+                return;
             if (IsValidInt(tbdpropssettings1.Text))
                 new Global((GTA.Offsets.Editor.DProps.prpbs + GTA.Offsets.Editor.DProps.NEXT * dddpropno.SelectedIndex)).SetInt(tbdpropssettings1.Text);
         }
 
         private void dddpropscolor_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (_dpropsLoading)
+                return;
             if (dddpropscolor.SelectedIndex > -1 && m.IsProcOpen)
                 new Global((GTA.Offsets.Editor.DProps.prpdclr + GTA.Offsets.Editor.DProps.NEXT * dddpropno.SelectedIndex)).SetInt(dddpropscolor.SelectedIndex - 1);
         }
@@ -151,7 +169,8 @@ namespace Xenvious
         {
             if (m.IsProcOpen && IsValidInt(tbdpropsmodel.Text, true))
             {
-                new Global((GTA.Offsets.Editor.DProps.model + GTA.Offsets.Editor.DProps.NEXT * dddpropno.SelectedIndex)).SetInt(tbdpropsmodel.Text);
+                if (!_dpropsLoading)
+                    new Global((GTA.Offsets.Editor.DProps.model + GTA.Offsets.Editor.DProps.NEXT * dddpropno.SelectedIndex)).SetInt(tbdpropsmodel.Text);
                 Lbl_dprops_blinfo.Visibility = GTA.Editor.prop_model_blacklisted.Contains(Functions.int_parse(tbdpropsmodel.Text).ToString()) ? Visibility.Visible : Visibility.Collapsed;
             }
         }
@@ -160,7 +179,8 @@ namespace Xenvious
         {
             if (dpropModelList.SelectedIndex > -1 && m.IsProcOpen)
             {
-                new Global(GTA.Offsets.Editor.DProps.model + GTA.Offsets.Editor.DProps.NEXT * dddpropno.SelectedIndex).SetInt((dpropModelList.SelectedItem as GTA.Prop).Integer);
+                if (!_dpropsLoading)
+                    new Global(GTA.Offsets.Editor.DProps.model + GTA.Offsets.Editor.DProps.NEXT * dddpropno.SelectedIndex).SetInt((dpropModelList.SelectedItem as GTA.Prop).Integer);
                 Lbl_dprops_blinfo.Visibility = GTA.Editor.prop_model_blacklisted.Contains((dpropModelList.SelectedItem as GTA.Prop).Integer.ToString()) ? Visibility.Visible : Visibility.Collapsed;
             }
         }
@@ -195,7 +215,25 @@ namespace Xenvious
         }
 
 
+        // True while the fields are filled from the game. Their change handlers write to the
+        // game, so without it showing a dynamic prop wrote it back (floats rounded by ToString()).
+        private bool _dpropsLoading;
+
         public void GetDProps(bool skipcategorymodel = false, bool ignore_focus = false)
+        {
+            bool wasLoading = _dpropsLoading;
+            _dpropsLoading = true;
+            try
+            {
+                ReadDProps(skipcategorymodel, ignore_focus);
+            }
+            finally
+            {
+                _dpropsLoading = wasLoading;
+            }
+        }
+
+        private void ReadDProps(bool skipcategorymodel, bool ignore_focus)
         {
             int index = dddpropno.SelectedIndex;
 
@@ -288,8 +326,8 @@ namespace Xenvious
                 }
                 else
                 {
-                    ddpropscolor.SelectedIndex = 0;
-                    ddpropscolor.IsEnabled = false;
+                    dddpropscolor.SelectedIndex = 0;
+                    dddpropscolor.IsEnabled = false;
                 }
 
                 Functions.Read.checkbinary(1, GTA.Offsets.Editor.DProps.prpbs + GTA.Offsets.Editor.DProps.NEXT * index, cb_dprops_ignorevscheck);
@@ -322,12 +360,16 @@ namespace Xenvious
 
         private void tbdpropsprpcr_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_dpropsLoading)
+                return;
             if (IsValidInt(tbdpropsprpcr.Text))
                 new Global((GTA.Offsets.Editor.DProps.prpcr + GTA.Offsets.Editor.DProps.NEXT * dddpropno.SelectedIndex)).SetInt(tbdpropsprpcr.Text);
         }
 
         private void tbdpropsprpct_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_dpropsLoading)
+                return;
             if (IsValidInt(tbdpropsprpct.Text))
                 new Global((GTA.Offsets.Editor.DProps.prpct + GTA.Offsets.Editor.DProps.NEXT * dddpropno.SelectedIndex)).SetInt(tbdpropsprpct.Text);
         }
@@ -340,6 +382,8 @@ namespace Xenvious
 
         private void tbdpropsasso_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_dpropsLoading)
+                return;
             if (m.IsProcOpen && IsValidInt(tbdpropsasso.Text))
             {
                 if (dddpropsteamrlprio.SelectedIndex == 0)
@@ -363,6 +407,8 @@ namespace Xenvious
 
         private void tbdpropsasst_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_dpropsLoading)
+                return;
             if (m.IsProcOpen && IsValidInt(tbdpropsasst.Text))
             {
                 if (dddpropsteamrlprio.SelectedIndex == 0)
@@ -386,6 +432,8 @@ namespace Xenvious
 
         private void tbdpropsasss_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_dpropsLoading)
+                return;
             if (m.IsProcOpen && IsValidInt(tbdpropsasss.Text))
             {
                 if (dddpropsteamrlprio.SelectedIndex == 0)
@@ -409,6 +457,8 @@ namespace Xenvious
 
         private void tbdpropspasc_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_dpropsLoading)
+                return;
             if (m.IsProcOpen && IsValidInt(tbdpropspasc.Text))
             {
                 if (dddpropsteamrlprio.SelectedIndex == 0)
@@ -431,6 +481,20 @@ namespace Xenvious
         }
 
         public void GetDPropsSpecialValues(bool ignore_focus = false)
+        {
+            bool wasLoading = _dpropsLoading;
+            _dpropsLoading = true;
+            try
+            {
+                ReadDPropsSpecialValues(ignore_focus);
+            }
+            finally
+            {
+                _dpropsLoading = wasLoading;
+            }
+        }
+
+        private void ReadDPropsSpecialValues(bool ignore_focus)
         {
             if (dddpropsteamrlprio != null)
             {
@@ -494,11 +558,15 @@ namespace Xenvious
 
         private void cb_dprops_ignorevscheck_Checked(object sender, RoutedEventArgs e)
         {
+            if (_dpropsLoading)
+                return;
             Functions.Write.writebinary(1, GTA.Offsets.Editor.DProps.prpbs + GTA.Offsets.Editor.DProps.NEXT * dddpropno.SelectedIndex, cb_dprops_ignorevscheck);
         }
 
         private void tbdpropsdptrpx_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_dpropsLoading)
+                return;
             if (m.IsProcOpen && IsValidInt(tbdpropsdptrpx.Text, true))
                 new Global((GTA.Offsets.Editor.DProps.dptrpx + GTA.Offsets.Editor.DProps.NEXT * dddpropno.SelectedIndex)).SetFloat(tbdpropsdptrpx.Text);
         }
@@ -538,11 +606,15 @@ namespace Xenvious
 
         private void dddpropsteamclear_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (_dpropsLoading)
+                return;
             new Global((GTA.Offsets.Editor.DProps.prpct + GTA.Offsets.Editor.DProps.NEXT * dddpropno.SelectedIndex)).SetInt(dddpropsteamclear.SelectedIndex - 1);
         }
 
         private void tbdpropsclearrule_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_dpropsLoading)
+                return;
             if (IsValidInt(tbdpropsclearrule.Text))
             {
                 new Global((GTA.Offsets.Editor.DProps.prpcr + GTA.Offsets.Editor.DProps.NEXT * dddpropno.SelectedIndex)).SetInt(tbdpropsclearrule.Text);
@@ -551,6 +623,8 @@ namespace Xenvious
 
         private void tbdpropsspawnrule_TextChanged(object sender, TextChangedEventArgs e)
         {
+            if (_dpropsLoading)
+                return;
             if (IsValidInt(tbdpropsspawnrule.Text))
             {
                 long asso;
@@ -578,6 +652,8 @@ namespace Xenvious
 
         private void dddpropsspawnteam_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (_dpropsLoading)
+                return;
             long asst;
 
             if (dddpropsteamrlprio.SelectedIndex == 1)
@@ -602,6 +678,8 @@ namespace Xenvious
 
         private void dddpropsspawnon_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (_dpropsLoading)
+                return;
             long asss;
 
             if (dddpropsteamrlprio.SelectedIndex == 1)
