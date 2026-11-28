@@ -20,6 +20,8 @@ namespace Xenvious
         public void GetZone()
         {
             int index = ddzoneno.SelectedIndex;
+            ZoneOptions.Bind(() => ddzoneno.SelectedIndex);
+            ZoneOptions.Refresh();
 
             Btnzonegetstart.IsEnabled = index < 0 ? false : true;
             Btnzonegetend.IsEnabled = index < 0 ? false : true;

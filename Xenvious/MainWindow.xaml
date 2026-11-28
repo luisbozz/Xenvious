@@ -8922,6 +8922,7 @@
                                                                     </Expander>
                                                                 </Border>
                                                             </StackPanel>
+                                                            <local:ZoneOptionsCard x:Name="ZoneOptions"/>
                                                         </local:MasonryPanel>
                                                     </ScrollViewer>
                                                 </DockPanel>
