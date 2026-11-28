@@ -725,6 +725,10 @@ namespace Xenvious
                             if (jobjson.Mission.Prop.Pasc3 != null) new Global(GTA.Offsets.Editor.Props.pasc3 + (i * GTA.Offsets.Editor.Props.NEXT)).SetInt((int)jobjson.Mission.Prop.Pasc3[i]);
                             if (jobjson.Mission.Prop.Pasc4 != null) new Global(GTA.Offsets.Editor.Props.pasc4 + (i * GTA.Offsets.Editor.Props.NEXT)).SetInt((int)jobjson.Mission.Prop.Pasc4[i]);
                             if (jobjson.Mission.Prop.Pdip != null) new Global(GTA.Offsets.Editor.Props.pdip + (i * GTA.Offsets.Editor.Props.NEXT)).SetInt((int)jobjson.Mission.Prop.Pdip[i]);
+                            if (jobjson.Mission.Prop.Prcra != null && i < jobjson.Mission.Prop.Prcra.Count) new Global(GTA.Offsets.Editor.Props.prcra + (i * GTA.Offsets.Editor.Props.NEXT)).SetInt((int)jobjson.Mission.Prop.Prcra[i]);
+                            if (jobjson.Mission.Prop.Prppi != null && i < jobjson.Mission.Prop.Prppi.Count) new Global(GTA.Offsets.Editor.Props.prppi + (i * GTA.Offsets.Editor.Props.NEXT)).SetInt((int)jobjson.Mission.Prop.Prppi[i]);
+                            if (jobjson.Mission.Prop.Prpsgg != null && i < jobjson.Mission.Prop.Prpsgg.Count) new Global(GTA.Offsets.Editor.Props.prpsgg + (i * GTA.Offsets.Editor.Props.NEXT)).SetInt((int)jobjson.Mission.Prop.Prpsgg[i]);
+                            if (jobjson.Mission.Prop.Prpssg != null && i < jobjson.Mission.Prop.Prpssg.Count) new Global(GTA.Offsets.Editor.Props.prpssg + (i * GTA.Offsets.Editor.Props.NEXT)).SetInt((int)jobjson.Mission.Prop.Prpssg[i]);
                             if (jobjson.Mission.Prop.Pprst != null) new Global(GTA.Offsets.Editor.Props.pprst + (i * GTA.Offsets.Editor.Props.NEXT)).SetInt((int)jobjson.Mission.Prop.Pprst[i]);
                             if (jobjson.Mission.Prop.Prpasn != null) new Global(GTA.Offsets.Editor.Props.prpasn + (i * GTA.Offsets.Editor.Props.NEXT)).SetInt((int)jobjson.Mission.Prop.Prpasn[i]);
                             if (jobjson.Mission.Prop.Prpatn != null) new Global(GTA.Offsets.Editor.Props.prpatn + (i * GTA.Offsets.Editor.Props.NEXT)).SetInt((int)jobjson.Mission.Prop.Prpatn[i]);
