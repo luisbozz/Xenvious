@@ -253,7 +253,8 @@ namespace Xenvious
                         new Global(GTA.Offsets.Editor.geard + ddmissionteamno.SelectedIndex).Get<int>());
                     try
                     {
-                        ddmissiongear.SelectedItem = ddmissiongear.Items.Cast<ComboBoxItem>().Where(x => (((Gear)x.Tag).gear == tmp_Gear.gear && ((Gear)x.Tag).geard == tmp_Gear.geard)).First();
+                        // Match the bitset only: older versions saved every gear but the bag with default 2.
+                        ddmissiongear.SelectedItem = ddmissiongear.Items.Cast<ComboBoxItem>().Where(x => ((Gear)x.Tag).gear == tmp_Gear.gear).First();
                     }
                     catch (Exception)
                     {
@@ -544,9 +545,9 @@ namespace Xenvious
 
         private void ddmissiongear_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (m.IsProcOpen)
+            if (m.IsProcOpen && ddmissiongear.SelectedItem is ComboBoxItem item)
             {
-                var gear = (Gear)((ComboBoxItem)ddmissiongear.SelectedItem).Tag;
+                var gear = (Gear)item.Tag;
 
                 new Global(GTA.Offsets.Editor.gear + ddmissionteamno.SelectedIndex * GTA.Offsets.Editor.gear_NEXT).SetInt(gear.gear);
                 new Global(GTA.Offsets.Editor.geard + ddmissionteamno.SelectedIndex).SetInt(gear.geard);
