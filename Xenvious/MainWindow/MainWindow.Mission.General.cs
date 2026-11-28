@@ -347,8 +347,9 @@ namespace Xenvious
 
         private void tbMissionalrtLocal_TextChanged(object sender, TextChangedEventArgs e)
         {
-            if (IsValidInt(tbMissionalrtLocal.Text))
-                new Global(GTA.Offsets.Editor.chksfx).SetInt(tbMissionalrtLocal.Text);
+            // Only typed values: the worker refills the box every tick.
+            if (tbMissionalrtLocal.IsKeyboardFocusWithin && IsValidInt(tbMissionalrtLocal.Text))
+                new Global(GTA.Offsets.Editor.alrtLocal).SetInt(tbMissionalrtLocal.Text);
         }
 
         private void tbmissionnrcid_TextChanged(object sender, TextChangedEventArgs e)

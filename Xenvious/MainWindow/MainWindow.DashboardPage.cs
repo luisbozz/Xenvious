@@ -643,7 +643,8 @@ namespace Xenvious
             {
                 new Global(GTA.Offsets.Editor.adverm).SetInt(0);
                 new Global(GTA.Offsets.Editor.cordmbs).SetInt(0);
-                new Global(GTA.Offsets.Editor.turgudm).SetInt(0);
+                // -1 is off; 0 means turret rockets without cooldown.
+                new Global(GTA.Offsets.Editor.turgudm).SetInt(-1);
             }
 
         }
