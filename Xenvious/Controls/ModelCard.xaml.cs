@@ -34,6 +34,17 @@ namespace Xenvious
             }
         }
 
+        /// <summary>A smaller picture and name, for the first column of the edit pages (MainWindow.PageLayout.cs).</summary>
+        public bool Compact
+        {
+            set
+            {
+                PictureButton.Width = value ? 96 : 150;
+                PictureButton.Height = value ? 72 : 112;
+                NameText.FontSize = value ? 15 : 16;
+            }
+        }
+
         /// <summary>Icon in the header, like the SectionCard cards next to it.</summary>
         public System.Windows.Media.Geometry HeaderIcon
         {

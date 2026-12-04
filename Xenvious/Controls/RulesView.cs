@@ -196,7 +196,11 @@ namespace Xenvious
             if (_rules.Count == 0)
                 _list.Children.Add(Faint(T("rl_none", "This team has no rules yet. Place entities with an objective in the creator."), 13.5));
             else
+            {
+                if (MoveNote() is FrameworkElement note)
+                    _list.Children.Add(note);
                 ShowFlow();
+            }
             ShowDetail();
         }
 
@@ -351,6 +355,21 @@ namespace Xenvious
         }
 
         /// <summary>What the move grip says: how to use it, or why it is greyed out.</summary>
+        /// <summary>
+        /// A visible line above the rules when they cannot be dragged here (the grey grip alone said it only
+        /// as a tool tip); null where moving works or no job is open.
+        /// </summary>
+        public static FrameworkElement MoveNote()
+        {
+            if (RuleMover.Available || !Rules.Ready)
+                return null;
+            var text = new TextBlock { Text = "↕  " + MoveTip(), FontSize = 12, TextWrapping = TextWrapping.Wrap };
+            text.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
+            var note = new Border { CornerRadius = new CornerRadius(6), Padding = new Thickness(10, 6, 10, 6), Margin = new Thickness(0, 0, 0, 8), Child = text };
+            note.SetResourceReference(Border.BackgroundProperty, "DeepBrush");
+            return note;
+        }
+
         public static string MoveTip()
         {
             if (RuleMover.Available)

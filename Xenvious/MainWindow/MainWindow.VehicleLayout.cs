@@ -162,9 +162,9 @@ namespace Xenvious
             var flags = VehFlags();
             string On(IEnumerable<CheckBox> list) => string.Join(", ", list.Where(c => c.IsChecked == true).Select(FlagName));
 
+            // The map icon and "hide map icon" sit in the map icon card (MainWindow.EntityOptions.cs).
             string look = ddvehcol1.Text + " / " + ddvehcol2.Text;
-            if (ddvehicon.SelectedIndex > 0) look += " · " + TranslateOr("icon", "Icon") + " " + ((ddvehicon.SelectedItem as ComboBoxItem)?.Content ?? "");
-            string lookFlags = On(flags[0]);
+            string lookFlags = On(flags[0].Where(c => c != cb_veh_blipoff));
             VehLookCard.Summary = lookFlags.Length > 0 ? look + " · " + lookFlags : look;
 
             string state = On(flags[1]);
@@ -180,6 +180,7 @@ namespace Xenvious
             int doors = flags[3].Count(c => c.IsChecked == true);
             VehDoorsCard.Summary = doors == 0 ? TranslateOr("card_doors_default", "default")
                 : string.Format(CultureInfo.CurrentCulture, TranslateOr("card_doors_set", "{0} set"), doors);
+            VehOptions.RefreshSummaries();
         }
 
         private bool VehUsesDespawnTrigger => Rules.PublicCreator && GTA.Offsets.Editor.Vehicle.dspwn != 0 && m.IsProcOpen && ddvehno.SelectedIndex >= 0;

@@ -219,6 +219,7 @@
     <Compile Include="Controls\DPropOptionsCard.cs" />
     <Compile Include="Controls\EntityOptionsCard.cs" />
     <Compile Include="Controls\TableOptionsCard.cs" />
+    <Compile Include="Controls\PageColumns.cs" />
     <Compile Include="Controls\VehicleOptionsCard.cs" />
     <Compile Include="Controls\PedOptionsCard.cs" />
     <Compile Include="Controls\ZoneOptionsCard.cs" />
@@ -576,6 +577,11 @@
     <Compile Include="MainWindow\MainWindow.EntryBar.cs" />
     <Compile Include="MainWindow\MainWindow.EditHeaderBar.cs" />
     <Compile Include="MainWindow\MainWindow.RebuildRequest.cs" />
+    <Compile Include="MainWindow\MainWindow.EntityOptions.cs" />
+    <Compile Include="MainWindow\MainWindow.PageLayout.cs" />
+    <Compile Include="MainWindow\MainWindow.TopNav.cs" />
+    <Compile Include="MainWindow\MainWindow.GotoLayout.cs" />
+    <Compile Include="MainWindow\MainWindow.EditNavRest.cs" />
     <Compile Include="MainWindow\MainWindow.ExtraObjectives.cs" />
     <Compile Include="MainWindow\MainWindow.RuleHelp.cs" />
     <Compile Include="MainWindow\MainWindow.Themes.cs" />
@@ -625,6 +631,7 @@
     <EmbeddedResource Include="OfflineData\rule_option_texts.json" />
     <EmbeddedResource Include="OfflineData\actors.json" />
     <EmbeddedResource Include="OfflineData\menubits.json" />
+    <EmbeddedResource Include="OfflineData\vehicle_colours.json" />
     <EmbeddedResource Include="OfflineData\jobkeys.txt" />
     <EmbeddedResource Include="OfflineData\script_names.txt" />
     <None Include=".manifest" />

@@ -62,6 +62,9 @@ namespace Xenvious
 
         private static string T(string key, string fallback) => MainWindow.Instance?.TranslateOr(key, fallback) ?? fallback;
 
+        /// <summary>Only the sliders and the status line: no hint and no top/side view (the page shows a map of its own).</summary>
+        public bool Compact { get; set; }
+
         public AreaEditor()
         {
             Loaded += (_, __) => Build();
@@ -161,7 +164,8 @@ namespace Xenvious
                 Apply();
             };
 
-            Children.Add(_hint);
+            if (!Compact)
+                Children.Add(_hint);
             Children.Add(_widthRow);
             Children.Add(_lengthRow);
             Children.Add(_depthRow);
@@ -177,7 +181,8 @@ namespace Xenvious
             Grid.SetColumn(side, 2);
             views.Children.Add(top);
             views.Children.Add(side);
-            Children.Add(views);
+            if (!Compact)
+                Children.Add(views);
             Children.Add(_status);
 
             _top.SizeChanged += (_, __) => Draw();

@@ -17,6 +17,7 @@ namespace Xenvious
         public void GetGoto()
         {
             int index = ddgotono.SelectedIndex;
+            _gotoLoading = true;
             GotoOptions.Bind(() => ddgotono.SelectedIndex);
             GotoOptions.Refresh();
 
@@ -118,6 +119,8 @@ namespace Xenvious
                 tbgotosz.Text = new Global(GTA.Offsets.Editor.Locations.sz + GTA.Offsets.Editor.Locations.NEXT * index + ddgototeam.SelectedIndex).Get<float>().ToString();
                 tbgotodir.Text = new Global(GTA.Offsets.Editor.Locations.dir + GTA.Offsets.Editor.Locations.NEXT * index + ddgototeam.SelectedIndex).Get<float>().ToString();
             }
+            _gotoLoading = false;
+            LoadGotoShape();
         }
 
         private void tbgotostartx_TextChanged(object sender, TextChangedEventArgs e)

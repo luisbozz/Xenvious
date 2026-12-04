@@ -52,8 +52,8 @@ namespace Xenvious
                     Func<string> text = null;
                     if (element is TextBlock label && IsSearchableLabel(label))
                         text = () => label.Text;
-                    // A switch with its own text (weapon chips are no settings).
-                    else if (element is ToggleButton toggle && toggle.Content is string && toggle.Style != TryFindResource("ChipToggle"))
+                    // A switch with its own text (weapon chips are no settings; chips made from setting rows say so in their Uid).
+                    else if (element is ToggleButton toggle && toggle.Content is string && (toggle.Style != TryFindResource("ChipToggle") || toggle.Uid == "search"))
                         text = () => toggle.Content as string;
                     else if (element is SectionCard card)
                         text = () => card.Title as string;
@@ -116,7 +116,7 @@ namespace Xenvious
         }
 
         /// <summary>Field hits for the side list search, best first, at most <paramref name="max"/>.</summary>
-        private List<(string Title, string Path, Action Open)> SearchFields(string query, int max)
+        private List<(string Title, string Path, Action Open, bool Here)> SearchFields(string query, int max)
         {
             var hits = new List<(int Score, string Title, string Path, Action Open)>();
             var seen = new HashSet<string>();
@@ -136,13 +136,25 @@ namespace Xenvious
                 var target = hit;
                 hits.Add((score, text, path, () => RevealField(target)));
             }
+            foreach (var option in OptionSearchEntries())
+            {
+                int score = SmartSearch.Score(query, option.Title, option.Path, null);
+                if (score > 0 && seen.Add(option.Title + "|" + option.Path))
+                    hits.Add((score, option.Title, option.Path, option.Open));
+            }
             foreach (var code in CodeSettings())
             {
                 int score = SmartSearch.Score(query, code.Title, code.Path, code.Keywords);
                 if (score > 0 && seen.Add(code.Title + "|" + code.Path))
                     hits.Add((score, code.Title, code.Path, code.Open));
             }
-            return hits.OrderByDescending(h => h.Score).Take(max).Select(h => (h.Title, h.Path, h.Open)).ToList();
+            // Hits on the page that is open are marked; the side list shows them first, under their own heading.
+            // With a sub-page open (Mission › Goto Locations) only that sub-page counts, not its siblings.
+            string here = _editNavEntry == null ? null : TranslateOr(_editNavEntry.Key, _editNavEntry.Fallback);
+            if (here != null && _editNavSub != null && SubLabel(_editNavSub) != here)
+                here += "  ›  " + SubLabel(_editNavSub);
+            bool Here(string path) => here != null && (path == here || path.StartsWith(here + "  ›", StringComparison.Ordinal));
+            return hits.OrderByDescending(h => h.Score).Take(max).Select(h => (h.Title, h.Path, h.Open, Here(h.Path))).ToList();
         }
 
         // Settings of pages that are built in code when shown, so the logical tree does not have
@@ -195,9 +207,17 @@ namespace Xenvious
         private void RevealField(FieldHit hit)
         {
             OpenEditNav(hit.Entry, hit.Sub, rememberBack: true);
-            // Pages inside pages (tabs the side list does not know) are selected on the way down.
+            // Pages inside pages (tabs the side list does not know) are selected on the way down,
+            // and the options card shows the tab the field is on; a folded card opens.
             foreach (var tab in AncestorTabs(hit.Label).Reverse())
                 tab.IsSelected = true;
+            for (var at = LogicalTreeHelper.GetParent(hit.Label); at != null; at = LogicalTreeHelper.GetParent(at))
+            {
+                if (at is GroupCard tabs)
+                    tabs.ShowFor(hit.Label);
+                else if (at is SectionCard card)
+                    card.IsExpanded = true;
+            }
             Dispatcher.BeginInvoke(new Action(() =>
             {
                 hit.Label.BringIntoView();
