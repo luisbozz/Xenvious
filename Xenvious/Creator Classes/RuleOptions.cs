@@ -32,7 +32,16 @@ namespace Xenvious
             // Options from the JSON key docs have no creator label: a fixed bit and own texts.
             public int FixedBit = -1;
             public string TextKey, HelpKey, HelpFallback;
+            /// <summary>Shown only while this holds for (team, rule): an option that only counts with another one.</summary>
+            public Func<int, int, bool> Shown;
         }
+
+        /// <summary>Whether bit <paramref name="bit"/> of a per-rule bitset is set for (team, rule).</summary>
+        private static Func<int, int, bool> RuleBitSet(Func<long> field, int bit) => (team, rule) =>
+        {
+            long f = field();
+            return f != 0 && MainWindow.m.IsProcOpen && (new Global(f + team * GTA.Offsets.Editor.team_NEXT + rule).Get<int>() & (1 << bit)) != 0;
+        };
 
         public sealed class Group
         {
@@ -167,10 +176,10 @@ namespace Xenvious
         }
 
         // A rule bit from the JSON key docs: own text key, fixed bit, optional note (v1/v3 only).
-        private static Option Doc(Func<long> field, int bit, string key, string fallback, string note = null) =>
+        private static Option Doc(Func<long> field, int bit, string key, string fallback, string note = null, Func<int, int, bool> shown = null) =>
             new Option
             {
-                Label = key, Fallback = fallback, Kind = Kind.Bit, Field = field, FixedBit = bit, TextKey = key,
+                Label = key, Fallback = fallback, Kind = Kind.Bit, Field = field, FixedBit = bit, TextKey = key, Shown = shown,
                 HelpKey = note == "v3" ? "po_v3" : note == "v1" ? "po_v1" : null,
                 HelpFallback = note == "v3" ? "Mission controller v3 only." : note == "v1" ? "Oldest mission controller only." : null,
             };
@@ -253,7 +262,7 @@ namespace Xenvious
                     Doc(() => GTA.Offsets.Editor.irbs6, 20, "rd_6_20", "Sudden death countdown at 10 s"),
                     Doc(() => GTA.Offsets.Editor.irbs6, 21, "rd_6_21", "Sudden death countdown at 5 s"),
                     Doc(() => GTA.Offsets.Editor.irbs, 1, "rd_1_1", "Hide tickers"),
-                    Doc(() => GTA.Offsets.Editor.irbs, 13, "rd_1_13", "Show the multi-rule timer even with the HUD hidden"),
+                    Doc(() => GTA.Offsets.Editor.irbs, 13, "rd_1_13", "Show the multi-rule timer even with the HUD hidden", shown: RuleBitSet(() => GTA.Offsets.Editor.irbs, 0)),
                     Doc(() => GTA.Offsets.Editor.irbs, 22, "rd_1_22", "Score text instead of time"),
                     Doc(() => GTA.Offsets.Editor.irbs2, 9, "rd_2_9", "Always show the bounds timer"),
                     Doc(() => GTA.Offsets.Editor.irbs2, 10, "rd_2_10", "Stamina bar on bikes"),
@@ -311,12 +320,12 @@ namespace Xenvious
                 Key = "rl_g_doc_vehicle", Fallback = "Vehicles and delivery",
                 Options = new[]
                 {
-                    Doc(() => GTA.Offsets.Editor.irbs, 9, "rd_1_9", "Vehicle lock only from the midpoint"),
+                    Doc(() => GTA.Offsets.Editor.irbs, 9, "rd_1_9", "\"Cannot leave the vehicle\" (team settings) only from the midpoint"),
                     Doc(() => GTA.Offsets.Editor.irbs, 19, "rd_1_19", "Vehicle does not stop at the delivery"),
                     Doc(() => GTA.Offsets.Editor.irbs, 16, "rd_1_16", "Vehicle photo: number plate"),
                     Doc(() => GTA.Offsets.Editor.irbs2, 4, "rd_2_4", "Slipstream"),
                     Doc(() => GTA.Offsets.Editor.irbs2, 16, "rd_2_16", "Stay in the vehicle at the delivery"),
-                    Doc(() => GTA.Offsets.Editor.irbs2, 25, "rd_2_25", "Stay in only at the last delivery"),
+                    Doc(() => GTA.Offsets.Editor.irbs2, 25, "rd_2_25", "Stay in only at the last delivery", shown: RuleBitSet(() => GTA.Offsets.Editor.irbs2, 16)),
                     Doc(() => GTA.Offsets.Editor.irbs2, 27, "rd_2_27", "Board vehicle text"),
                     Doc(() => GTA.Offsets.Editor.irbs2, 31, "rd_2_31", "Rally arrows"),
                     Doc(() => GTA.Offsets.Editor.irbs3, 18, "rd_3_18", "Rally arrows for the driver"),
@@ -329,7 +338,7 @@ namespace Xenvious
                     Doc(() => GTA.Offsets.Editor.irbs6, 18, "rd_6_18", "No weapons while carrying"),
                     Doc(() => GTA.Offsets.Editor.irbs7, 2, "rd_7_2", "No jumping while carrying"),
                     Doc(() => GTA.Offsets.Editor.irbs8, 18, "rd_8_18", "Vehicle swap"),
-                    Doc(() => GTA.Offsets.Editor.irbs8, 19, "rd_8_19", "Respawn in the swapped vehicle"),
+                    Doc(() => GTA.Offsets.Editor.irbs8, 19, "rd_8_19", "Respawn in the swapped vehicle", shown: RuleBitSet(() => GTA.Offsets.Editor.irbs8, 18)),
                     Doc(() => GTA.Offsets.Editor.irbs, 25, "rd_1_25", "Hide the drop-off corona"),
                     Doc(() => GTA.Offsets.Editor.irbs6, 31, "rd_6_31", "Hide the drop-off blip"),
                 },
@@ -339,7 +348,7 @@ namespace Xenvious
                 Key = "rl_g_doc_wanted", Fallback = "Wanted level and GPS",
                 Options = new[]
                 {
-                    Doc(() => GTA.Offsets.Editor.irbs, 4, "rd_1_4", "Whole team must lose the wanted level"),
+                    Doc(() => GTA.Offsets.Editor.irbs, 4, "rd_1_4", "Whole team must lose the wanted level", shown: RuleBitSet(() => GTA.Offsets.Editor.irbs, 3)),
                     Doc(() => GTA.Offsets.Editor.irbs, 12, "rd_1_12", "Wanted target for all cooperating teams"),
                     Doc(() => GTA.Offsets.Editor.irbs3, 31, "rd_3_31", "Flashing wanted stars (hide to lose them)"),
                     Doc(() => GTA.Offsets.Editor.irbs4, 3, "rd_4_3", "Fail if seen by the police"),

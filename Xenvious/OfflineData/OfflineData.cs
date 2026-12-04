@@ -85,6 +85,10 @@ namespace Xenvious
         /// <summary>Built-in advanced placement presets (JSON array).</summary>
         public static string PlacementPresets => LoadShared("placement_presets.json");
 
+        /// <summary>Each vehicle model's colour combinations, [primary, secondary] per combination (JSON), from the
+        /// game's carvariations (ysc-global-updater tools/gamedata/vehicle_colours.py).</summary>
+        public static string VehicleColours => LoadShared("vehicle_colours.json");
+
         /// <summary>Names of the job option bits per menubs field (JSON), from Rockstar's constants.</summary>
         public static string MenuBits => LoadShared("menubits.json");
 

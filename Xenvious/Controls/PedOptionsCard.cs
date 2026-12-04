@@ -10,14 +10,13 @@ namespace Xenvious
     /// </summary>
     public class PedOptionsCard : TableOptionsCard
     {
-        public PedOptionsCard() : base("pdo_card", "More ped options") { }
-
         protected override long Next => GTA.Offsets.Editor.Actor.NEXT;
         protected override long CountGlobal => GTA.Offsets.Editor.Actor.number;
 
         private static long P2 => GTA.Offsets.Editor.Actor.pbstwo;
         private static long P3 => GTA.Offsets.Editor.Actor.pbs3;
         private static long P4 => GTA.Offsets.Editor.Actor.pbs4;
+        private static long P5 => GTA.Offsets.Editor.Actor.pbs5;
         private static long P6 => GTA.Offsets.Editor.Actor.pbs6;
         private static long P7 => GTA.Offsets.Editor.Actor.pbs7;
         private static long P8 => GTA.Offsets.Editor.Actor.pbs8;
@@ -33,9 +32,12 @@ namespace Xenvious
         private static long P23 => GTA.Offsets.Editor.Actor.pbs23;
         private static long P25 => GTA.Offsets.Editor.Actor.pbs25;
 
+        // One-hit kill (pbs5 bit 25) decides whether "ends on aggro" counts.
+        protected override IEnumerable<long> Watched() => new[] { GTA.Offsets.Editor.Actor.pbs5 };
+
         protected override IEnumerable<Entry> Table() => new[]
         {
-            G("pdo_g_aggro", "Aggro"),
+            G("pdo_g_aggro", "Aggro", OptionIcons.Aggro),
             B(() => P2, 0, "pdo_2_0", "NPCs count for aggro"),
             B(() => P2, 1, "pdo_2_1", "A drawn weapon causes aggro"),
             B(() => P2, 31, "pdo_2_31", "Sounds (gunshots in earshot) cause aggro"),
@@ -52,7 +54,7 @@ namespace Xenvious
             V3(B(() => P22, 17, "pdo_22_17", "Aggro on spawn")),
             V3(B(() => P25, 22, "pdo_25_22", "Aggro only if the nearest player is armed")),
 
-            G("pdo_g_combat", "Combat"),
+            G("pdo_g_combat", "Combat", OptionIcons.Combat),
             B(() => P3, 5, "pdo_3_5", "Cancels tasks to fight players"),
             B(() => P3, 6, "pdo_3_6", "Lower fire rate"),
             B(() => P3, 10, "pdo_3_10", "Sprints on aggro"),
@@ -74,7 +76,7 @@ namespace Xenvious
             B(() => P6, 20, "pdo_6_20", "Dogfights allowed"),
             B(() => P6, 30, "pdo_6_30", "Never shoots during its go to"),
 
-            G("pdo_g_damage", "Damage and death"),
+            G("pdo_g_damage", "Damage and death", OptionIcons.Damage),
             B(() => P3, 29, "pdo_3_29", "Only players can damage it"),
             B(() => P12, 20, "pdo_12_20", "Only players can hurt it (second switch)"),
             B(() => P9, 9, "pdo_9_9", "Players cannot damage it"),
@@ -83,7 +85,7 @@ namespace Xenvious
             B(() => P12, 29, "pdo_12_29", "No ragdoll from player impacts"),
             B(() => P21, 29, "pdo_21_29", "Blocks ragdoll twice as hard"),
             B(() => P9, 10, "pdo_9_10", "Does not run from fire and explosions"),
-            B(() => P9, 19, "pdo_9_19", "One-hit kill ends on aggro"),
+            When(B(() => P9, 19, "pdo_9_19", "One-hit kill ends on aggro"), i => Bit(P5, i, 25)),
             B(() => P13, 2, "pdo_13_2", "Dies when its vehicle is destroyed"),
             B(() => P13, 8, "pdo_13_8", "Health not scaled by difficulty"),
             B(() => P3, 11, "pdo_3_11", "Not cleaned up on death"),
@@ -95,7 +97,7 @@ namespace Xenvious
             V3(B(() => P23, 21, "pdo_23_21", "Loses its hat or glasses when hit")),
             V3(B(() => P23, 26, "pdo_23_26", "Blood effect when hit")),
 
-            G("pdo_g_weapons", "Weapons"),
+            G("pdo_g_weapons", "Weapons", OptionIcons.Weapons),
             B(() => P3, 7, "pdo_3_7", "Uses rockets in jets"),
             B(() => P3, 15, "pdo_3_15", "Gun on rule only from the midpoint"),
             B(() => P3, 16, "pdo_3_16", "Gun on rule only on aggro"),
@@ -106,9 +108,9 @@ namespace Xenvious
             B(() => P12, 26, "pdo_12_26", "Vehicle weapons again when alone in the vehicle"),
             B(() => P8, 27, "pdo_8_27", "No Buzzard rockets"),
             B(() => P11, 19, "pdo_11_19", "Blocks homing lock-on"),
-            V3(B(() => P22, 29, "pdo_22_29", "Starts unarmed")),
+            When(V3(B(() => P22, 29, "pdo_22_29", "Starts unarmed")), i => Bit(P3, i, 17)),
 
-            G("pdo_g_vehicle", "Vehicles"),
+            G("pdo_g_vehicle", "Vehicles", OptionIcons.Vehicle),
             B(() => P4, 5, "pdo_4_5", "Turns the siren on at aggro"),
             B(() => P6, 13, "pdo_6_13", "Stays in the vehicle after a go to entity"),
             B(() => P6, 19, "pdo_6_19", "Does not leave a moving vehicle on its go to"),
@@ -130,7 +132,7 @@ namespace Xenvious
             B(() => P15, 3, "pdo_15_3", "Plough-through driving"),
             B(() => P15, 12, "pdo_15_12", "May take over a dead driver's seat"),
 
-            G("pdo_g_moves", "Behaviour"),
+            G("pdo_g_moves", "Behaviour", OptionIcons.Behaviour),
             B(() => P3, 27, "pdo_3_27", "Not a cop"),
             B(() => P3, 28, "pdo_3_28", "Is a cop"),
             B(() => P4, 4, "pdo_4_4", "Stays in its tasks on aggro"),
@@ -159,7 +161,7 @@ namespace Xenvious
             V3(B(() => P25, 0, "pdo_25_0", "Does not climb over obstacles")),
             V3(B(() => P25, 2, "pdo_25_2", "Not a priority target")),
 
-            G("pdo_g_hud", "Blip and HUD"),
+            G("pdo_g_hud", "Map icon and HUD", OptionIcons.Blip),
             B(() => P3, 4, "pdo_3_4", "Vision cone on the blip"),
             B(() => P4, 15, "pdo_4_15", "Solid blip instead of the vehicle blip"),
             B(() => P8, 10, "pdo_8_10", "No overhead icon"),
@@ -170,22 +172,28 @@ namespace Xenvious
             B(() => P15, 1, "pdo_15_1", "Normal blip even in a vehicle"),
             B(() => P15, 28, "pdo_15_28", "Uses the creator's blip scale"),
             V3(B(() => P25, 29, "pdo_25_29", "Blip in a vehicle does not flash")),
-            I(() => GTA.Offsets.Editor.Actor.pedbc, "pdo_pedbc", "Blip colour (0 = default, -2 = team colour)"),
+            CD(() => GTA.Offsets.Editor.Actor.pedbc, "vo_vehbc", "Blip colour", 0, () => BlipColours(true)),
+            V3(Flag(() => GTA.Offsets.Editor.mf_ped_hbr, "vo_hbr", "Health bar from a Mission Flag", "po_flag_always", "Always")),
 
-            G("pdo_g_spawn", "Spawn and clean-up"),
-            B(() => P6, 16, "pdo_6_16", "Does not spawn on checkpoint 1"),
-            B(() => P6, 17, "pdo_6_17", "Does not spawn on checkpoint 2"),
-            B(() => P11, 7, "pdo_11_7", "Does not spawn on checkpoint 3"),
-            B(() => P11, 8, "pdo_11_8", "Does not spawn on checkpoint 4"),
-            B(() => P12, 19, "pdo_12_19", "Checkpoints as random spawn points"),
+            // Spawn, respawn and clean-up options go into the matching sections of the lifecycle card (MainWindow.ActorLayout.cs).
+            G("po_g_appear", "Appears", OptionIcons.Spawn),
+            B(() => P6, 16, "vo_v3_16", "Not at restart checkpoint 1"),
+            B(() => P6, 17, "vo_v3_17", "Not at restart checkpoint 2"),
+            B(() => P11, 7, "pdo_11_7", "Not at restart checkpoint 3"),
+            B(() => P11, 8, "pdo_11_8", "Not at restart checkpoint 4"),
+            B(() => P12, 19, "pdo_12_19", "Restart checkpoints as random spawn points"),
             B(() => P15, 14, "pdo_15_14", "Blocks spawning if not at a checkpoint"),
-            B(() => P2, 2, "pdo_2_2", "Respawns in a new vehicle"),
-            I(() => GTA.Offsets.Editor.Actor.pdcra, "pdo_pdcra", "Clean-up range (m, 0 = at once)"),
+            Jump("po_cp_jump", "Rules › Restart checkpoints", () => MainWindow.Instance?.OpenRuleGroup("checkpoints")),
 
-            G("vo_g_flags", "Prerequisites"),
-            V3(I(() => GTA.Offsets.Editor.mf_ped_hbr, "vo_hbr", "Health bar from prerequisite (-1 = always)")),
-            V3(I(() => GTA.Offsets.Editor.mf_ped_o, "vo_flag_done", "Sets prerequisite when done (-1 = none)")),
-            V3(I(() => GTA.Offsets.Editor.mf_ped_d, "pdo_flag_dead", "Sets prerequisite when killed (-1 = none)")),
+            G("pdo_g_respawn", "Respawn", OptionIcons.Spawn),
+            B(() => P2, 2, "pdo_2_2", "Respawns in a new vehicle"),
+
+            G("po_g_cleanup", "Disappears", OptionIcons.Forbidden),
+            I(() => GTA.Offsets.Editor.Actor.pdcra, "pdo_pdcra", "Clean-up range (m)", 0, "pdo_pdcra_help", "0 = at once; otherwise only when no player is closer."),
+
+            G("vo_g_flags", "Mission Flags", OptionIcons.Flag),
+            V3(Flag(() => GTA.Offsets.Editor.mf_ped_o, "vo_flag_done", "Sets a flag when done")),
+            V3(Flag(() => GTA.Offsets.Editor.mf_ped_d, "pdo_flag_dead", "Sets a flag when killed")),
         };
     }
 }

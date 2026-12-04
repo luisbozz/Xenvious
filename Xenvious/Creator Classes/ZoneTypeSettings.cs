@@ -9,8 +9,8 @@ namespace Xenvious
     /// </summary>
     public static class ZoneTypeSettings
     {
-        /// <summary>Zone fields the settings use: znbstwo (f_23), znbs3 (f_24), znwd (f_28, float), znVl3 (f_30).</summary>
-        public enum Field { Znbs2, Znbs3, Value1, Value3 }
+        /// <summary>Zone fields the settings use: znbstwo (f_23), znbs3 (f_24), znwd (f_28, float), znVl3 (f_30), znbs, the goal team and points.</summary>
+        public enum Field { Znbs2, Znbs3, Value1, Value3, Znbs, GoalTeam, GoalPoints }
 
         public enum Kind { Bit, Choice, Slider, Number }
 
@@ -57,6 +57,18 @@ namespace Xenvious
                 Bit(Field.Value3, 0, "zs_18_weapons", "Disable weapons", "zs_18_weapons_tip", "Players cannot use or pull out their main weapons."),
             },
             [30] = new[] { Bit(Field.Znbs3, 14, "zs_30_para", "Unequip parachute", "zs_30_para_tip", "An equipped parachute is stowed away until the player leaves the zone.") },
+            // Goal area: the team it counts for and the points (classic fm_mission_controller only, JSON key docs zone.zngTe / zngPo).
+            [36] = new[]
+            {
+                Choice(Field.GoalTeam, "zo_zngTe", "Goal of team", (0, "zs_team1", "Team 1"), (1, "zs_team2", "Team 2"), (2, "zs_team3", "Team 3"), (3, "zs_team4", "Team 4")),
+                new Setting { Kind = Kind.Number, Field = Field.GoalPoints, Key = "zo_zngPo", Fallback = "Points per goal", Min = 0, Max = 1000 },
+            },
+            // Health drain: cough and screen effect (mission controller v3, znbs bits 28 and 29).
+            [45] = new[]
+            {
+                Bit(Field.Znbs, 28, "zo_1_28", "Coughing", "po_v3", "Mission controller v3 only."),
+                Bit(Field.Znbs, 29, "zo_1_29", "Screen effect", "po_v3", "Mission controller v3 only."),
+            },
             [52] = new[] { Bit(Field.Znbs2, 7, "zs_52_oob", "No out of bounds blip", "zs_52_oob_tip", "No GPS blip is added to this zone when a player goes out of bounds.") },
             [61] = new[] { Bit(Field.Znbs3, 12, "zs_ladders", "Block ladders"), Bit(Field.Znbs3, 13, "zs_jumping", "Block jumping") },
             [63] = new[]
@@ -130,6 +142,9 @@ namespace Xenvious
                 Field.Znbs2 => GTA.Offsets.Editor.Zones.znbs2,
                 Field.Znbs3 => GTA.Offsets.Editor.Zones.znbs3,
                 Field.Value1 => GTA.Offsets.Editor.Zones.znwd,
+                Field.Znbs => GTA.Offsets.Editor.Zones.znbs,
+                Field.GoalTeam => GTA.Offsets.Editor.Zones.zngTe,
+                Field.GoalPoints => GTA.Offsets.Editor.Zones.zngPo,
                 _ => GTA.Offsets.Editor.Zones.znVl3,
             };
             return at == 0 || GTA.Offsets.Editor.Zones.NEXT == 0 || zone < 0 ? 0 : at + zone * GTA.Offsets.Editor.Zones.NEXT;

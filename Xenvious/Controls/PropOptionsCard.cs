@@ -16,8 +16,6 @@ namespace Xenvious
     /// </summary>
     public class PropOptionsCard : EntityOptionsCard
     {
-        public PropOptionsCard() : base("po_card", "More prop options") { }
-
         protected override long Next => GTA.Offsets.Editor.Props.NEXT;
         protected override long CountGlobal => GTA.Offsets.Editor.Props.number;
 
@@ -113,101 +111,140 @@ namespace Xenvious
             public static long upddel => GTA.Offsets.Editor.Props.upddel;
         }
 
+        // The groups in their order; the model groups open by themselves when they show.
+        protected override void Declare()
+        {
+            Ensure("po_g_appear", "Appears", OptionIcons.Spawn);
+            Ensure("po_g_cleanup", "Disappears", OptionIcons.Forbidden);
+            Ensure("po_g_lookx", "More look options", OptionIcons.Palette);
+            Ensure("po_g_slide", "Move or turn", OptionIcons.Move);
+            Ensure("po_g_loot", "Loot link", OptionIcons.Link);
+            Ensure("po_g_colour", "Colour by rule", OptionIcons.Palette);
+            Ensure("po_g_score", "Score to spawn", OptionIcons.Star);
+            Ensure("po_g_aggro", "Aggro", OptionIcons.Aggro);
+            Ensure("po_g_alarm", "Alarm", OptionIcons.Bell, true);
+            Ensure("po_g_firework", "Firework", OptionIcons.Spark, true);
+            Ensure("po_g_flare", "Flare", OptionIcons.Spark, true);
+            Ensure("po_g_radio", "Radio", OptionIcons.Sound, true);
+            Ensure("po_g_crash", "Crashed plane", OptionIcons.Sound, true);
+            Ensure("po_g_speaker", "Speaker", OptionIcons.Sound, true);
+            Ensure("po_g_plate", "Pressure plate", OptionIcons.Activate, true);
+            Ensure("po_g_turret", "Arena turret", OptionIcons.Weapons, true);
+            Ensure("po_g_slowdown", "Slowdown", OptionIcons.Driving, true);
+            Ensure("po_g_racefx", "Race effect", OptionIcons.Spark, true);
+            Ensure("po_g_rotate", "Turn on activation", OptionIcons.Rotate, true);
+        }
+
         protected override void Build(int i)
         {
             int model = GetInt(Props.model, i);
 
-            Group(T("po_g_spawn", "Spawn and clean-up"));
+            // Spawn options go under "appears" of the lifecycle card, clean-up under "disappears", look
+            // options into the look card (MainWindow.PageLayout.cs puts the groups there).
+            Group("po_g_appear", "Appears", OptionIcons.Spawn);
             bool tied = Bit(Props.prpbs, i, 12);
-            Row(T("po_tied", "Spawn by team start point"), Toggle(tied, on => { SetBit(Props.prpbs, i, 12, on); Refresh(true); }),
+            Chip(T("po_tied", "Spawn by team start point"), tied, on => SetBit(Props.prpbs, i, 12, on),
                 T("po_tied_help", "Instead of the rule link: the prop spawns when the team below starts at the start point below."));
             if (tied)
             {
                 Row(T("po_tied_team", "Team"), TeamCombo(GetInt(Props.prpatn, i), false, v => SetInt(Props.prpatn, i, v)), null);
-                Row(T("po_tied_point", "Start point"), IntBox(GetInt(Props.prpasn, i), v => SetInt(Props.prpasn, i, v)),
-                    T("po_tied_point_help", "Index of the team start point (0-31); -1 = any, it is enough that the team exists."));
+                Row(T("po_tied_point", "Start point"), Combo(new[] { (-1, T("po_tied_any", "Any (the team exists)")) }.Concat(Enumerable.Range(0, 32).Select(n => (n, (n + 1).ToString(CultureInfo.CurrentCulture)))),
+                    GetInt(Props.prpasn, i), v => SetInt(Props.prpasn, i, v)));
             }
             Row(T("po_sgg", "Spawn group"), IntBox(GetInt(Props.prpsgg, i), v => SetInt(Props.prpsgg, i, v)),
-                T("po_sgg_help", "0 = none. Mission v3: bitset, bit n = group n + 1. Older controllers, race, DM, survival: group number from 1."));
+                T("po_sgg_help", "0 = none. Mission v3: bitset, bit n = group n + 1. Older controllers, race, DM, survival: group number from 1."), active: GetInt(Props.prpsgg, i) != 0);
             Row(T("po_ssg", "Spawn subgroup"), IntBox(GetInt(Props.prpssg, i), v => SetInt(Props.prpssg, i, v)),
-                T("po_ssg_help", "0 = none, otherwise the subgroup number from 1. Only with a spawn group; no effect in mission v3."));
+                T("po_ssg_help", "0 = none, otherwise the subgroup number from 1. Only with a spawn group; no effect in mission v3."), active: GetInt(Props.prpssg, i) != 0);
+            BitRow(Props.prpbs2, i, 20, T("po_c20", "Do not spawn while the spot is occupied"), null, Ctl.V3);
+            FlagRow(F.prpAOPR, i, T("po_aopr", "Appears on a Mission Flag"),
+                T("po_aopr_help2", "Until the flag is set the prop is invisible and has no collision."), Ctl.V3);
+            int pci = GetInt(F.pci, i);
+            Row(T("po_pci", "Continuity ID"), IntBox(pci, v => SetInt(F.pci, i, v)),
+                T("po_pci_help2", "-1 = off. Remembers across a strand whether the prop was collected. Needs the mission's prop continuity."), Ctl.V3, pci != -1);
+
+            Group("po_g_cleanup", "Disappears", OptionIcons.Forbidden);
             BitRow(Props.prpbs, i, 2, T("po_b2", "Clean up only at the rule's midpoint"), null);
             BitRow(Props.prpbs, i, 7, T("po_b7", "Clean up at mission end"), null);
             BitRow(Props.prpbs, i, 18, T("po_b18", "Flash before the timed clean-up"), T("po_b18_help", "With \"Cleanup after time\": the prop flashes before it goes."));
             BitRow(Props.prpbs, i, 19, T("po_b19", "Fade out before the timed clean-up"), null);
+
+            Group("po_g_lookx", "More look options", OptionIcons.Palette);
             BitRow(Props.prpbs2, i, 16, T("po_c16", "Hide in cutscenes"), null);
-            BitRow(Props.prpbs2, i, 20, T("po_c20", "Do not spawn while the spot is occupied"), T("po_v3", "Mission controller v3 only."));
             BitRow(Props.prpbs2, i, 2, T("po_c2", "Can be tagged"), null);
-            Row(T("po_lod", "Forced LOD distance"), IntBox(GetInt(Props.prplod, i), v => SetInt(Props.prplod, i, v)),
-                T("po_lod_help", "-1 = off. Set every frame in missions, over the render distance above."));
-            Row(T("po_aopr", "Appears at prerequisite"), IntBox(GetInt(F.prpAOPR, i), v => SetInt(F.prpAOPR, i, v)),
-                T("po_aopr_help", "-1 = off, 0-100 = prerequisite (mission flag). Until it is met the prop is invisible and has no collision. Mission controller v3 only."));
-            Row(T("po_pci", "Continuity ID"), IntBox(GetInt(F.pci, i), v => SetInt(F.pci, i, v)),
-                T("po_pci_help", "-1 = off. Remembers across a strand whether the prop was collected. Needs the mission's prop continuity; v3 only."));
+            int lod = GetInt(Props.prplod, i);
+            Row(T("po_lod", "Forced LOD distance"), IntBox(lod, v => SetInt(Props.prplod, i, v)),
+                T("po_lod_help", "-1 = off. Set every frame in missions, over the render distance above."), active: lod != -1);
+
+            Group("po_g_aggro", "Aggro", OptionIcons.Aggro);
             Row(T("po_aggro", "Aggro indexes"), Bits10(F.agIDpp, i),
-                T("po_aggro_help", "Which alarm (aggro) indexes the prop's aggro conditions react to. None ticked = index 0. Mission controller v3 only."));
+                T("po_aggro_help2", "Which alarm (aggro) indexes the prop's aggro conditions react to. None ticked = index 0."), Ctl.V3);
 
-            Group(T("po_g_slide", "Move or turn"));
-            Row(T("po_slrl", "From rule"), IntBox(GetInt(F.prpSlRl, i), v => SetInt(F.prpSlRl, i, v)),
-                T("po_slrl_help", "-1 = never. The prop moves once the team below reaches this rule (0 = rule 1). Mission controller v3 only."));
-            Row(T("po_tied_team", "Team"), TeamCombo(GetInt(F.prpSlTm, i), true, v => SetInt(F.prpSlTm, i, v)), null);
-            Row(T("po_slvc", "Offset (right, forward, up)"), Vec3(F.prpSlVc, i),
-                T("po_slvc_help", "In metres along the prop."));
-            Row(T("po_slsp", "Speed"), FloatBox(GetFloat(F.prpSlSp, i), v => SetFloat(F.prpSlSp, i, v)), T("po_slsp_help", "Default 1.35; slows down towards the end."));
-            Row(T("po_slsd", "Sound"), Combo(new[]
+            Group("po_g_slide", "Move or turn", OptionIcons.Move);
+            int slideRule = GetInt(F.prpSlRl, i);
+            Row(T("po_slrl", "From rule"), Combo(new[] { (-1, T("po_never", "Never")) }.Concat(Enumerable.Range(0, Rules.MaxRules).Select(r => (r, T("po_rule", "Rule") + " " + (r + 1).ToString(CultureInfo.CurrentCulture)))),
+                slideRule, v => SetInt(F.prpSlRl, i, v)), T("po_slrl_help2", "The prop moves once the team below reaches this rule."), Ctl.V3, slideRule >= 0);
+            if (slideRule >= 0)
             {
-                (-1, T("po_sl_none", "None")), (0, T("po_sl_garage", "Garage door")), (1, T("po_sl_fence", "Security fence")),
-                (2, T("po_sl_lift", "FIB lift")), (3, T("po_sl_lift2", "FIB lift (lift sound bank)")), (4, T("po_sl_hangar", "Carrier hangar door")),
-            }, GetInt(F.prpSlSd, i), v => SetInt(F.prpSlSd, i, v)), null);
-            Row(T("po_slpr", "Only with prerequisite"), IntBox(GetInt(F.prpSlPr, i), v => SetInt(F.prpSlPr, i, v)),
-                T("po_slpr_help", "-1 = none; otherwise the move also waits for this prerequisite."));
+                Row(T("po_tied_team", "Team"), TeamCombo(GetInt(F.prpSlTm, i), true, v => SetInt(F.prpSlTm, i, v)), null, Ctl.V3);
+                Row(T("po_slvc", "Offset (right, forward, up)"), Vec3(F.prpSlVc, i),
+                    T("po_slvc_help", "In metres along the prop."), Ctl.V3);
+                Row(T("po_slsp", "Speed"), FloatBox(GetFloat(F.prpSlSp, i), v => SetFloat(F.prpSlSp, i, v)), T("po_slsp_help", "Default 1.35; slows down towards the end."), Ctl.V3);
+                Row(T("po_slsd", "Sound"), Combo(new[]
+                {
+                    (-1, T("po_sl_none", "None")), (0, T("po_sl_garage", "Garage door")), (1, T("po_sl_fence", "Security fence")),
+                    (2, T("po_sl_lift", "FIB lift")), (3, T("po_sl_lift2", "FIB lift (lift sound bank)")), (4, T("po_sl_hangar", "Carrier hangar door")),
+                }, GetInt(F.prpSlSd, i), v => SetInt(F.prpSlSd, i, v)), null, Ctl.V3);
+                FlagRow(F.prpSlPr, i, T("po_slpr", "Also waits for a Mission Flag"), null, Ctl.V3);
+            }
 
-            Group(T("po_g_loot", "Loot link"));
+            Group("po_g_loot", "Loot link", OptionIcons.Link);
+            int loot = GetInt(F.prpLOT, i);
             Row(T("po_lot", "Linked to"), Combo(new[] { (-1, T("po_sl_none", "None")), (2, T("po_lot_obj", "Object")), (5, T("po_lot_int", "Interactable")) },
-                GetInt(F.prpLOT, i), v => SetInt(F.prpLOT, i, v)),
-                T("po_lot_help", "Only for loot models; the prop disappears when the linked entry is looted. Mission controller v3 only."));
-            Row(T("po_loi", "Index"), IntBox(GetInt(F.prpLOI, i), v => SetInt(F.prpLOI, i, v)), T("po_loi_help", "Object 0-32 or interactable 0-60; -1 = none."));
+                loot, v => SetInt(F.prpLOT, i, v)),
+                T("po_lot_help2", "Only for loot models; the prop disappears when the linked entry is looted."), Ctl.V3, loot != -1);
+            if (loot != -1)
+                Row(T("po_loi", "Index"), IntBox(GetInt(F.prpLOI, i), v => SetInt(F.prpLOI, i, v)), T("po_loi_help", "Object 0-32 or interactable 0-60; -1 = none."), Ctl.V3);
 
-            Group(T("po_g_colour", "Colour by rule"));
+            Group("po_g_colour", "Colour by rule", OptionIcons.Palette);
             int clc = GetInt(Props.prpclc, i);
             Row(T("po_clc", "Tint at the rules below"), IntBox(clc, v => SetInt(Props.prpclc, i, v)),
-                T("po_clc_help", "-1 = off. The prop takes this tint while its team is on a ticked rule, otherwise its normal colour."));
-            Row(T("po_clcr", "Rules"), RuleBits(GetInt(Props.prpclcr, i), v => SetInt(Props.prpclcr, i, v)), null);
+                T("po_clc_help", "-1 = off. The prop takes this tint while its team is on a ticked rule, otherwise its normal colour."), active: clc != -1);
+            if (clc != -1)
+                Row(T("po_clcr", "Rules"), RuleBits(GetInt(Props.prpclcr, i), v => SetInt(Props.prpclcr, i, v)), null, wide: true);
 
-            Group(T("po_g_score", "Score to spawn"));
+            Group("po_g_score", "Score to spawn", OptionIcons.Star);
             var scores = new WrapPanel { MaxWidth = 320 };
             long[] scr = { Props.prpscr0_, Props.prpscr1_, Props.prpscr2_, Props.prpscr3_ };
             for (int s = 0; s < 4; s++)
             {
                 long f = scr[s];
                 var box = IntBox(GetInt(f, i), v => SetInt(f, i, v));
-                box.Width = 70;
-                box.Margin = new Thickness(0, 0, 8, 0);
+                box.Width = 64;
+                box.Margin = new Thickness(0, 0, 6, 0);
                 box.ToolTip = string.Format(CultureInfo.CurrentCulture, T("po_scr_n", "Spawn link {0}"), s + 1);
                 scores.Children.Add(box);
             }
             Row(T("po_scr", "Score or kills, links 1-4"), scores,
-                T("po_scr_help", "-1 = off. Only counts for a spawn link with type 9 (score reached) or 10 (number of kills)."));
+                T("po_scr_help", "-1 = off. Only counts for a spawn link with type 9 (score reached) or 10 (number of kills)."), active: scr.Any(f => GetInt(f, i) != -1));
 
             if (IsAlarm(model))
             {
-                Group(T("po_g_alarm", "Alarm"));
+                Group("po_g_alarm", "Alarm", OptionIcons.Bell, true);
                 Row(T("po_aldel", "Delay (ms)"), IntBox(GetInt(Props.aldel, i), v => SetInt(Props.aldel, i, v)), null);
                 Row(T("po_alsnd", "Sound"), Combo(AlarmSounds(), GetInt(Props.alsnd, i), v => SetInt(Props.alsnd, i, v)), null);
                 Row(T("po_alteam", "Heard by"), TeamCombo(GetInt(Props.alteam, i), true, v => SetInt(Props.alteam, i, v)),
                     T("po_alteam_help", "The alarm only plays for players of this team."));
-                Row(T("po_aaopr", "Starts at prerequisite"), IntBox(GetInt(F.prpAAOPR, i), v => SetInt(F.prpAAOPR, i, v)),
-                    T("po_aaopr_help", "-1 = off, 0-100 = the sound waits for this prerequisite. Mission controller v3 only."));
+                FlagRow(F.prpAAOPR, i, T("po_aaopr", "Starts on a Mission Flag"), null, Ctl.V3);
                 BitRow(Props.prpbs2, i, 4, T("po_c4", "Only when a CCTV camera raises the alarm"), null);
             }
 
             if (IsFirework(model))
             {
-                Group(T("po_g_firework", "Firework"));
+                Group("po_g_firework", "Firework", OptionIcons.Spark, true);
                 Row(T("po_fwtype", "Effect"), Combo(new[] { (0, "Starburst"), (1, "Fountain"), (2, "Shotburst") }, GetInt(Props.aldel, i), v => SetInt(Props.aldel, i, v)), null);
                 Row(T("po_fwcol", "Colour (HUD colour)"), IntBox(GetInt(Props.alsnd, i), v => SetInt(Props.alsnd, i, v)), null);
                 bool zone = Bit(Props.prpbs2, i, 9);
-                Row(T("po_c9", "Own trigger zone"), Toggle(zone, on => { SetBit(Props.prpbs2, i, 9, on); Refresh(true); }),
+                Chip(T("po_c9", "Own trigger zone"), zone, on => SetBit(Props.prpbs2, i, 9, on),
                     T("po_c9_help", "Fires when a player of the team below is inside the zone."));
                 if (zone)
                 {
@@ -220,13 +257,13 @@ namespace Xenvious
 
             if (Functions.Read.isFlareProp(model))
             {
-                Group(T("po_g_flare", "Flare"));
+                Group("po_g_flare", "Flare", OptionIcons.Spark, true);
                 int fx = GetInt(Props.flvfx, i);
                 Row(T("po_flvfx", "Effect"), Combo(new[]
                 {
                     (0, T("po_fx0", "Biolab flare")), (2, T("po_fx2", "Biolab flare, under water")), (3, T("po_fx3", "Colour of the leading team")),
                     (4, T("po_fx4", "Colour of a capture location")), (5, T("po_fx5", "Fixed colour")),
-                }, fx == 1 ? 0 : fx, v => { SetInt(Props.flvfx, i, v); Refresh(true); }), null);
+                }, fx == 1 ? 0 : fx, v => SetInt(Props.flvfx, i, v)), null);
                 if (fx == 4)
                     Row(T("po_flcl", "Location"), IntBox(GetInt(Props.flcl, i), v => SetInt(Props.flcl, i, v)),
                         T("po_flcl_help", "-1 = the overall zone owner, otherwise the location index (0-19)."));
@@ -236,7 +273,7 @@ namespace Xenvious
 
             if (IsRadio(model))
             {
-                Group(T("po_g_radio", "Radio"));
+                Group("po_g_radio", "Radio", OptionIcons.Sound, true);
                 BitRow(Props.prpbs, i, 10, T("po_b10", "Plays the radio"), null);
                 Row(T("po_pprst", "Station (index)"), IntBox(GetInt(Props.pprst, i), v => SetInt(Props.pprst, i, v)),
                     T("po_pprst_help", "Index for GET_RADIO_STATION_NAME; heard up to 100 m away."));
@@ -244,44 +281,44 @@ namespace Xenvious
 
             if (IsCrash(model))
             {
-                Group(T("po_g_crash", "Crashed plane"));
+                Group("po_g_crash", "Crashed plane", OptionIcons.Sound, true);
                 BitRow(Props.prpbs, i, 11, T("po_b11", "Plays the crash ambience"), null);
             }
 
             if (IsSpeaker(model))
             {
-                Group(T("po_g_speaker", "Speaker"));
+                Group("po_g_speaker", "Speaker", OptionIcons.Sound, true);
                 Row(T("po_sndid", "Sound"), Combo(SpeakerSounds(), GetInt(Props.sndid, i), v => SetInt(Props.sndid, i, v)), null);
                 Row(T("po_sndtri", "Trigger radius (m)"), IntBox(GetInt(Props.sndtri, i), v => SetInt(Props.sndtri, i, v)), T("po_sndtri_help", "0 = never."));
                 Row(T("po_sndlmt", "Max. plays"), IntBox(GetInt(Props.sndlmt, i), v => SetInt(Props.sndlmt, i, v)), T("po_unlimited", "0 = unlimited."));
                 BitRow(Props.prpbs2, i, 3, T("po_c3", "Cylinder instead of sphere"), null);
-                BitRow(Props.prpbs, i, 23, T("po_b23", "Once per lap"), T("po_race", "Races only."));
+                BitRow(Props.prpbs, i, 23, T("po_b23", "Once per lap"), null, Ctl.Race);
                 BitRow(Props.prpbs, i, 24, T("po_b24", "Invisible speaker"), null);
             }
 
             if (IsPlate(model))
             {
-                Group(T("po_g_plate", "Pressure plate"));
+                Group("po_g_plate", "Pressure plate", OptionIcons.Activate, true);
                 Row(T("po_trtact", "Fires trap no."), IntBox(GetInt(Props.trtact, i), v => SetInt(Props.trtact, i, v)), T("po_off", "-1 = off."));
                 Row(T("po_trppd", "Delay (s)"), FloatBox(GetFloat(Props.trppd, i), v => SetFloat(Props.trppd, i, v)), T("po_trppd_help", "0 = at once."));
             }
 
             if (IsTurret(model))
             {
-                Group(T("po_g_turret", "Arena turret"));
+                Group("po_g_turret", "Arena turret", OptionIcons.Weapons, true);
                 BitRow(Props.prpbs2, i, 13, T("po_c13", "Use as turret"), null);
                 Row(T("po_ttph", "Turret heading"), FloatBox(GetFloat(Props.ttph, i), v => SetFloat(Props.ttph, i, v)), null);
             }
 
             if (IsSlowdown(model))
             {
-                Group(T("po_g_slowdown", "Slowdown"));
+                Group("po_g_slowdown", "Slowdown", OptionIcons.Driving, true);
                 BitRow(Props.prpbs2, i, 1, T("po_c1", "Screen effect when slowed"), T("po_c1_help", "Only strengths 1-3 work for slowdown props; 4 and 5 act as normal."));
             }
 
             if (IsRaceEffect(model))
             {
-                Group(T("po_g_racefx", "Race effect"));
+                Group("po_g_racefx", "Race effect", OptionIcons.Spark, true);
                 Row(T("po_ptfxst", "Effect"), Combo(RaceEffects(), GetInt(Props.ptfxst, i), v => SetInt(Props.ptfxst, i, v)), null);
                 Row(T("po_ptfxtr", "Trigger radius (m)"), FloatBox(GetFloat(Props.ptfxtr, i), v => SetFloat(Props.ptfxtr, i, v)), T("po_always", "0 = always."));
                 Row(T("po_ptfxcpt", "Fires at checkpoint"), IntBox(GetInt(F.ptfxcpt, i), v => SetInt(F.ptfxcpt, i, v)),
@@ -292,26 +329,19 @@ namespace Xenvious
 
             if (IsRotatingDoor(model))
             {
-                Group(T("po_g_rotate", "Turn on activation"));
+                Group("po_g_rotate", "Turn on activation", OptionIcons.Rotate, true);
                 Row(T("po_updatez", "Target heading"), FloatBox(GetFloat(Props.updatez, i), v => SetFloat(Props.updatez, i, v)), T("po_off", "-1 = off."));
                 Row(T("po_updtime", "Duration (ms)"), IntBox(GetInt(Props.updtime, i), v => SetInt(Props.updtime, i, v)), null);
                 Row(T("po_upddel", "Delay (ms)"), IntBox(GetInt(Props.upddel, i), v => SetInt(Props.upddel, i, v)), null);
-                BitRow(Props.prpbs2, i, 5, T("po_c5", "Turn the other way"), T("po_v1", "Oldest mission controller only."));
+                BitRow(Props.prpbs2, i, 5, T("po_c5", "Turn the other way"), null, Ctl.V1);
             }
         }
 
-        // Aggro indexes 0-9 as small toggles.
-        private System.Windows.FrameworkElement Bits10(long field, int i)
+        // Aggro indexes 0-9 as small chips (the same chips as the rule switches).
+        private FrameworkElement Bits10(long field, int i)
         {
-            var panel = new WrapPanel { MaxWidth = 260 };
-            for (int b = 0; b < 10; b++)
-            {
-                int bit = b;
-                var c = new CheckBox { Content = b.ToString(CultureInfo.CurrentCulture), IsChecked = Bit(field, i, b), Margin = new Thickness(0, 0, 8, 4) };
-                c.Click += (_, __) => SetBit(field, i, bit, c.IsChecked == true);
-                panel.Children.Add(c);
-            }
-            return panel;
+            int bits = GetInt(field, i);
+            return RuleBits(bits, v => SetInt(field, i, v), 10, 0);
         }
 
         private static IEnumerable<(int, string)> AlarmSounds()

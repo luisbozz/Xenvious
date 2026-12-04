@@ -55,6 +55,38 @@ namespace Xenvious
                 ddsmsno.SelectedIndex = index;
         }
 
+        /// <summary>Opens the rules page at one of its groups ("flags", "checkpoints" ...).</summary>
+        public void OpenRuleGroup(string key)
+        {
+            OpenRules();
+            rulesView.RevealGroup(key);
+        }
+
+        /// <summary>Opens the page of an options card at one of its groups and flashes it.</summary>
+        public void ShowOption(EntityOptionsCard card, string key)
+        {
+            if (card?.OpenPage == null)
+                return;
+            card.OpenPage();
+            card.Refresh(true);
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                var target = card.Reveal(key);
+                if (target != null)
+                    Dispatcher.BeginInvoke(new Action(() => FlashOutline.Show(target, null)), System.Windows.Threading.DispatcherPriority.Loaded);
+            }), System.Windows.Threading.DispatcherPriority.Loaded);
+        }
+
+        public void OpenJobOptions(string key) => ShowOption(JobOptions, key);
+
+        /// <summary>Opens the job options (menu bits) page filtered to one option.</summary>
+        public void OpenMenuBit(int set, int bit)
+        {
+            OpenEditNavPage(PageInnerMissionMenubs, BtnMissionMenubs);
+            menuBitsView.ShowBit(set, bit);
+        }
+        public void OpenInteriors(string key) => ShowOption(InteriorOptions, key);
+
         /// <summary>Opens the rules page at a team's rule.</summary>
         public void OpenRules(int team, int rule)
         {

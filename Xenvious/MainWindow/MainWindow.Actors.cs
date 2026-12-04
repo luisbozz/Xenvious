@@ -178,7 +178,8 @@ namespace Xenvious
 
                 try
                 {
-                    ddActorweap.SelectedIndex = Array.IndexOf(GTA.Editor.weaponactorArray, new Global((GTA.Offsets.Editor.Actor.weapon_model + GTA.Offsets.Editor.Actor.NEXT * index)).Get<int>().ToString("X8"));
+                    int slot = Array.IndexOf(GTA.Editor.weaponactorArray, new Global((GTA.Offsets.Editor.Actor.weapon_model + GTA.Offsets.Editor.Actor.NEXT * index)).Get<int>().ToString("X8"));
+                    ddActorweap.SelectedIndex = slot < 0 ? -1 : Array.IndexOf(ActorWeaponSlots, slot);
                 }
                 catch (Exception)
                 {
@@ -378,12 +379,20 @@ namespace Xenvious
             new Global((GTA.Offsets.Editor.Actor.pdbps + GTA.Offsets.Editor.Actor.NEXT * ddactorno.SelectedIndex)).SetFloat(tbactorblipsize.Text);
         }
 
+        // The dropdown lists the weapons by name (ActorWeaponNamesSorted); weaponactorArray is in the creator's menu
+        // order, which is also the index the creator stores in "wep" (f_50). Entry n of the list is slot
+        // ActorWeaponSlots[n] there. Writing the list position used to give a ped the wrong weapon (Minigun -> Molotov).
+        private static int[] _actorWeaponSlots;
+        private static int[] ActorWeaponSlots => _actorWeaponSlots ?? (_actorWeaponSlots = GTA.Editor.ActorWeaponNamesSorted
+            .Select(n => Array.IndexOf(GTA.Editor.weaponactorArray, Functions.joaat("weapon_" + n).ToString("X8"))).ToArray());
+
         private void ddActorWeap_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (ddActorweap.SelectedIndex > -1 && m.IsProcOpen)
+            if (ddActorweap.SelectedIndex > -1 && m.IsProcOpen && ActorWeaponSlots[ddActorweap.SelectedIndex] >= 0)
             {
-                new Global((GTA.Offsets.Editor.Actor.weapon_model + GTA.Offsets.Editor.Actor.NEXT * ddactorno.SelectedIndex)).SetInt(Functions.int_parse(GTA.Editor.weaponactorArray.GetValue(ddActorweap.SelectedIndex).ToString()));
-                new Global((GTA.Offsets.Editor.Actor.weapon + GTA.Offsets.Editor.Actor.NEXT * ddactorno.SelectedIndex)).SetInt(ddActorweap.SelectedIndex);
+                int slot = ActorWeaponSlots[ddActorweap.SelectedIndex];
+                new Global((GTA.Offsets.Editor.Actor.weapon_model + GTA.Offsets.Editor.Actor.NEXT * ddactorno.SelectedIndex)).SetInt(Functions.int_parse(GTA.Editor.weaponactorArray.GetValue(slot).ToString()));
+                new Global((GTA.Offsets.Editor.Actor.weapon + GTA.Offsets.Editor.Actor.NEXT * ddactorno.SelectedIndex)).SetInt(slot);
 
                 if (new Global((GTA.Offsets.Editor.Actor.weapon_model + GTA.Offsets.Editor.Actor.NEXT * ddactorno.SelectedIndex)).Get<int>() == -1569615261)
                     cbactorfightunarmed.IsEnabled = true;

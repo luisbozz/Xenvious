@@ -514,6 +514,12 @@ namespace Xenvious
             public long zones_znscra3;
             public long zones_zneilnk;
             public long zones_znetlnk;
+            public long zones_znAltELT;
+            public long zones_znAltELI;
+            public long zones_znSAttSl;
+            public long zones_znSAttSp;
+            public long zones_znAttchOffs;
+            public long zones_znSAror;
             public long zones_znebc;
             public long zones_zneba;
             public long zones_number;
@@ -575,6 +581,7 @@ namespace Xenvious
             public long goto_dir;
             public long goto_cmp;
             public long goto_loc2rd;
+            public long goto_lcrscp;
             public long goto_locbc;
             public long goto_locti;
             public long goto_locgc;
@@ -1727,6 +1734,12 @@ namespace Xenvious
                     case "zones_znscra3": return zones_znscra3;
                     case "zones_zneilnk": return zones_zneilnk;
                     case "zones_znetlnk": return zones_znetlnk;
+                    case "zones_znaltelt": return zones_znAltELT;
+                    case "zones_znalteli": return zones_znAltELI;
+                    case "zones_znsattsl": return zones_znSAttSl;
+                    case "zones_znsattsp": return zones_znSAttSp;
+                    case "zones_znattchoffs": return zones_znAttchOffs;
+                    case "zones_znsaror": return zones_znSAror;
                     case "zones_znebc": return zones_znebc;
                     case "zones_zneba": return zones_zneba;
                     case "zones_number": return zones_number;
@@ -1788,6 +1801,7 @@ namespace Xenvious
                     case "goto_dir": return goto_dir;
                     case "goto_cmp": return goto_cmp;
                     case "goto_loc2rd": return goto_loc2rd;
+                    case "goto_lcrscp": return goto_lcrscp;
                     case "goto_locbc": return goto_locbc;
                     case "goto_locti": return goto_locti;
                     case "goto_locgc": return goto_locgc;

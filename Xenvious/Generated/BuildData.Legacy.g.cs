@@ -413,6 +413,12 @@ namespace Xenvious
             d.OFFSETS.zones_znscra3 = 4942433;
             d.OFFSETS.zones_zneilnk = 4942440;
             d.OFFSETS.zones_znetlnk = 4942441;
+            d.OFFSETS.zones_znAltELT = 4942443;
+            d.OFFSETS.zones_znAltELI = 4942444;
+            d.OFFSETS.zones_znSAttSl = 4942467;
+            d.OFFSETS.zones_znSAttSp = 4942468;
+            d.OFFSETS.zones_znAttchOffs = 4942469;
+            d.OFFSETS.zones_znSAror = 4942500;
             d.OFFSETS.zones_znebc = 4942446;
             d.OFFSETS.zones_zneba = 4942447;
             d.OFFSETS.zones_number = 4942380;
@@ -474,6 +480,7 @@ namespace Xenvious
             d.OFFSETS.goto_dir = 4980926;
             d.OFFSETS.goto_cmp = 4980881;
             d.OFFSETS.goto_loc2rd = 4980761;
+            d.OFFSETS.goto_lcrscp = 4981078;
             d.OFFSETS.goto_locbc = 4980764;
             d.OFFSETS.goto_locti = 4980857;
             d.OFFSETS.goto_locgc = 4980858;

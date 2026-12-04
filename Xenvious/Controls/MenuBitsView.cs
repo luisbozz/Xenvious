@@ -184,6 +184,23 @@ namespace Xenvious
             Render(force: true);
         }
 
+        /// <summary>Rockstar's name of a job option bit (menubs field 1-32), null when unknown.</summary>
+        public static string RawName(int set, int bit) => Names.TryGetValue(set, out var n) && n.TryGetValue(bit, out var name) ? name : null;
+
+        /// <summary>The readable name of a job option bit, for links from other pages.</summary>
+        public static string NameOf(int set, int bit)
+        {
+            string raw = RawName(set, bit);
+            return raw == null ? "menubs" + (set == 1 ? "" : set.ToString(CultureInfo.InvariantCulture)) + " #" + bit.ToString(CultureInfo.InvariantCulture) : Readable(raw);
+        }
+
+        /// <summary>Filters the list to one option (a jump from another page).</summary>
+        public void ShowBit(int set, int bit)
+        {
+            _onlySet.IsChecked = false;
+            _search.Text = RawName(set, bit) ?? "";
+        }
+
         private void Render(bool force)
         {
             string query = _search.Text.Trim();

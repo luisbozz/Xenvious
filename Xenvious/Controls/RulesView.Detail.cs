@@ -909,11 +909,15 @@ namespace Xenvious
         {
             var panel = new StackPanel();
             AddIf(panel, HelpLine(RuleOptions.Help(helpLabel)));
-            foreach (var o in options.Where(RuleOptions.Available))
+            // An option that only counts with another one shows once that one is set.
+            foreach (var o in options.Where(o => RuleOptions.Available(o) && (o.Shown == null || o.Shown(_team, rule.Index))))
                 OptionEditor(panel, o, rule);
             if (helpLabel == "GC_T" && RuleOptions.Available(RuleOptions.ChaseBlockFlag))
                 OptionEditor(panel, RuleOptions.ChaseBlockFlag, rule);
-            panel.Children.Add(Say(T("rl_g_source", "Options of the Mission Creator's objective menu. LTS and Capture keep them in the job too."), 4));
+            // Switches from the JSON key docs have no creator menu; the others are the creator's own.
+            panel.Children.Add(Say(options.Any(o => o.TextKey != null)
+                ? T("rl_g_source_doc", "Read by the mission controllers; the Mission Creator has no menu for these, so they are only set here.")
+                : T("rl_g_source", "Options of the Mission Creator's objective menu. LTS and Capture keep them in the job too."), 4));
             return panel;
         }
 
@@ -1079,34 +1083,7 @@ namespace Xenvious
         // Where each flag is switched and where a rule waits for it, over all teams' rules.
         private FrameworkElement FlagOverview()
         {
-            var changed = new Dictionary<int, List<string>>();
-            var waited = new Dictionary<int, List<string>>();
-            for (int t = 0; t < Rules.Teams(); t++)
-                for (int r = 0; r < Math.Min(Rules.Count(t), Rules.MaxRules); r++)
-                {
-                    string where = (Rules.Teams() > 1 ? "T" + (t + 1) + " " : "") + "R" + (r + 1);
-                    foreach (var (list, _, _) in FlagLists)
-                        foreach (int f in RuleOptions.Flags(list, t, r))
-                        {
-                            string what = list == RuleOptions.FlagList.SetOnStart || list == RuleOptions.FlagList.SetOnMidpoint ? T("rl_fl_on", "on") : T("rl_fl_off", "off");
-                            string when = list == RuleOptions.FlagList.SetOnStart || list == RuleOptions.FlagList.ClearOnStart ? T("rl_fl_start", "start") : T("rl_fl_mid", "midpoint");
-                            (changed.TryGetValue(f, out var l) ? l : changed[f] = new List<string>()).Add($"{where} {when} → {what}");
-                        }
-                    foreach (int f in RuleOptions.Flags(RuleOptions.FlagList.Limit, t, r))
-                        (waited.TryGetValue(f, out var l) ? l : waited[f] = new List<string>()).Add(where);
-                    int block = RuleOptions.Available(RuleOptions.ChaseBlockFlag) ? RuleOptions.Get(RuleOptions.ChaseBlockFlag, t, r) : -1;
-                    if (block >= 0)
-                        (waited.TryGetValue(block, out var b) ? b : waited[block] = new List<string>()).Add(where + " " + T("rl_fl_chase", "(chase)"));
-                }
-            // Entities, doors and zones (MissionFlagUses): the ones that set a flag count as switching it.
-            var entityUses = MissionFlagUses.All(T);
-            foreach (var pair in entityUses)
-                foreach (var use in pair.Value)
-                {
-                    string text = use.Entity + " " + T(use.Key, use.Fallback);
-                    var target = use.Sets ? changed : waited;
-                    (target.TryGetValue(pair.Key, out var l) ? l : target[pair.Key] = new List<string>()).Add(text);
-                }
+            var (changed, waited) = MissionFlagUses.Overview(T);
             var panel = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
             var head = new TextBlock { Text = T("rl_fl_overview2", "Where each flag is used (rules, entities, doors, zones)"), FontSize = 13, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) };
             head.SetResourceReference(TextBlock.ForegroundProperty, "TextColor");

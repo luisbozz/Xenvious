@@ -52,6 +52,10 @@ namespace Xenvious
             Obj("PMC_PRF_OBJD", "sets it when destroyed", () => GTA.Offsets.Editor.mf_obj_d),
             new Source { Kind = "rl_k_prop", KindFallback = "Prop", Label = "PMC_PRF_SPWNPRO", Fallback = "spawns on it", Field = () => GTA.Offsets.Editor.mf_prop_spawn, Stride = () => GTA.Offsets.Editor.Props.NEXT, Number = () => GTA.Offsets.Editor.Props.number },
             new Source { Kind = "rl_k_prop", KindFallback = "Prop", Label = "PMC_PRF_SLIDPRQ", Fallback = "slides on it", Field = () => GTA.Offsets.Editor.mf_prop_slide, Stride = () => GTA.Offsets.Editor.Props.NEXT, Number = () => GTA.Offsets.Editor.Props.number },
+            // Not in the creator's overview: props that appear, move or sound their alarm on a flag (mission controller v3).
+            new Source { Kind = "rl_k_prop", KindFallback = "Prop", Label = null, Fallback = "appears on it", Field = () => GTA.Offsets.Editor.Props.prpAOPR, Stride = () => GTA.Offsets.Editor.Props.NEXT, Number = () => GTA.Offsets.Editor.Props.number },
+            new Source { Kind = "rl_k_prop", KindFallback = "Prop", Label = null, Fallback = "moves on it", Field = () => GTA.Offsets.Editor.Props.prpSlPr, Stride = () => GTA.Offsets.Editor.Props.NEXT, Number = () => GTA.Offsets.Editor.Props.number },
+            new Source { Kind = "rl_k_prop", KindFallback = "Prop", Label = null, Fallback = "alarm waits for it", Field = () => GTA.Offsets.Editor.Props.prpAAOPR, Stride = () => GTA.Offsets.Editor.Props.NEXT, Number = () => GTA.Offsets.Editor.Props.number },
             new Source { Kind = "rl_k_dprop", KindFallback = "Dynamic prop", Label = "PMC_PRF_SPWNDYN", Fallback = "spawns on it", Field = () => GTA.Offsets.Editor.mf_dyn_spawn, Stride = () => GTA.Offsets.Editor.DProps.NEXT, Number = () => GTA.Offsets.Editor.DProps.number },
             new Source { Kind = "rl_k_dprop", KindFallback = "Dynamic prop", Label = "PMC_PRF_DYN_CLN", Fallback = "cleans up on it", Field = () => GTA.Offsets.Editor.mf_dyn_cln, Stride = () => GTA.Offsets.Editor.DProps.NEXT, Number = () => GTA.Offsets.Editor.DProps.number, CleanUp = true },
             new Source { Kind = "rl_k_weap", KindFallback = "Pickup", Label = "PMC_PRF_SPWNWEP", Fallback = "spawns on it", Field = () => GTA.Offsets.Editor.mf_weap_spawn, Stride = () => GTA.Offsets.Editor.Weapon.NEXT, Number = () => GTA.Offsets.Editor.Weapon.number },
@@ -70,6 +74,55 @@ namespace Xenvious
             new Source { Kind = "eo_k_obj", KindFallback = "Object", Label = label, Fallback = fallback, Field = field, Stride = () => GTA.Offsets.Editor.Objects.NEXT, Number = () => GTA.Offsets.Editor.Objects.number, CleanUp = cleanUp };
 
         private static string Slug(string text) => text.Replace(' ', '_');
+
+        private static readonly (RuleOptions.FlagList List, bool On, bool Start)[] RuleLists =
+        {
+            (RuleOptions.FlagList.SetOnStart, true, true),
+            (RuleOptions.FlagList.ClearOnStart, false, true),
+            (RuleOptions.FlagList.SetOnMidpoint, true, false),
+            (RuleOptions.FlagList.ClearOnMidpoint, false, false),
+        };
+
+        /// <summary>
+        /// Every flag's uses over all teams' rules and the entities, doors and zones: where it is
+        /// switched (rules on start or midpoint, entities when done or destroyed) and where
+        /// something waits for it. Empty when the game is not open.
+        /// </summary>
+        public static (Dictionary<int, List<string>> Changed, Dictionary<int, List<string>> Waited) Overview(Func<string, string, string> translate)
+        {
+            var changed = new Dictionary<int, List<string>>();
+            var waited = new Dictionary<int, List<string>>();
+            void Note(Dictionary<int, List<string>> to, int flag, string text) => (to.TryGetValue(flag, out var l) ? l : to[flag] = new List<string>()).Add(text);
+            if (MainWindow.m == null || !MainWindow.m.IsProcOpen)
+                return (changed, waited);
+            for (int t = 0; t < Rules.Teams(); t++)
+                for (int r = 0; r < Math.Min(Rules.Count(t), Rules.MaxRules); r++)
+                {
+                    string where = (Rules.Teams() > 1 ? "T" + (t + 1) + " " : "") + "R" + (r + 1);
+                    foreach (var (list, on, start) in RuleLists)
+                        foreach (int f in RuleOptions.Flags(list, t, r))
+                            Note(changed, f, $"{where} {(start ? translate("rl_fl_start", "start") : translate("rl_fl_mid", "midpoint"))} → {(on ? translate("rl_fl_on", "on") : translate("rl_fl_off", "off"))}");
+                    foreach (int f in RuleOptions.Flags(RuleOptions.FlagList.Limit, t, r))
+                        Note(waited, f, where);
+                    int block = RuleOptions.Available(RuleOptions.ChaseBlockFlag) ? RuleOptions.Get(RuleOptions.ChaseBlockFlag, t, r) : -1;
+                    if (block >= 0)
+                        Note(waited, block, where + " " + translate("rl_fl_chase", "(chase)"));
+                }
+            foreach (var pair in All(translate))
+                foreach (var use in pair.Value)
+                    Note(use.Sets ? changed : waited, pair.Key, use.Entity + " " + translate(use.Key, use.Fallback));
+            return (changed, waited);
+        }
+
+        /// <summary>One line on where <paramref name="flag"/> is switched and waited for, for a field that uses it.</summary>
+        public static string Describe(int flag, Func<string, string, string> translate)
+        {
+            var (changed, waited) = Overview(translate);
+            string text = (changed.TryGetValue(flag, out var c) ? translate("rl_fl_switched", "switched") + " " + string.Join(", ", c) : "")
+                + (changed.ContainsKey(flag) && waited.ContainsKey(flag) ? "  ·  " : "")
+                + (waited.TryGetValue(flag, out var w) ? translate("rl_fl_waited", "waited for in") + " " + string.Join(", ", w) : "");
+            return RuleOptions.FlagName(flag) + ": " + (text.Length == 0 ? translate("po_flag_free", "nothing else uses it yet") : text);
+        }
 
         /// <summary>flag (0-based) -> where it is used. Empty when the game is not open.</summary>
         public static Dictionary<int, List<Use>> All(Func<string, string, string> translate)

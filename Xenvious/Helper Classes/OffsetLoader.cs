@@ -438,6 +438,12 @@ namespace Xenvious
             GTA.Offsets.Editor.Zones.znscra3 = d.OFFSETS.zones_znscra3;
             GTA.Offsets.Editor.Zones.zneilnk = d.OFFSETS.zones_zneilnk;
             GTA.Offsets.Editor.Zones.znetlnk = d.OFFSETS.zones_znetlnk;
+            GTA.Offsets.Editor.Zones.znAltELT = d.OFFSETS.zones_znAltELT;
+            GTA.Offsets.Editor.Zones.znAltELI = d.OFFSETS.zones_znAltELI;
+            GTA.Offsets.Editor.Zones.znSAttSl = d.OFFSETS.zones_znSAttSl;
+            GTA.Offsets.Editor.Zones.znSAttSp = d.OFFSETS.zones_znSAttSp;
+            GTA.Offsets.Editor.Zones.znAttchOffs = d.OFFSETS.zones_znAttchOffs;
+            GTA.Offsets.Editor.Zones.znSAror = d.OFFSETS.zones_znSAror;
             GTA.Offsets.Editor.Zones.znebc = d.OFFSETS.zones_znebc;
             GTA.Offsets.Editor.Zones.zneba = d.OFFSETS.zones_zneba;
             GTA.Offsets.Editor.Zones.number = d.OFFSETS.zones_number;
@@ -467,6 +473,7 @@ namespace Xenvious
             GTA.Offsets.Editor.Locations.dir = d.OFFSETS.goto_dir;
             GTA.Offsets.Editor.Locations.cmp = d.OFFSETS.goto_cmp;
             GTA.Offsets.Editor.Locations.loc2rd = d.OFFSETS.goto_loc2rd;
+            GTA.Offsets.Editor.Locations.lcrscp = d.OFFSETS.goto_lcrscp;
             GTA.Offsets.Editor.Locations.locbc = d.OFFSETS.goto_locbc;
             GTA.Offsets.Editor.Locations.locti = d.OFFSETS.goto_locti;
             GTA.Offsets.Editor.Locations.locgc = d.OFFSETS.goto_locgc;

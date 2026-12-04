@@ -962,6 +962,12 @@ namespace Xenvious
                     public static long znscra3 = 0;
                     public static long zneilnk = 0;
                     public static long znetlnk = 0;
+                    public static long znAltELT = 0;
+                    public static long znAltELI = 0;
+                    public static long znSAttSl = 0;
+                    public static long znSAttSp = 0;
+                    public static long znAttchOffs = 0;
+                    public static long znSAror = 0;
                     public static long znebc = 0;
                     public static long zneba = 0;
                     public static long number = 0;
@@ -994,6 +1000,7 @@ namespace Xenvious
                     public static long dir = 0;
                     public static long cmp = 0;
                     public static long loc2rd = 0;
+                    public static long lcrscp = 0;
                     public static long locbc = 0;
                     public static long locti = 0;
                     public static long locgc = 0;

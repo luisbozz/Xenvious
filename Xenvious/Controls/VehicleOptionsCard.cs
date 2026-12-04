@@ -1,16 +1,16 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Xenvious
 {
     /// <summary>
     /// Vehicles page: the vehicle bitsets' further options (vbs2-vbs12, drbs) and fields that had
-    /// an offset but no editor (colours, blip, mission flags). Bits and controllers are from the
-    /// JSON key docs (veh.* entries); bits the page already shows are not repeated here.
+    /// an offset but no editor (colours, blip, Mission Flags). Look, locks and doors extend the
+    /// page's own cards; the other topics are cards of their own. Bits and controllers are from
+    /// the JSON key docs (veh.* entries); bits the page already shows are not repeated here.
     /// </summary>
     public class VehicleOptionsCard : TableOptionsCard
     {
-        public VehicleOptionsCard() : base("vo_card", "More vehicle options") { }
-
         protected override long Next => GTA.Offsets.Editor.Vehicle.NEXT;
         protected override long CountGlobal => GTA.Offsets.Editor.Vehicle.number;
 
@@ -23,9 +23,85 @@ namespace Xenvious
         private static long V12 => GTA.Offsets.Editor.Vehicle.vbs12;
         private static long Dr => GTA.Offsets.Editor.Vehicle.drbs;
 
+        // The primary colour decides whether the colour combination and the interior colour count, the model whether an interior colour exists.
+        protected override IEnumerable<long> Watched() => new[] { GTA.Offsets.Editor.Vehicle.col, GTA.Offsets.Editor.Vehicle.model };
+
+        // The only models that get an interior colour: the creator (func_1090, used by func_5205 when it
+        // creates the vehicle) and the controllers (func_1994) check this list of lowrider and Benny's models.
+        private static readonly HashSet<uint> InteriorModels = new HashSet<uint>(new[]
+        {
+            "faction2", "buccaneer2", "chino2", "moonbeam2", "primo2", "voodoo", "tenf2", "weevil2", "brioso3", "sentinel4", "sabregt2", "tornado5",
+        }.Select(Functions.joaat));
+
+        private bool HasInterior(int i) => InteriorModels.Contains((uint)GetInt(GTA.Offsets.Editor.Vehicle.model, i));
+        private bool HasColour(int i) => GetInt(GTA.Offsets.Editor.Vehicle.col, i) != -1;
+
+        // Vehicle extras: the controllers only switch them on for these models (veh.drbs bit 8).
+        private static readonly HashSet<uint> ExtraModels = new HashSet<uint>(new[] { "mule", "benson", "dune" }.Select(Functions.joaat));
+        private bool HasExtras(int i) => ExtraModels.Contains((uint)GetInt(GTA.Offsets.Editor.Vehicle.model, i));
+
+        // The creator sets the colour combination only when it creates the vehicle (func_5205).
+        private static void Rebuild() => MainWindow.Instance?.creatorRefresh();
+
+        // Interior colour: SET_VEHICLE_EXTRA_COLOUR_5 takes the same colour numbers as the primary colour.
+        // The model's factory colour combinations (carvariations), shown as "n: primary / secondary".
+        private static Dictionary<uint, int[][]> _combinations;
+        private static Dictionary<uint, int[][]> CombinationTable => _combinations ?? (_combinations =
+            Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, int[][]>>(OfflineData.VehicleColours)
+                .ToDictionary(p => Functions.joaat(p.Key), p => p.Value));
+
+        private IEnumerable<(int, string)> Combinations(int i)
+        {
+            yield return (-1, T("vo_colc_random", "Random"));
+            if (!CombinationTable.TryGetValue((uint)GetInt(GTA.Offsets.Editor.Vehicle.model, i), out var combos))
+            {
+                // A model the game data does not list (mod vehicles): plain numbers.
+                for (int n = 0; n < 10; n++)
+                    yield return (n, (n + 1).ToString(System.Globalization.CultureInfo.CurrentCulture));
+                yield break;
+            }
+            var names = GTA.Editor.VehicleColors.GroupBy(c => c.id).ToDictionary(g => g.Key, g => g.First().Name);
+            string Name(int id) => names.TryGetValue(id, out var n) ? n : id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            for (int n = 0; n < combos.Length; n++)
+                yield return (n, (n + 1).ToString(System.Globalization.CultureInfo.CurrentCulture) + ": " + Name(combos[n][0]) + " / " + Name(combos[n][1]));
+        }
+
+        private static IEnumerable<(int, string)> NeonColours() => GTA.Editor.VehicleColors.Where(c => c.id >= 0).OrderBy(c => c.id).Select(c => (c.id, c.Name));
+
+        private static IEnumerable<(int, string)> InteriorColours() =>
+            new[] { (-1, T("po_default", "Default")) }.Concat(GTA.Editor.VehicleColors.Where(c => c.id >= 0).OrderBy(c => c.id).Select(c => (c.id, c.Name)));
+
         protected override IEnumerable<Entry> Table() => new[]
         {
-            G("vo_g_damage", "Damage and health"),
+            G("vo_g_look", "Look"),
+            // The creator only sets it when it creates the vehicle, so a change rebuilds the creator to show it.
+            When(After(CD(() => GTA.Offsets.Editor.Vehicle.col3, "vo_col3", "Interior colour", -1, InteriorColours),
+                () => MainWindow.Instance?.creatorRefresh()), i => HasInterior(i) && HasColour(i)),
+            Note("vo_col3_need", "Interior colour: set a primary colour first (not \"Custom\").", i => HasInterior(i) && !HasColour(i)),
+            // Neon colour: SET_VEHICLE_NEON_INDEX_COLOUR takes a vehicle paint colour number too; "Neon Lights" on the page
+            // switches it on (-1 = off). No rebuild: neon only lights while the engine runs, so it shows in the test.
+            When(CD(() => GTA.Offsets.Editor.Vehicle.ncol, "vo_ncol", "Neon colour", -1, NeonColours, "vo_ncol_help2", "Lights while the engine runs."),
+                i => GetInt(GTA.Offsets.Editor.Vehicle.ncol, i) > -1),
+            When(After(CI(() => GTA.Offsets.Editor.Vehicle.colc, "vo_colc", "Colour combination", -1, Combinations), Rebuild),
+                i => !HasColour(i)),
+            When(B(() => Dr, 8, "vo_dr_8", "Vehicle extras (Mule, Benson, Dune)"), HasExtras),
+            B(() => Dr, 10, "vo_dr_10", "Drop crate"),
+            B(() => Dr, 11, "vo_dr_11", "Metal crate"),
+            B(() => Dr, 21, "vo_dr_21", "Opens the boot at a drop-off"),
+
+            G("vo_g_locks", "Locks"),
+            B(() => V8, 7, "vo_v8_7", "Locked for everyone"),
+            B(() => V8, 9, "vo_v8_9", "Needs to be hotwired"),
+            B(() => V8, 10, "vo_v8_10", "Car alarm"),
+            B(() => V5, 25, "vo_v5_25", "Notices attempts to enter while locked"),
+            B(() => V6, 28, "vo_v6_28", "Cannot exit while moving or in the air"),
+
+            G("vo_g_doors", "Doors"),
+            B(() => V5, 14, "vo_v5_14", "Doors open after a delay"),
+            B(() => V7, 28, "vo_v7_28", "Keeps its doors open"),
+            V3(Flag(() => GTA.Offsets.Editor.mf_veh_drs, "vo_drs", "Doors open on a Mission Flag")),
+
+            G("vo_g_damage", "Damage and health", OptionIcons.Damage),
             B(() => V6, 13, "vo_v6_13", "Bulletproof"),
             B(() => V6, 6, "vo_v6_6", "Players cannot damage it"),
             B(() => V8, 12, "vo_v8_12", "Only players can damage it"),
@@ -48,7 +124,7 @@ namespace Xenvious
             B(() => V5, 18, "vo_v5_18", "Health scales with the number of players"),
             B(() => V6, 30, "vo_v6_30", "Arcade health bar (body health only)"),
 
-            G("vo_g_weapons", "Weapons"),
+            G("vo_g_weapons", "Weapons", OptionIcons.Weapons),
             B(() => V6, 0, "vo_v6_0", "Vehicle weapons disabled"),
             B(() => V6, 24, "vo_v6_24", "Homing missiles disabled"),
             B(() => V6, 27, "vo_v6_27", "Space rockets disabled"),
@@ -57,17 +133,7 @@ namespace Xenvious
             B(() => V5, 1, "vo_v5_1", "Homing missiles can lock on while empty"),
             B(() => V7, 4, "vo_v7_4", "Vehicle weapons can target objects"),
 
-            G("vo_g_doors", "Doors and entry"),
-            B(() => V8, 7, "vo_v8_7", "Locked for everyone"),
-            B(() => V8, 9, "vo_v8_9", "Needs to be hotwired"),
-            B(() => V8, 10, "vo_v8_10", "Car alarm"),
-            B(() => V6, 28, "vo_v6_28", "Cannot exit while moving or in the air"),
-            B(() => V5, 14, "vo_v5_14", "Doors open after a delay"),
-            B(() => V5, 25, "vo_v5_25", "Notices attempts to enter while locked"),
-            B(() => V7, 28, "vo_v7_28", "Keeps its doors open"),
-            V3(I(() => GTA.Offsets.Editor.mf_veh_drs, "vo_drs", "Doors open at prerequisite (-1 = off)")),
-
-            G("vo_g_spawn", "Spawn and respawn"),
+            G("vo_g_spawn", "Spawn and respawn", OptionIcons.Spawn),
             B(() => V3b, 18, "vo_v3_18", "Starts in the air"),
             B(() => V7, 3, "vo_v7_3", "Spawns in VTOL mode"),
             B(() => V5, 11, "vo_v5_11", "Not put on the ground"),
@@ -75,15 +141,16 @@ namespace Xenvious
             B(() => V7, 19, "vo_v7_19", "Clears a larger area (30 m)"),
             B(() => V8, 13, "vo_v8_13", "Always spawns at its placed position"),
             B(() => V6, 25, "vo_v6_25", "Always respawns at its original position"),
-            B(() => V3b, 16, "vo_v3_16", "Does not spawn on checkpoint 1"),
-            B(() => V3b, 17, "vo_v3_17", "Does not spawn on checkpoint 2"),
             B(() => V8, 0, "vo_v8_0", "Rights itself when out of sight"),
             B(() => V8, 1, "vo_v8_1", "Ignores the stuck timers"),
             B(() => V7, 29, "vo_v7_29", "Longer stuck timer (25 s)"),
             V3(B(() => V12, 9, "vo_v12_9", "Short stuck timer (1.75 s)")),
             B(() => V8, 5, "vo_v8_5", "Respawns in deathmatches"),
+            B(() => V3b, 16, "vo_v3_16", "Not at restart checkpoint 1"),
+            B(() => V3b, 17, "vo_v3_17", "Not at restart checkpoint 2"),
+            Jump("po_cp_jump", "Rules › Restart checkpoints", () => MainWindow.Instance?.OpenRuleGroup("checkpoints")),
 
-            G("vo_g_handling", "Handling"),
+            G("vo_g_handling", "Driving", OptionIcons.Driving),
             B(() => V5, 9, "vo_v5_9", "Always braked"),
             B(() => V5, 3, "vo_v5_3", "Higher jump"),
             B(() => V5, 10, "vo_v5_10", "Normalised ramps"),
@@ -91,7 +158,9 @@ namespace Xenvious
             V3(B(() => V12, 21, "vo_v12_21", "Trailer detaches when half under water")),
             B(() => V6, 26, "vo_v6_26", "Player vehicles pass through it"),
 
-            G("vo_g_blip", "Blip and HUD"),
+            G("vo_g_blip", "Map icon and HUD", OptionIcons.Blip),
+            CD(() => GTA.Offsets.Editor.Vehicle.vehbc, "vo_vehbc", "Blip colour", 0, () => BlipColours(false)),
+            F(() => GTA.Offsets.Editor.Vehicle.vehbr, "vo_vehbr", "Blip range (m)", 0, "po_range0", "0 = shown at any distance."),
             B(() => V3b, 10, "vo_v3_10", "GPS route to it"),
             B(() => V3b, 11, "vo_v3_11", "GPS ignores the no-GPS flag"),
             B(() => V6, 19, "vo_v6_19", "Blip always on the map"),
@@ -102,22 +171,11 @@ namespace Xenvious
             B(() => V8, 4, "vo_v8_4", "Health in the gamer tag"),
             B(() => V7, 25, "vo_v7_25", "Hidden from the orbital cannon"),
             B(() => V7, 1, "vo_v7_1", "Can be tagged"),
-            I(() => GTA.Offsets.Editor.Vehicle.vehbc, "vo_vehbc", "Blip colour (0 = default, 1-10)"),
-            F(() => GTA.Offsets.Editor.Vehicle.vehbr, "vo_vehbr", "Blip range (m, 0 = always)"),
-            V3(I(() => GTA.Offsets.Editor.mf_veh_hbr, "vo_hbr", "Health bar from prerequisite (-1 = always)")),
+            When(V3(Flag(() => GTA.Offsets.Editor.mf_veh_hbr, "vo_hbr", "Health bar from a Mission Flag", "po_flag_always", "Always")), i => Bit(V2, i, 7)),
 
-            G("vo_g_flags", "Prerequisites"),
-            V3(I(() => GTA.Offsets.Editor.mf_veh_o, "vo_flag_done", "Sets prerequisite when done (-1 = none)")),
-            V3(I(() => GTA.Offsets.Editor.mf_veh_d, "vo_flag_dead", "Sets prerequisite when destroyed (-1 = none)")),
-
-            G("vo_g_look", "Look and extras"),
-            I(() => GTA.Offsets.Editor.Vehicle.col3, "vo_col3", "Interior colour (-1 = default)"),
-            I(() => GTA.Offsets.Editor.Vehicle.colc, "vo_colc", "Colour combination (-1 = off; only with primary colour -1)"),
-            I(() => GTA.Offsets.Editor.Vehicle.ncol, "vo_ncol", "Neon colour (-1 = no neon)"),
-            B(() => Dr, 8, "vo_dr_8", "Vehicle extras (Mule, Benson, Dune)"),
-            B(() => Dr, 10, "vo_dr_10", "Drop crate"),
-            B(() => Dr, 11, "vo_dr_11", "Metal crate"),
-            B(() => Dr, 21, "vo_dr_21", "Opens the boot at a drop-off"),
+            G("vo_g_flags", "Mission Flags", OptionIcons.Flag),
+            V3(Flag(() => GTA.Offsets.Editor.mf_veh_o, "vo_flag_done", "Sets a flag when done")),
+            V3(Flag(() => GTA.Offsets.Editor.mf_veh_d, "vo_flag_dead", "Sets a flag when destroyed")),
         };
     }
 }

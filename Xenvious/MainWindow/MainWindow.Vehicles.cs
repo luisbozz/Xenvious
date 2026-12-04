@@ -364,10 +364,7 @@ namespace Xenvious
 
                 if (!tbvehiconsize.IsFocused || ignore_focus) tbvehiconsize.Text = new Global((GTA.Offsets.Editor.Vehicle.vehbs + GTA.Offsets.Editor.Vehicle.NEXT * index)).Get<float>().ToString();
 
-                if (new Global((GTA.Offsets.Editor.Vehicle.vbvrr + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).Get<int>() != 0)
-                    ddvehicon.SelectedIndex = 0;
-                else
-                    ddvehicon.SelectedIndex = (new Global((GTA.Offsets.Editor.Vehicle.vehbso + GTA.Offsets.Editor.Vehicle.NEXT * index)).Get<int>());
+                ddvehicon.SelectedIndex = VehIconIndex(new Global(GTA.Offsets.Editor.Vehicle.vehbso + GTA.Offsets.Editor.Vehicle.NEXT * index).Get<int>());
 
                 Functions.Read.checkbinary(21, GTA.Offsets.Editor.Vehicle.vbs7 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_bptires);
                 Functions.Read.checkbinary(5, GTA.Offsets.Editor.Vehicle.vbs4 + ddvehno.SelectedIndex * GTA.Offsets.Editor.Vehicle.NEXT, cb_veh_godmode);
@@ -467,19 +464,34 @@ namespace Xenvious
             }
         }
 
+        // The map icon (vehbso). From dlcrel 2 on the controllers read it as the blip sprite itself; only
+        // older jobs use the index of the old list (JSON key docs veh.vehbso: v3 func_5753, v1 func_13467).
+        // Index 1-13 of the dropdown and the sprites they stand for: A-H, SAM turret, CCTV, Juggernaut, cargo, target.
+        private static readonly int[] VehIconSprites = { 0, 535, 536, 537, 538, 539, 540, 541, 542, 592, 604, 543, 568, 432 };
+
+        private static bool VehIconAsSprite() => WeaponPickups.ControllerRelease() >= 2;
+
+        // The dropdown entry of a stored value: the sprite in new jobs, the old index in old ones (and from
+        // older Xenvious versions, which always wrote the index). -1 = a sprite the list does not have.
+        private static int VehIconIndex(int stored)
+        {
+            if (stored <= 0)
+                return 0;
+            int sprite = Array.IndexOf(VehIconSprites, stored);
+            if (sprite > 0)
+                return sprite;
+            return stored < VehIconSprites.Length ? stored : -1;
+        }
+
         private void ddvehicon_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (_vehLoading)
+            if (_vehLoading || ddvehicon.SelectedIndex < 0)
                 return;
-            if (ddvehicon.SelectedIndex > 0)
-            {
-                new Global((GTA.Offsets.Editor.Vehicle.vbvrr + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetInt(0);
-                new Global((GTA.Offsets.Editor.Vehicle.vehbso + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetInt(ddvehicon.SelectedIndex);
-            }
-            else if (ddvehicon.SelectedIndex == 0)
-            {
-                new Global((GTA.Offsets.Editor.Vehicle.vbvrr + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetInt(-2);
-            }
+            long at = GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex;
+            int icon = ddvehicon.SelectedIndex;
+            // vbvrr (blip per rule, rule 1): 0 = always shown so the icon is seen, -2 = the creator's default.
+            new Global(GTA.Offsets.Editor.Vehicle.vbvrr + at).SetInt(icon > 0 ? 0 : -2);
+            new Global(GTA.Offsets.Editor.Vehicle.vehbso + at).SetInt(icon == 0 ? 0 : VehIconAsSprite() ? VehIconSprites[icon] : icon);
         }
 
         private void tbvehiconsize_TextChanged(object sender, TextChangedEventArgs e)
@@ -614,8 +626,15 @@ namespace Xenvious
         {
             if (_vehLoading)
                 return;
-            // Checked and Unchecked share this handler; -1 is "no neon" (GetVehicle reads it so).
-            new Global((GTA.Offsets.Editor.Vehicle.ncol + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex)).SetInt(cb_veh_neon.IsChecked == true ? 0 : -1);
+            // Checked and Unchecked share this handler; -1 is "no neon" (GetVehicle reads it so). The value is a
+            // paint colour number (SET_VEHICLE_NEON_INDEX_COLOUR); 0 would be black neon, so it starts as Ice White (111).
+            var ncol = new Global(GTA.Offsets.Editor.Vehicle.ncol + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex);
+            if (cb_veh_neon.IsChecked != true)
+                ncol.SetInt(-1);
+            else if (ncol.Get<int>() < 0)
+                ncol.SetInt(111);
+            // The colour dropdown appears in the look card. No creator rebuild: neon only lights while the engine runs.
+            VehOptions.Refresh(true);
         }
 
         private void cb_veh_nottargetable_Checked(object sender, RoutedEventArgs e)
