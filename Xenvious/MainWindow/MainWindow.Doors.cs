@@ -22,6 +22,9 @@ namespace Xenvious
                 {
                     int new_index = num + 1;
                     new Global(GTA.Offsets.Editor.Doors.number).SetInt(new_index);
+                    // The list grows with the worker's next pass; make the new entry there now so it can be picked.
+                    if (dddoorsno.Items.Count < new_index)
+                        dddoorsno.ItemsSource = Enumerable.Range(1, new_index);
                     dddoorsno.SelectedIndex = new_index - 1;
                 }
             }
