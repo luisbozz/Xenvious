@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json.Linq;
@@ -29,7 +29,19 @@ namespace Xenvious
             public int Min, Max;
             public string Unit;             // shown after a number
             public Func<IEnumerable<(int Value, string Text)>> Choices;
+            // Options from the JSON key docs have no creator label: a fixed bit and own texts.
+            public int FixedBit = -1;
+            public string TextKey, HelpKey, HelpFallback;
+            /// <summary>Shown only while this holds for (team, rule): an option that only counts with another one.</summary>
+            public Func<int, int, bool> Shown;
         }
+
+        /// <summary>Whether bit <paramref name="bit"/> of a per-rule bitset is set for (team, rule).</summary>
+        private static Func<int, int, bool> RuleBitSet(Func<long> field, int bit) => (team, rule) =>
+        {
+            long f = field();
+            return f != 0 && MainWindow.m.IsProcOpen && (new Global(f + team * GTA.Offsets.Editor.team_NEXT + rule).Get<int>() & (1 << bit)) != 0;
+        };
 
         public sealed class Group
         {
@@ -65,8 +77,10 @@ namespace Xenvious
         private static string Clean(string text) =>
             text.Replace("~n~", "\n").Replace("~s~", "").Replace("~y~", "").Replace("~r~", "").Replace("~g~", "").Replace("~b~", "");
 
-        public static string Title(Option o) => GameText("PMCT_" + o.Label, o.Fallback);
-        public static string Help(Option o) => GameText("PMCH_" + o.Label);
+        public static string Title(Option o) => o.TextKey != null ? Translate(o.TextKey, o.Fallback) : GameText("PMCT_" + o.Label, o.Fallback);
+        public static string Help(Option o) => o.TextKey != null ? (o.HelpKey == null ? null : Translate(o.HelpKey, o.HelpFallback)) : GameText("PMCH_" + o.Label);
+
+        private static string Translate(string key, string fallback) => MainWindow.Instance?.TranslateOr(key, fallback) ?? fallback;
         public static string Help(string label) => GameText("PMCH_" + label);
 
         private static IEnumerable<(int, string)> Labels(string prefix, int from, int to)
@@ -149,12 +163,26 @@ namespace Xenvious
             onWhenClear = o.OnWhenClear;
             if (o.Kind != Kind.Bit)
                 return true;
+            if (o.FixedBit >= 0)
+            {
+                bit = o.FixedBit;
+                return true;
+            }
             if (!BuildData.CurrentRuleOptions().TryGetValue(o.Label, out var b))
                 return false;
             bit = b.Bit;
             onWhenClear = b.OnWhenClear;
             return true;
         }
+
+        // A rule bit from the JSON key docs: own text key, fixed bit, optional note (v1/v3 only).
+        private static Option Doc(Func<long> field, int bit, string key, string fallback, string note = null, Func<int, int, bool> shown = null) =>
+            new Option
+            {
+                Label = key, Fallback = fallback, Kind = Kind.Bit, Field = field, FixedBit = bit, TextKey = key, Shown = shown,
+                HelpKey = note == "v3" ? "po_v3" : note == "v1" ? "po_v1" : null,
+                HelpFallback = note == "v3" ? "Mission controller v3 only." : note == "v1" ? "Oldest mission controller only." : null,
+            };
 
         private static Option Number(string label, string fallback, Func<long> field, int min, int max, string unit = null) =>
             new Option { Label = label, Fallback = fallback, Kind = Kind.Int, Field = field, Min = min, Max = max, Unit = unit };
@@ -219,6 +247,133 @@ namespace Xenvious
                     // "Press R to toggle focus": the controller offers the hint cam on the rule's target
                     // (30 to 400 m, 800 for aircraft) unless bit 0 of irbs13 is set (all three controllers).
                     Bit("OOHCAM", "Hint Cam", () => GTA.Offsets.Editor.rl_aggro),
+                },
+            },
+            // Rule bits from the JSON key docs (endcon.irbs*), checked against the controllers.
+            new Group
+            {
+                Key = "rl_g_doc_hud", Fallback = "Sounds and HUD",
+                Options = new[]
+                {
+                    Doc(() => GTA.Offsets.Editor.irbs2, 1, "rd_2_1", "Countdown sound at 10 s"),
+                    Doc(() => GTA.Offsets.Editor.irbs2, 2, "rd_2_2", "Countdown sound at 5 s"),
+                    Doc(() => GTA.Offsets.Editor.irbs2, 3, "rd_2_3", "Final countdown sound at 1 s"),
+                    Doc(() => GTA.Offsets.Editor.irbs6, 0, "rd_6_0", "30 second countdown music"),
+                    Doc(() => GTA.Offsets.Editor.irbs6, 20, "rd_6_20", "Sudden death countdown at 10 s"),
+                    Doc(() => GTA.Offsets.Editor.irbs6, 21, "rd_6_21", "Sudden death countdown at 5 s"),
+                    Doc(() => GTA.Offsets.Editor.irbs, 1, "rd_1_1", "Hide tickers"),
+                    Doc(() => GTA.Offsets.Editor.irbs, 13, "rd_1_13", "Show the multi-rule timer even with the HUD hidden", shown: RuleBitSet(() => GTA.Offsets.Editor.irbs, 0)),
+                    Doc(() => GTA.Offsets.Editor.irbs, 22, "rd_1_22", "Score text instead of time"),
+                    Doc(() => GTA.Offsets.Editor.irbs2, 9, "rd_2_9", "Always show the bounds timer"),
+                    Doc(() => GTA.Offsets.Editor.irbs2, 10, "rd_2_10", "Stamina bar on bikes"),
+                    Doc(() => GTA.Offsets.Editor.irbs3, 9, "rd_3_9", "Force the points HUD"),
+                    Doc(() => GTA.Offsets.Editor.irbs4, 4, "rd_4_4", "HUD of all teams' players"),
+                    Doc(() => GTA.Offsets.Editor.irbs4, 14, "rd_4_14", "Capture bars at all times"),
+                    Doc(() => GTA.Offsets.Editor.irbs4, 19, "rd_4_19", "Hide death tickers"),
+                    Doc(() => GTA.Offsets.Editor.irbs4, 21, "rd_4_21", "Combine teams in the HUD"),
+                    Doc(() => GTA.Offsets.Editor.irbs6, 10, "rd_6_10", "Lives HUD of all teams"),
+                    Doc(() => GTA.Offsets.Editor.irbs6, 12, "rd_6_12", "Hide overhead health bars"),
+                    Doc(() => GTA.Offsets.Editor.irbs6, 23, "rd_6_23", "No package HUD"),
+                    Doc(() => GTA.Offsets.Editor.irbs7, 25, "rd_7_25", "Kill counter HUD"),
+                    Doc(() => GTA.Offsets.Editor.irbs7, 29, "rd_7_29", "Points as a fraction"),
+                    Doc(() => GTA.Offsets.Editor.irbs5, 30, "rd_5_30", "Individual scores"),
+                },
+            },
+            new Group
+            {
+                Key = "rl_g_doc_player", Fallback = "Players and controls",
+                Options = new[]
+                {
+                    Doc(() => GTA.Offsets.Editor.irbs, 6, "rd_1_6", "Night vision on"),
+                    Doc(() => GTA.Offsets.Editor.irbs, 7, "rd_1_7", "Night vision only from the midpoint"),
+                    Doc(() => GTA.Offsets.Editor.irbs, 14, "rd_1_14", "No jumping"),
+                    Doc(() => GTA.Offsets.Editor.irbs, 24, "rd_1_24", "Lock the controls (time from the rule)"),
+                    Doc(() => GTA.Offsets.Editor.irbs, 20, "rd_1_20", "Allow spectating"),
+                    Doc(() => GTA.Offsets.Editor.irbs2, 17, "rd_2_17", "Voice chat by distance and team"),
+                    Doc(() => GTA.Offsets.Editor.irbs2, 18, "rd_2_18", "Emergency calls allowed"),
+                    Doc(() => GTA.Offsets.Editor.irbs2, 19, "rd_2_19", "Respawn at the start point"),
+                    Doc(() => GTA.Offsets.Editor.irbs2, 29, "rd_2_29", "No XP for this rule"),
+                    Doc(() => GTA.Offsets.Editor.irbs2, 28, "rd_2_28", "Quick equip mask"),
+                    Doc(() => GTA.Offsets.Editor.irbs3, 24, "rd_3_24", "Quick equip rebreather"),
+                    Doc(() => GTA.Offsets.Editor.irbs3, 7, "rd_3_7", "No personal vehicle"),
+                    Doc(() => GTA.Offsets.Editor.irbs3, 19, "rd_3_19", "Shops closed"),
+                    Doc(() => GTA.Offsets.Editor.irbs3, 20, "rd_3_20", "No snacks"),
+                    Doc(() => GTA.Offsets.Editor.irbs3, 29, "rd_3_29", "No action mode"),
+                    Doc(() => GTA.Offsets.Editor.irbs4, 24, "rd_4_24", "Start unarmed"),
+                    Doc(() => GTA.Offsets.Editor.irbs4, 15, "rd_4_15", "Respawn without visibility checks"),
+                    Doc(() => GTA.Offsets.Editor.irbs4, 16, "rd_4_16", "Leaving the bounds kills the player"),
+                    Doc(() => GTA.Offsets.Editor.irbs4, 0, "rd_4_0", "Long-range blips for all players"),
+                    Doc(() => GTA.Offsets.Editor.irbs5, 10, "rd_5_10", "No lock-on aiming"),
+                    Doc(() => GTA.Offsets.Editor.irbs5, 16, "rd_5_16", "Slow players"),
+                    Doc(() => GTA.Offsets.Editor.irbs5, 8, "rd_5_8", "Beast costume"),
+                    Doc(() => GTA.Offsets.Editor.irbs7, 9, "rd_7_9", "No jumping (every frame)"),
+                    Doc(() => GTA.Offsets.Editor.irbs7, 15, "rd_7_15", "Melee on bikes"),
+                    Doc(() => GTA.Offsets.Editor.irbs8, 0, "rd_8_0", "Max. health scales with the players"),
+                    Doc(() => GTA.Offsets.Editor.irbs8, 1, "rd_8_1", "Explosions do not ragdoll"),
+                    Doc(() => GTA.Offsets.Editor.irbs8, 7, "rd_8_7", "No health regeneration"),
+                    Doc(() => GTA.Offsets.Editor.irbs8, 16, "rd_8_16", "Kill players outside the locate at the rule's end"),
+                    Doc(() => GTA.Offsets.Editor.irbs8, 20, "rd_8_20", "Reset player lives"),
+                },
+            },
+            new Group
+            {
+                Key = "rl_g_doc_vehicle", Fallback = "Vehicles and delivery",
+                Options = new[]
+                {
+                    Doc(() => GTA.Offsets.Editor.irbs, 9, "rd_1_9", "\"Cannot leave the vehicle\" (team settings) only from the midpoint"),
+                    Doc(() => GTA.Offsets.Editor.irbs, 19, "rd_1_19", "Vehicle does not stop at the delivery"),
+                    Doc(() => GTA.Offsets.Editor.irbs, 16, "rd_1_16", "Vehicle photo: number plate"),
+                    Doc(() => GTA.Offsets.Editor.irbs2, 4, "rd_2_4", "Slipstream"),
+                    Doc(() => GTA.Offsets.Editor.irbs2, 16, "rd_2_16", "Stay in the vehicle at the delivery"),
+                    Doc(() => GTA.Offsets.Editor.irbs2, 25, "rd_2_25", "Stay in only at the last delivery", shown: RuleBitSet(() => GTA.Offsets.Editor.irbs2, 16)),
+                    Doc(() => GTA.Offsets.Editor.irbs2, 27, "rd_2_27", "Board vehicle text"),
+                    Doc(() => GTA.Offsets.Editor.irbs2, 31, "rd_2_31", "Rally arrows"),
+                    Doc(() => GTA.Offsets.Editor.irbs3, 18, "rd_3_18", "Rally arrows for the driver"),
+                    Doc(() => GTA.Offsets.Editor.irbs3, 2, "rd_3_2", "Cannot get out near the delivery"),
+                    Doc(() => GTA.Offsets.Editor.irbs3, 3, "rd_3_3", "Everyone in separate vehicles"),
+                    Doc(() => GTA.Offsets.Editor.irbs3, 30, "rd_3_30", "Respawn in the last vehicle"),
+                    Doc(() => GTA.Offsets.Editor.irbs4, 31, "rd_4_31", "No vehicle movement controls"),
+                    Doc(() => GTA.Offsets.Editor.irbs4, 22, "rd_4_22", "Always blip the delivery point"),
+                    Doc(() => GTA.Offsets.Editor.irbs6, 17, "rd_6_17", "No sprinting while carrying"),
+                    Doc(() => GTA.Offsets.Editor.irbs6, 18, "rd_6_18", "No weapons while carrying"),
+                    Doc(() => GTA.Offsets.Editor.irbs7, 2, "rd_7_2", "No jumping while carrying"),
+                    Doc(() => GTA.Offsets.Editor.irbs8, 18, "rd_8_18", "Vehicle swap"),
+                    Doc(() => GTA.Offsets.Editor.irbs8, 19, "rd_8_19", "Respawn in the swapped vehicle", shown: RuleBitSet(() => GTA.Offsets.Editor.irbs8, 18)),
+                    Doc(() => GTA.Offsets.Editor.irbs, 25, "rd_1_25", "Hide the drop-off corona"),
+                    Doc(() => GTA.Offsets.Editor.irbs6, 31, "rd_6_31", "Hide the drop-off blip"),
+                },
+            },
+            new Group
+            {
+                Key = "rl_g_doc_wanted", Fallback = "Wanted level and GPS",
+                Options = new[]
+                {
+                    Doc(() => GTA.Offsets.Editor.irbs, 4, "rd_1_4", "Whole team must lose the wanted level", shown: RuleBitSet(() => GTA.Offsets.Editor.irbs, 3)),
+                    Doc(() => GTA.Offsets.Editor.irbs, 12, "rd_1_12", "Wanted target for all cooperating teams"),
+                    Doc(() => GTA.Offsets.Editor.irbs3, 31, "rd_3_31", "Flashing wanted stars (hide to lose them)"),
+                    Doc(() => GTA.Offsets.Editor.irbs4, 3, "rd_4_3", "Fail if seen by the police"),
+                    Doc(() => GTA.Offsets.Editor.irbs4, 12, "rd_4_12", "Raise the wanted level on this rule"),
+                    Doc(() => GTA.Offsets.Editor.irbs, 27, "rd_1_27", "Hide the GPS route"),
+                    Doc(() => GTA.Offsets.Editor.irbs3, 17, "rd_3_17", "GPS ignores blocking"),
+                    Doc(() => GTA.Offsets.Editor.irbs, 17, "rd_1_17", "Trackify app"),
+                },
+            },
+            new Group
+            {
+                Key = "rl_g_doc_more", Fallback = "More",
+                Options = new[]
+                {
+                    Doc(() => GTA.Offsets.Editor.irbs, 10, "rd_1_10", "Invalidate the other teams' objectives"),
+                    Doc(() => GTA.Offsets.Editor.irbs, 11, "rd_1_11", "Hide on the planning board"),
+                    Doc(() => GTA.Offsets.Editor.irbs3, 4, "rd_3_4", "Does not count towards the score"),
+                    Doc(() => GTA.Offsets.Editor.irbs3, 28, "rd_3_28", "Checkpoint already at the midpoint"),
+                    Doc(() => GTA.Offsets.Editor.irbs3, 0, "rd_3_0", "Loop all dialogue triggers"),
+                    Doc(() => GTA.Offsets.Editor.irbs2, 26, "rd_2_26", "Trip skip"),
+                    Doc(() => GTA.Offsets.Editor.irbs7, 12, "rd_7_12", "Rule time of day"),
+                    Doc(() => GTA.Offsets.Editor.irbs7, 20, "rd_7_20", "Change the time of day at the rule start"),
+                    Doc(() => GTA.Offsets.Editor.irbs7, 19, "rd_7_19", "Deaths subtract points"),
+                    Doc(() => GTA.Offsets.Editor.irbs6, 11, "rd_6_11", "Respawn vehicles each rule"),
+                    Doc(() => GTA.Offsets.Editor.irbs8, 11, "rd_8_11", "Wait for all peds' consequence"),
                 },
             },
         };
@@ -297,7 +452,8 @@ namespace Xenvious
                 new Global(OplAt(team, rule, other)).SetInt(value);
         }
 
-        // f_18976[rule]: bit other = wait for its midpoint, bit 4 + other = later objectives count too.
+        // f_18976[rule]: bit other = wait for its midpoint, bit 4 + other = only that exact rule counts
+        // (cleared = later objectives count too, the creator's "Consider Later Objectives: On").
         public static bool OtherTeamFlag(int team, int rule, int bit) =>
             OtherTeamsAvailable && (new Global(TeamAt(GTA.Offsets.Editor.rl_oplbs, team) + rule).Get<int>() & (1 << bit)) != 0;
 

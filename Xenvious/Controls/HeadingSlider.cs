@@ -58,6 +58,19 @@ namespace Xenvious
         }
 
         private readonly TextBlock _label = new TextBlock();
+        private bool _inline;
+
+        /// <summary>One row like a compact placement row: the plain name in front (<paramref name="labelWidth"/> wide), slider, box with the degrees.</summary>
+        public void Inline(double labelWidth)
+        {
+            _inline = true;
+            DockPanel.SetDock(_label, Dock.Left);
+            _label.Width = labelWidth;
+            _label.Margin = new Thickness(0, 0, 8, 0);
+            _label.VerticalAlignment = VerticalAlignment.Center;
+            Margin = new Thickness(0, 0, 0, 8);
+            ShowLabel(_slider.Value);
+        }
         private Action _refresh;
         // Pages whose entity Xenvious moves in place (EntityMover) show every step live; the
         // refresh then only rebuilds when that did not work. A rebuild on every step would run
@@ -103,7 +116,8 @@ namespace Xenvious
             ShowLabel(_slider.Value);
         }
 
-        private void ShowLabel(double v) => _label.Text = (MainWindow.Instance?.TranslateOr("heading", "Heading") ?? "Heading") + " · " + Math.Round(v).ToString(CultureInfo.CurrentCulture) + "°";
+        private void ShowLabel(double v) => _label.Text = (MainWindow.Instance?.TranslateOr("heading", "Heading") ?? "Heading")
+            + (_inline ? "" : " · " + Math.Round(v).ToString(CultureInfo.CurrentCulture) + "°");
 
         private void FromBox()
         {

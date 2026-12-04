@@ -258,8 +258,8 @@ namespace Xenvious
                     continue;
                 if (!_editNavCollapsed)
                     EditNavList.Children.Add(new TextBlock { Text = groups[group], Style = (Style)FindResource("SideNavGroup") });
-                else if (group > 0)
-                    EditNavList.Children.Add(new Border { Height = 1, Background = (Brush)FindResource("NavMutedBrush"), Opacity = 0.3, Margin = new Thickness(6, 8, 6, 8) });
+                else
+                    EditNavList.Children.Add(CollapsedGroupHead(Geometry.Parse(GroupIcons[group]), groups[group]));
 
                 foreach (var entry in entries)
                 {
@@ -297,6 +297,8 @@ namespace Xenvious
                 Tag = entry == _editNavEntry && (_editNavSub == null || _editNavCollapsed) ? "active" : null,
                 ToolTip = _editNavCollapsed ? label : null,
             };
+            if (_editNavCollapsed)
+                CenterCollapsed(button);
             button.Click += (_, __) =>
             {
                 // A second click on the open page folds its sub-pages away (and back).
@@ -324,6 +326,40 @@ namespace Xenvious
                     Children = { new Path { Style = (Style)FindResource("NavIcon"), Data = (Geometry)FindResource(key) } }
                 }
             };
+        }
+
+        // Folded list: the icons of the groups "Place" (map) and "Job type" (trophy), as in the mockup.
+        private static readonly string[] GroupIcons =
+        {
+            "M3,6 L9,3 L15,6 L21,3 L21,18 L15,21 L9,18 L3,21 Z M9,3 L9,18 M15,6 L15,21",
+            "M7,4 L17,4 L17,9 A5,5 0 0 1 7,9 Z M12,14 L12,18 M8,20 L16,20 M7,6 L4,6 L4,8 A3,3 0 0 0 7,11 M17,6 L20,6 L20,8 A3,3 0 0 1 17,11",
+        };
+
+        /// <summary>Head of a group in the folded list: a small accent icon and a line, the group's name as tool tip.</summary>
+        private FrameworkElement CollapsedGroupHead(Geometry icon, string name)
+        {
+            var path = new Path { Data = icon, Stretch = Stretch.Uniform, Width = 13, Height = 13, StrokeThickness = 1.6,
+                StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, VerticalAlignment = VerticalAlignment.Center };
+            path.SetResourceReference(Shape.StrokeProperty, "AccentBrush");
+            var line = new Border { Height = 1, Margin = new Thickness(5, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            line.SetResourceReference(Border.BackgroundProperty, "LineBrush");
+            var head = new DockPanel { Margin = new Thickness(4, 10, 4, 3), Background = Brushes.Transparent, ToolTip = name };
+            DockPanel.SetDock(path, Dock.Left);
+            head.Children.Add(path);
+            head.Children.Add(line);
+            return head;
+        }
+
+        /// <summary>Folded list: the icon alone, on the same middle axis as every other icon.</summary>
+        private static void CenterCollapsed(Button button, bool tight = false)
+        {
+            button.HorizontalContentAlignment = HorizontalAlignment.Center;
+            button.Padding = new Thickness(0, tight ? 6 : 8, 3, tight ? 6 : 8);
+            if (tight)
+                button.Margin = new Thickness(0);
+            if (button.Content is Panel content)
+                foreach (var icon in content.Children.OfType<Viewbox>())
+                    icon.Margin = new Thickness(0);
         }
 
         private FrameworkElement SmallNavIcon(string key)
@@ -654,8 +690,14 @@ namespace Xenvious
             ((FrameworkElement)((FrameworkElement)tbEditNavSearch.Parent).Parent).Visibility = _editNavCollapsed ? Visibility.Collapsed : Visibility.Visible;
             EditScriptLabel.Visibility = EditScriptSummary.Visibility = _editNavCollapsed ? Visibility.Collapsed : Visibility.Visible;
             EditNavCollapseIcon.Data = (Geometry)FindResource(_editNavCollapsed ? "EditIconForward" : "EditIconBack");
+            // Folded, the arrow sits on the icons' middle axis.
+            DockPanel.SetDock(BtnEditNavCollapse, _editNavCollapsed ? Dock.Top : Dock.Left);
+            BtnEditNavCollapse.HorizontalAlignment = _editNavCollapsed ? HorizontalAlignment.Center : HorizontalAlignment.Stretch;
+            BtnEditNavCollapse.Margin = new Thickness(0, 0, _editNavCollapsed ? 0 : 6, 0);
+            // The search is kept: folded, it rests (the icons show), unfolded its "back to hits" chip is there again.
             if (_editNavCollapsed)
-                tbEditNavSearch.Text = "";
+                RestEditNavSearch();
+            EditNavResults.Visibility = _editNavCollapsed ? Visibility.Collapsed : Visibility.Visible;
             RenderEditNav();
         }
 
@@ -746,12 +788,22 @@ namespace Xenvious
                 EditNavList.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { star, title },
                     ToolTip = TranslateOr("editnav_fav_drag", "Drag a favourite to change the order.") });
             }
+            // Folded, the favourites sit in a darker box of their own (the groups below have their icon heads).
+            Panel target = EditNavList;
+            if (_editNavCollapsed)
+            {
+                EditNavList.Children.Add(CollapsedGroupHead((Geometry)FindResource("EditIconFavorite"), TranslateOr("editnav_grp_fav", "Favourites")));
+                target = new StackPanel();
+                var box = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(0, 2, 0, 2), Margin = new Thickness(0, 0, 0, 2), Child = target };
+                box.SetResourceReference(Border.BackgroundProperty, "DeepBrush");
+                EditNavList.Children.Add(box);
+            }
             foreach (var (entry, sub) in favorites)
             {
                 // Compact like the sub-page rows: one line, the parent page after it in grey.
                 string page = TranslateOr(entry.Key, entry.Fallback);
                 var content = new StackPanel { Orientation = Orientation.Horizontal };
-                content.Children.Add(SmallNavIcon(sub?.Icon ?? entry.Icon));
+                content.Children.Add(_editNavCollapsed ? NavIcon(sub?.Icon ?? entry.Icon) : SmallNavIcon(sub?.Icon ?? entry.Icon));
                 if (!_editNavCollapsed)
                 {
                     content.Children.Add(new TextBlock { Text = sub == null ? page : SubLabel(sub), Style = (Style)FindResource("NavLabel") });
@@ -768,8 +820,10 @@ namespace Xenvious
                     Tag = active ? "active" : null,
                     ToolTip = _editNavCollapsed ? (sub == null ? page : SubLabel(sub)) : null,
                 };
+                if (_editNavCollapsed)
+                    CenterCollapsed(button, tight: true);
                 button.Click += (_, __) => OpenEditNav(entry, sub, rememberBack: false);
-                EditNavList.Children.Add(Draggable(WithStar(button, FavoriteId(entry, sub)), button, FavoriteId(entry, sub)));
+                target.Children.Add(Draggable(WithStar(button, FavoriteId(entry, sub)), button, FavoriteId(entry, sub)));
             }
         }
 
@@ -874,6 +928,11 @@ namespace Xenvious
         {
             EditNavResults.Children.Clear();
             string query = tbEditNavSearch.Text.Trim();
+            // Typing (or clearing) always ends a resting search.
+            _editNavResting = false;
+            tbEditNavSearch.SetResourceReference(ForegroundProperty, "TextColor");
+            if (_editNavClear != null)
+                _editNavClear.Visibility = query.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
             EditNavList.Visibility = query.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             if (query.Length == 0)
                 return;
@@ -896,6 +955,7 @@ namespace Xenvious
             var hits = ranked.OrderByDescending(h => h.Score).Select(h => (h.Title, h.Path, h.Entry, h.Sub)).ToList();
 
             var fields = SearchFields(query, 25);
+            _editNavHitCount = hits.Count + fields.Count;
             if (hits.Count == 0 && fields.Count == 0)
             {
                 EditNavResults.Children.Add(new TextBlock
@@ -908,6 +968,15 @@ namespace Xenvious
                 return;
             }
 
+            // Fields of the page that is open first, under its own heading; then pages, then fields elsewhere.
+            var hereFields = fields.Where(f => f.Here).ToList();
+            if (hereFields.Count > 0)
+            {
+                EditNavResults.Children.Add(new TextBlock { Text = TranslateOr("editnav_grp_here", "On this page"), Style = (Style)FindResource("SideNavGroup") });
+                foreach (var field in hereFields)
+                    EditNavResults.Children.Add(FieldHitButton(field.Title, field.Path, field.Open, query));
+            }
+
             foreach (var hit in hits)
             {
                 var text = new StackPanel();
@@ -917,33 +986,37 @@ namespace Xenvious
                 var button = new Button { Style = (Style)FindResource("SideNavButton"), Content = text };
                 button.Click += (_, __) =>
                 {
-                    tbEditNavSearch.Text = "";
+                    RestEditNavSearch();
                     OpenEditNav(hit.Entry, hit.Sub, rememberBack: true);
                 };
                 EditNavResults.Children.Add(button);
             }
 
-            if (fields.Count == 0)
+            var otherFields = fields.Where(f => !f.Here).ToList();
+            if (otherFields.Count == 0)
                 return;
-            EditNavResults.Children.Add(new TextBlock { Text = TranslateOr("editnav_grp_fields", "On the pages"), Style = (Style)FindResource("SideNavGroup") });
-            foreach (var field in fields)
+            EditNavResults.Children.Add(new TextBlock { Text = TranslateOr(hereFields.Count > 0 ? "editnav_grp_other" : "editnav_grp_fields", hereFields.Count > 0 ? "On other pages" : "On the pages"),
+                Style = (Style)FindResource("SideNavGroup") });
+            foreach (var field in otherFields)
+                EditNavResults.Children.Add(FieldHitButton(field.Title, field.Path, field.Open, query));
+        }
+
+        private Button FieldHitButton(string titleText, string path, Action open, string query)
+        {
+            var text = new StackPanel();
+            var title = Highlighted(titleText, query);
+            title.FontSize = 13;
+            title.FontWeight = FontWeights.SemiBold;
+            title.TextTrimming = TextTrimming.CharacterEllipsis;
+            text.Children.Add(title);
+            text.Children.Add(new TextBlock { Text = path, FontSize = 11, Foreground = (Brush)FindResource("NavMutedBrush"), TextTrimming = TextTrimming.CharacterEllipsis });
+            var button = new Button { Style = (Style)FindResource("SideNavButton"), Content = text, Padding = new Thickness(10, 5, 10, 5) };
+            button.Click += (_, __) =>
             {
-                var text = new StackPanel();
-                var title = Highlighted(field.Title, query);
-                title.FontSize = 13;
-                title.FontWeight = FontWeights.SemiBold;
-                title.TextTrimming = TextTrimming.CharacterEllipsis;
-                text.Children.Add(title);
-                text.Children.Add(new TextBlock { Text = field.Path, FontSize = 11, Foreground = (Brush)FindResource("NavMutedBrush"), TextTrimming = TextTrimming.CharacterEllipsis });
-                var button = new Button { Style = (Style)FindResource("SideNavButton"), Content = text, Padding = new Thickness(10, 5, 10, 5) };
-                var open = field.Open;
-                button.Click += (_, __) =>
-                {
-                    tbEditNavSearch.Text = "";
-                    open();
-                };
-                EditNavResults.Children.Add(button);
-            }
+                RestEditNavSearch();
+                open();
+            };
+            return button;
         }
 
 

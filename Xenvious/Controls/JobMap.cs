@@ -59,6 +59,37 @@ namespace Xenvious
         private Vector _pan;
         private Point? _dragFrom;
 
+        /// <summary>A band between two world points, <see cref="Width"/> metres wide (an angled box, a route).</summary>
+        public readonly struct Band
+        {
+            public Band(double x1, double y1, double x2, double y2, double width, Brush stroke, bool round = false)
+            {
+                X1 = x1; Y1 = y1; X2 = x2; Y2 = y2; Width = width; Stroke = stroke; Round = round;
+            }
+
+            /// <summary>Round ends: a band from a point to itself is a circle <see cref="Width"/> metres across.</summary>
+            public bool Round { get; }
+
+            public double X1 { get; }
+            public double Y1 { get; }
+            public double X2 { get; }
+            public double Y2 { get; }
+            public double Width { get; }
+            public Brush Stroke { get; }
+        }
+
+        private List<Band> _bands = new List<Band>();
+
+        /// <summary>Bands drawn under the markers (they do not change the fitted view).</summary>
+        public void SetBands(IEnumerable<Band> bands)
+        {
+            _bands = bands?.ToList() ?? new List<Band>();
+            Redraw();
+        }
+
+        /// <summary>Centre on the largest marker (the selected entry) at MinSpan instead of fitting all markers (the small placement preview).</summary>
+        public bool FollowLargest { get; set; }
+
         /// <summary>Mouse wheel zooms, dragging moves the map.</summary>
         public bool Interactive { get; set; }
 
@@ -167,6 +198,12 @@ namespace Xenvious
             var points = _markers.Select(m => MainWindow.WorldToMap(m.X, m.Y)).ToList();
             double minX = points.Min(p => p.X), maxX = points.Max(p => p.X);
             double minY = points.Min(p => p.Y), maxY = points.Max(p => p.Y);
+            if (FollowLargest)
+            {
+                var focus = points[_markers.IndexOf(_markers.OrderByDescending(m => m.Size).First())];
+                minX = maxX = focus.X;
+                minY = maxY = focus.Y;
+            }
             double span = Math.Max(MinSpan, Math.Max(maxX - minX, maxY - minY)) * 1.25 / _zoom;
             double cx = (minX + maxX) / 2 + _pan.X, cy = (minY + maxY) / 2 + _pan.Y;
             double scale = ApplyView(cx - span / 2, cy - span / 2, span, span, width, height);
@@ -174,6 +211,23 @@ namespace Xenvious
             double offsetX = (width - span * scale) / 2 - (cx - span / 2) * scale;
             double offsetY = (height - span * scale) / 2 - (cy - span / 2) * scale;
             DrawTiles(width, height, cx, cy, scale);
+
+            // Bands: a line as thick as the width in metres (at least 2 px), half transparent.
+            foreach (var band in _bands)
+            {
+                var a = MainWindow.WorldToMap(band.X1, band.Y1);
+                var b = MainWindow.WorldToMap(band.X2, band.Y2);
+                var oneMetre = MainWindow.WorldToMap(band.X1 + 1, band.Y1);
+                double pixelsPerMetre = Math.Abs(oneMetre.X - a.X) * scale;
+                var line = new Line
+                {
+                    X1 = a.X * scale + offsetX, Y1 = a.Y * scale + offsetY, X2 = b.X * scale + offsetX, Y2 = b.Y * scale + offsetY,
+                    Stroke = band.Stroke, StrokeThickness = Math.Max(2, band.Width * pixelsPerMetre), Opacity = 0.55,
+                    StrokeStartLineCap = band.Round ? PenLineCap.Round : PenLineCap.Flat,
+                    StrokeEndLineCap = band.Round ? PenLineCap.Round : PenLineCap.Flat, IsHitTestVisible = false,
+                };
+                _dots.Children.Add(line);
+            }
 
             for (int i = 0; i < points.Count; i++)
             {

@@ -17,6 +17,9 @@ namespace Xenvious
         public void GetGoto()
         {
             int index = ddgotono.SelectedIndex;
+            _gotoLoading = true;
+            GotoOptions.Bind(() => ddgotono.SelectedIndex);
+            GotoOptions.Refresh();
 
             Btngotogetstart.IsEnabled = index < 0 ? false : true;
             Btngotogetend.IsEnabled = index < 0 ? false : true;
@@ -116,6 +119,8 @@ namespace Xenvious
                 tbgotosz.Text = new Global(GTA.Offsets.Editor.Locations.sz + GTA.Offsets.Editor.Locations.NEXT * index + ddgototeam.SelectedIndex).Get<float>().ToString();
                 tbgotodir.Text = new Global(GTA.Offsets.Editor.Locations.dir + GTA.Offsets.Editor.Locations.NEXT * index + ddgototeam.SelectedIndex).Get<float>().ToString();
             }
+            _gotoLoading = false;
+            LoadGotoShape();
         }
 
         private void tbgotostartx_TextChanged(object sender, TextChangedEventArgs e)
@@ -283,7 +288,8 @@ namespace Xenvious
 
         private void tbgotoloc2rd_TextChanged(object sender, TextChangedEventArgs e)
         {
-            new Global(GTA.Offsets.Editor.Locations.loc2rd + GTA.Offsets.Editor.Locations.NEXT * ddgotono.SelectedIndex + ddgototeam.SelectedIndex).SetFloat(tbgotoloc2rd.Text);
+            // One float for the whole location, not one per team.
+            new Global(GTA.Offsets.Editor.Locations.loc2rd + GTA.Offsets.Editor.Locations.NEXT * ddgotono.SelectedIndex).SetFloat(tbgotoloc2rd.Text);
         }
 
         private void ddgotovariation_SelectionChanged(object sender, SelectionChangedEventArgs e)

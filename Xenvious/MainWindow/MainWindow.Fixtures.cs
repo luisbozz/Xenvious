@@ -235,6 +235,8 @@ namespace Xenvious
                 {
                     int new_index = cdefnum + 1;
                     new Global(GTA.Offsets.Editor.DHProp.number).SetInt(new_index);
+                    // The list grows with the worker's next pass; make the new entry there now so it can be picked.
+                    ddcentityno.ItemsSource = Enumerable.Range(1, new_index);
                     ddcentityno.SelectedIndex = new_index - 1;
                 }
             }

@@ -5,11 +5,15 @@ namespace Xenvious
     // Part of MainWindow: lifecycle cards on the props, dynamic props and weapons pages (in place of "Associated rule").
     public partial class MainWindow
     {
+        private LifecycleCard _propLife, _dpropLife;
+
         private void InitLifecycleCards()
         {
             // Props and dynamic props collapsed: there the model, look and physics matter more than the rules.
-            new LifecycleCard().Attach(ddpropsspawnon, ddpropsspawnteam, tbpropsspawnrule, ddpropsteamclear, tbpropsclearrule, false);
-            new LifecycleCard().Attach(dddpropsspawnon, dddpropsspawnteam, tbdpropsspawnrule, dddpropsteamclear, tbdpropsclearrule, false);
+            _propLife = new LifecycleCard();
+            _propLife.Attach(ddpropsspawnon, ddpropsspawnteam, tbpropsspawnrule, ddpropsteamclear, tbpropsclearrule, false);
+            _dpropLife = new LifecycleCard();
+            _dpropLife.Attach(dddpropsspawnon, dddpropsspawnteam, tbdpropsspawnrule, dddpropsteamclear, tbdpropsclearrule, false);
             // Weapons: open, the pickup's rules are what it is mostly about.
             new LifecycleCard().Attach(ddweapspawnon, ddweapspawnteam, tbweapspawnrule, ddweapteamclear, tbweapclearrule, true);
             // Zones: start and end rule per team, above the zone's advanced card (whose team,

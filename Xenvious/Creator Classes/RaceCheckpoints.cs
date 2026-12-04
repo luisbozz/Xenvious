@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using static Xenvious.GTA.Offsets.Editor.Race;
@@ -51,6 +51,11 @@ namespace Xenvious
             new Flag("cp_f_onwater", "On water", 1, 7, 8),
             new Flag("cp_f_underwater", "Under water", 2, 5, 6),
             new Flag("cp_f_lowcollect", "Low collect height", 2, 13, 14),
+            // From the JSON key docs (race.cpbs1/cpbs2), checked against fm_race_controler.
+            new Flag("cp_f_centred", "Centred locate", 1, 12, 12),
+            new Flag("cp_f_ignheight", "Ignore height", 2, 9, 10),
+            new Flag("cp_f_blipalpha", "See-through blip", 2, 24, 25),
+            new Flag("cp_f_vcam", "Vertical stunt camera", 1, 30, 31),
         };
 
         // What the checkpoint changes in the race.
@@ -61,6 +66,13 @@ namespace Xenvious
             new Flag("cp_f_nitro", "Recharge nitro", 3, 0, 1),
             new Flag("cp_f_moretraffic", "More traffic", 2, 28, 29),
             new Flag("cp_f_lesstraffic", "Less traffic", 2, 30, 31),
+            new Flag("cp_f_respawnrot", "Custom respawn direction", 1, 16, 17),
+            new Flag("cp_f_respawnoff", "Respawn points far away allowed", 1, 26, 26),
+            new Flag("cp_f_vtol", "VTOL respawn", 2, 7, 7),
+            new Flag("cp_f_swap", "Swap driver and passenger", 2, 4, 8),
+            new Flag("cp_f_wanted1", "Wanted level +1", 2, 22, 23),
+            new Flag("cp_f_wantedmax", "Wanted level to the target", 2, 26, 27),
+            new Flag("cp_f_helpsec", "Help text only on the secondary route", 1, 29, 29),
         };
 
         public static readonly Flag Fake = LookFlags[0];

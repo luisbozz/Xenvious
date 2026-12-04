@@ -380,8 +380,8 @@ namespace Xenvious
                 case "Nightstick":
                     return 39;
 
-                case "Bullpop Rifle MK II":
-                    return 40;
+                // 40 is the plain Bullpup Rifle; the MK II has no start weapon index, so
+                // picking it gave a weapon the player did not have.
 
                 case "Heavy Shotgun":
                     return 42;
@@ -416,9 +416,8 @@ namespace Xenvious
                 case "Gusenberg Sweeper":
                     return 53;
 
-                case "Heavy Pistol":
-                    //case "Heavy Pistol + Silencer":
-                    //case "Heavy Pistol + Silencer + Flash":
+                // 54 is WEAPON_REVOLVER; the Heavy Pistol has no start weapon index.
+                case "Heavy Revolver":
                     return 54;
 
                 case "Double Barrel Shotgun":
@@ -464,7 +463,7 @@ namespace Xenvious
                 case "Knuckle Duster":
                     return 68;
 
-                case "Switchbalde":
+                case "Switchblade":
                     return 69;
                 default:
                     return -1;
@@ -564,7 +563,7 @@ namespace Xenvious
                     return "Nightstick";
 
                 case 40:
-                    return "Bullpop Rifle MK II";
+                    return "Bullpup Rifle";
 
                 case 42:
                     return "Heavy Shotgun";
@@ -597,7 +596,7 @@ namespace Xenvious
                     return "Gusenberg Sweeper";
 
                 case 54:
-                    return "Heavy Pistol";
+                    return "Heavy Revolver";
 
                 case 55:
                     return "Double Barrel Shotgun";
@@ -642,7 +641,7 @@ namespace Xenvious
                     return "Knuckle Duster";
 
                 case 69:
-                    return "Switchbalde";
+                    return "Switchblade";
                 default:
                     return "Unarmed";
             }

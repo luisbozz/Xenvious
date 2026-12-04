@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -98,7 +98,7 @@ namespace Xenvious
             actions.Children.Add(Button(T("spn_goto", "⌖ Go there"), false, GoThere));
             _edit.Children.Add(actions);
             var teams = new StackPanel { Margin = new Thickness(0, 6, 0, 0) };
-            teams.Children.Add(Label(T("spn_teams", "For teams")));
+            teams.Children.Add(Label(T("spn_teams", "Locked for teams")));
             var teamRow = new WrapPanel();
             teamRow.Children.Add(_teams);
             teamRow.Children.Add(Faint(T("spn_teams_none", "none = all"), 12).Also(t => { t.VerticalAlignment = VerticalAlignment.Center; t.Margin = new Thickness(10, 0, 0, 0); }));

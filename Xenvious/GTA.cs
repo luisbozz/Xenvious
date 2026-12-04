@@ -730,6 +730,19 @@ namespace Xenvious
                     public static long prpsbt = 0;
                     public static long prpsgg = 0;
                     public static long prpssg = 0;
+                    public static long prpSlRl = 0;
+                    public static long prpSlTm = 0;
+                    public static long prpSlVc = 0;
+                    public static long prpSlSp = 0;
+                    public static long prpSlSd = 0;
+                    public static long prpSlPr = 0;
+                    public static long prpAOPR = 0;
+                    public static long prpAAOPR = 0;
+                    public static long prpLOT = 0;
+                    public static long prpLOI = 0;
+                    public static long pci = 0;
+                    public static long ptfxcpt = 0;
+                    public static long agIDpp = 0;
                     public static long prpsdp = 0;
                     public static long pdip = 0;
                     public static long fwTPos = 0;
@@ -949,6 +962,12 @@ namespace Xenvious
                     public static long znscra3 = 0;
                     public static long zneilnk = 0;
                     public static long znetlnk = 0;
+                    public static long znAltELT = 0;
+                    public static long znAltELI = 0;
+                    public static long znSAttSl = 0;
+                    public static long znSAttSp = 0;
+                    public static long znAttchOffs = 0;
+                    public static long znSAror = 0;
                     public static long znebc = 0;
                     public static long zneba = 0;
                     public static long number = 0;
@@ -976,10 +995,12 @@ namespace Xenvious
                     public static long lbs = 0;
                     public static long lcbs2 = 0;
                     public static long lcbs3 = 0;
+                    public static long lcbs4 = 0;
                     public static long air = 0;
                     public static long dir = 0;
                     public static long cmp = 0;
                     public static long loc2rd = 0;
+                    public static long lcrscp = 0;
                     public static long locbc = 0;
                     public static long locti = 0;
                     public static long locgc = 0;
@@ -1088,6 +1109,10 @@ namespace Xenvious
                     public static long pbs13 = 0;
                     public static long pbs14 = 0;
                     public static long pbs15 = 0;
+                    public static long pbs17 = 0;
+                    public static long pbs21 = 0;
+                    public static long pbs22 = 0;
+                    public static long pbs23 = 0;
                     public static long pbs25 = 0;   // bit 13 + team: mission critical "Auto"
                     public static long psort = 0;
                     public static long pcash = 0;
@@ -1273,6 +1298,7 @@ namespace Xenvious
                         public static long cshr = 0;
                         public static long iprem = 0;
                         public static long bsted = 0;
+                        public static long bstol = 0;
                         public static long retl = 0;
                         public static long cemx = 0;
                         public static long cemn = 0;
@@ -1974,9 +2000,11 @@ namespace Xenvious
                 public static long rcvs = 0;
                 public static long tmtsr = 0;
                 public static long tmrph = 0;
+                public static long tmrph_NEXT = 0;
                 public static long spar = 0;
                 public static long nrcid = 0;
                 public static long nrmtt = 0;
+                public static long nrcid_NEXT = 0;
                 public static long chksfx = 0;
                 public static long alrtLocal = 0;
                 public static long creator_end = 0;
@@ -2109,7 +2137,8 @@ namespace Xenvious
 
             public static readonly string[] rvc = new[] { "None", "Black", "Black Poly", "Silver", "Gunmetal", "Matte Light Gray", "White", "Red", "Matt Dark Red", "Matte Orange", "Matte Yellow", "Dark Green", "Green", "Gasoline Green", "Blue Poly", "Dark Blue", "Blue", "Yellow", "Race Yellow", "Sandy Brown", "Gold", "Bronze", "Hot Pink", "Pfister Pink", "Salmon Pink", "Bright Purple", "Schafter Purple", "Lime Green", "Bright Green", "Ultra Blue", "Grace Red", "Cabernet Red", "Orange", "Bright Orange", "Matte Black", "Matte Gray", "Matte Ice White", "Matte Blue", "Matte Red", "Matte Green", "Matte Lime Green", "Matte Schafter Purple", "Matte Dark Earth", "Matte Desert Tan", "Brushed Steel", "Brushed Aluminum", "Brushed Gold", "Chrome" };
             public static readonly int[] window_value = new[] { -1, 0, 1, 2, 3 };
-            public static readonly string[] window_name = new[] { "None", "Light Smoke", "Dark Smoke", "Limo", "Pure Black" };
+            // Values -1..3: -1 leaves the tint alone, 0 is no tint, 3 is limo (pure black).
+            public static readonly string[] window_name = new[] { "Default", "None", "Light Smoke", "Dark Smoke", "Limo" };
 
             public static int[] iplopArray = { };
             public static string jobdata;
@@ -2319,13 +2348,15 @@ namespace Xenvious
                 new IPLEntry.IPLEntryBit(0, GTA.Offsets.Editor.intop),
                 new IPLEntry.IPLEntryBit(4, GTA.Offsets.Editor.intop)
             });
+            // The controller loads v_franklinshouse / v_michael from iplop bits 6 / 5; intop bits 6 / 5
+            // are the Bunker and the Union Depository.
             public static IPLEntry Franklin = new IPLEntry("Franklins House", GTA.Location.Other.FRANKLIN, new List<IPLEntry.IPLEntryBit>
             {
-                new IPLEntry.IPLEntryBit(6, GTA.Offsets.Editor.intop)
+                new IPLEntry.IPLEntryBit(6, GTA.Offsets.Editor.iplop)
             });
             public static IPLEntry Michael = new IPLEntry("Michaels House", GTA.Location.Other.MICHEAL, new List<IPLEntry.IPLEntryBit>
             {
-                new IPLEntry.IPLEntryBit(5, GTA.Offsets.Editor.intop)
+                new IPLEntry.IPLEntryBit(5, GTA.Offsets.Editor.iplop)
             });
             public static IPLEntry RockClub = new IPLEntry("Rockclub", GTA.Location.Other.ROCKCLUB, new List<IPLEntry.IPLEntryBit>
             {
@@ -2362,7 +2393,8 @@ namespace Xenvious
             public static IPLEntry IAA = new IPLEntry("IAA Base", GTA.Location.Other.IAA_OFFICE, new List<IPLEntry.IPLEntryBit>
             {
                 new IPLEntry.IPLEntryBit(14, GTA.Offsets.Editor.iplop),
-                new IPLEntry.IPLEntryBit(11, GTA.Offsets.Editor.intop),
+                // intop2 bit 11 adds the IAA cover points; intop bit 11 is Silo 01.
+                new IPLEntry.IPLEntryBit(11, GTA.Offsets.Editor.intop2),
                 new IPLEntry.IPLEntryBit(8, GTA.Offsets.Editor.intop)
             });
             public static IPLEntry FIB = new IPLEntry("FIB", GTA.Location.Other.FIB_Floor_Top, new List<IPLEntry.IPLEntryBit>

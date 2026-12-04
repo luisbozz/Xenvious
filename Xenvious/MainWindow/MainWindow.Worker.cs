@@ -94,18 +94,9 @@ namespace Xenvious
                                 if (!tb_minp.IsFocused) tb_minp.Text = new Global(GTA.Offsets.Editor.min).Get<int>().ToString();
                                 if (!tb_maxp.IsFocused)
                                 {
-                                    int maxpadjustvalue = 0;
-                                    if (Functions.Read.isRace() || Functions.Read.isDeathmatch())
-                                    {
-                                        maxpadjustvalue = 2;
-                                    }
-                                    else if (Functions.Read.isMission())
-                                    {
-                                        maxpadjustvalue = 1;
-                                    }
-                                    tb_maxp.Text = (new Global(GTA.Offsets.Editor.num).Get<int>() + maxpadjustvalue).ToString();
+                                    tb_maxp.Text = (new Global(GTA.Offsets.Editor.num).Get<int>() + MaxPlayersAdjust()).ToString();
                                 }
-                                if (!tb_Rounds.IsFocused) tb_Rounds.Text = (Functions.Read.isMission()) ? (new Global(GTA.Offsets.Editor.numRounds).Get<int>()).ToString() : (new Global(GTA.Offsets.Editor.Race.Checkpoints.lap).Get<int>() + 1).ToString();
+                                if (!tb_Rounds.IsFocused) tb_Rounds.Text = (Functions.Read.isMission() || Functions.Read.isDeathmatch()) ? (new Global(GTA.Offsets.Editor.numRounds).Get<int>()).ToString() : (new Global(GTA.Offsets.Editor.Race.Checkpoints.lap).Get<int>() + 1).ToString();
 
                                 if (Functions.Read.checkbinary(15, GTA.Offsets.Editor.menubs2, cb_customdaytime))
                                 {
@@ -381,6 +372,8 @@ namespace Xenvious
                                         Functions.Read.checkbinary(30, GTA.Offsets.Editor.menubs28, cbraceolomaxwl);
                                         Functions.Read.checkbinary(30, GTA.Offsets.Editor.menubs22, cbraceolohideweth);
                                         cbraceolohidecstveh.IsChecked = new Global(GTA.Offsets.Editor.rcvs).Get<int>() == 2 ? true : false;
+                                        RaceOptions.Bind(() => 0);
+                                        RaceOptions.Refresh();
                                     }
                                 }
                                 else if (EditPages.SelectedItem == PageVehicle)
@@ -673,6 +666,10 @@ namespace Xenvious
                                         if (!tbMissioniplop2.IsFocused) tbMissioniplop2.Text = new Global(GTA.Offsets.Editor.iplop2).Get<int>().ToString();
                                         if (!tbMissionintop.IsFocused) tbMissionintop.Text = new Global(GTA.Offsets.Editor.intop).Get<int>().ToString();
                                         if (!tbMissionintop2.IsFocused) tbMissionintop2.Text = new Global(GTA.Offsets.Editor.intop2).Get<int>().ToString();
+                                        InteriorOptions.Bind(() => 0);
+                                        InteriorOptions.Refresh();
+                                        JobOptions.Bind(() => 0);
+                                        JobOptions.Refresh();
                                         if (!tbMissionintop3.IsFocused) tbMissionintop3.Text = new Global(GTA.Offsets.Editor.intop3).Get<int>().ToString();
                                     }
                                     else if (PageInnerMission.SelectedItem == PageInnerMissionTeleportMarkers)

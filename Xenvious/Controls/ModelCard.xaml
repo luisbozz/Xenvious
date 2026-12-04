@@ -75,7 +75,7 @@
             <StackPanel x:Name="ContentPanel" Margin="12,10">
                 <DockPanel>
                     <!-- The picture opens the catalog too; hovering it says so. -->
-                    <Button Width="150" Height="112" Margin="0,0,12,0" VerticalAlignment="Top" Cursor="Hand" FocusVisualStyle="{x:Null}" Click="CatalogButton_Click"
+                    <Button x:Name="PictureButton" Width="150" Height="112" Margin="0,0,12,0" VerticalAlignment="Top" Cursor="Hand" FocusVisualStyle="{x:Null}" Click="CatalogButton_Click"
                             ToolTip="{Binding Translation[catalog_change], FallbackValue='Change model'}">
                         <Button.Template>
                             <ControlTemplate TargetType="{x:Type Button}">

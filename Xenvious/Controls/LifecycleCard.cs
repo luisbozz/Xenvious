@@ -35,6 +35,10 @@ namespace Xenvious
 
         protected static string T(string key, string fallback) => MainWindow.Instance?.TranslateOr(key, fallback) ?? fallback;
 
+        /// <summary>Under "appears" and "disappears": room for more spawn and clean-up options (the options cards put theirs here).</summary>
+        public readonly StackPanel AppearExtras = new StackPanel { Margin = new Thickness(0, 10, 0, 0) };
+        public readonly StackPanel DisappearExtras = new StackPanel { Margin = new Thickness(0, 10, 0, 0) };
+
         public LifecycleCard()
         {
             Title = T("lc_card", "Lifecycle");
@@ -112,11 +116,15 @@ namespace Xenvious
             legend.Children.Add(_stripTeam);
             body.Children.Add(legend);
             body.Children.Add(Separator());
-            body.Children.Add(Section("lc_spawn", "Appears", _spawnText, "OkBrush", "M12,19 L12,5 M5,12 L12,5 L19,12",
-                Row((T("lc_when", "When"), _when), (T("lc_rule", "Rule"), _spawnRulePick), (T("lc_team", "Team"), _spawnTeamPick))));
+            var appear = new StackPanel();
+            appear.Children.Add(Row((T("lc_when", "When"), _when), (T("lc_rule", "Rule"), _spawnRulePick), (T("lc_team", "Team"), _spawnTeamPick)));
+            appear.Children.Add(AppearExtras);
+            body.Children.Add(Section("lc_spawn", "Appears", _spawnText, "OkBrush", "M12,19 L12,5 M5,12 L12,5 L19,12", appear));
             body.Children.Add(Separator());
-            body.Children.Add(Section("lc_clear", "Disappears", _clearText, "BadBrush", "M4,12 A8,8 0 1 0 20,12 A8,8 0 1 0 4,12 M8,8 L16,16",
-                Row((T("lc_rule", "Rule"), _clearRulePick), (T("lc_team", "Team"), _clearTeamPick))));
+            var disappear = new StackPanel();
+            disappear.Children.Add(Row((T("lc_rule", "Rule"), _clearRulePick), (T("lc_team", "Team"), _clearTeamPick)));
+            disappear.Children.Add(DisappearExtras);
+            body.Children.Add(Section("lc_clear", "Disappears", _clearText, "BadBrush", "M4,12 A8,8 0 1 0 20,12 A8,8 0 1 0 4,12 M8,8 L16,16", disappear));
             return body;
         }
 

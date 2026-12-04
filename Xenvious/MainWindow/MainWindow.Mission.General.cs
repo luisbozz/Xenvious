@@ -347,14 +347,15 @@ namespace Xenvious
 
         private void tbMissionalrtLocal_TextChanged(object sender, TextChangedEventArgs e)
         {
-            if (IsValidInt(tbMissionalrtLocal.Text))
-                new Global(GTA.Offsets.Editor.chksfx).SetInt(tbMissionalrtLocal.Text);
+            // Only typed values: the worker refills the box every tick.
+            if (tbMissionalrtLocal.IsKeyboardFocusWithin && IsValidInt(tbMissionalrtLocal.Text))
+                new Global(GTA.Offsets.Editor.alrtLocal).SetInt(tbMissionalrtLocal.Text);
         }
 
         private void tbmissionnrcid_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (m.IsProcOpen)
-                new Global(GTA.Offsets.Editor.nrcid + ddmissionnrcidno.SelectedIndex * 0x30).SetString(tbmissionnrcid.Text);
+                new Global(GTA.Offsets.Editor.nrcid + ddmissionnrcidno.SelectedIndex * GTA.Offsets.Editor.nrcid_NEXT).SetString(tbmissionnrcid.Text);
         }
 
         private void tbmissionnrmtt_TextChanged(object sender, TextChangedEventArgs e)
@@ -372,7 +373,7 @@ namespace Xenvious
         {
             if (m.IsProcOpen && ddmissionnrcidno.SelectedIndex > -1)
             {
-                if (!tbmissionnrcid.IsFocused || ignore_focus) tbmissionnrcid.Text = new Global(GTA.Offsets.Editor.nrcid + ddmissionnrcidno.SelectedIndex * 0x30).GetString();
+                if (!tbmissionnrcid.IsFocused || ignore_focus) tbmissionnrcid.Text = new Global(GTA.Offsets.Editor.nrcid + ddmissionnrcidno.SelectedIndex * GTA.Offsets.Editor.nrcid_NEXT).GetString();
                 if (!tbmissionnrmtt.IsFocused || ignore_focus) tbmissionnrmtt.Text = new Global(GTA.Offsets.Editor.nrmtt + ddmissionnrcidno.SelectedIndex).Get<int>().ToString();
                 if (ignore_focus)
                     SelectActiveTextBox();
@@ -485,29 +486,26 @@ namespace Xenvious
             Functions.Write.writebinary(16, GTA.Offsets.Editor.trel, cbmissionjlwnp);
         }
 
-        private void cbmissiontrel12_Checked(object sender, RoutedEventArgs e)
+        // trel bits 20-25 are the creator's "Team X / Team Y friendly" menu pairs; the relationships
+        // themselves are the matrix bits (team a + 4 * team b, both ways). The creator sets both
+        // when its menu changes, and the controllers only read the matrix.
+        private static readonly (int pair, int ab, int ba)[] TeamRelationBits =
         {
-            Functions.Write.writebinary(20, GTA.Offsets.Editor.trel, cbmissiontrel12);
-        }
-        private void cbmissiontrel13_Checked(object sender, RoutedEventArgs e)
+            (20, 1, 4), (21, 2, 8), (22, 3, 12), (23, 6, 9), (24, 7, 13), (25, 11, 14),
+        };
+
+        // Click, not Checked: the worker refreshes these boxes every tick.
+        private void cbmissiontrel_Click(object sender, RoutedEventArgs e)
         {
-            Functions.Write.writebinary(21, GTA.Offsets.Editor.trel, cbmissiontrel13);
-        }
-        private void cbmissiontrel14_Checked(object sender, RoutedEventArgs e)
-        {
-            Functions.Write.writebinary(22, GTA.Offsets.Editor.trel, cbmissiontrel14);
-        }
-        private void cbmissiontrel23_Checked(object sender, RoutedEventArgs e)
-        {
-            Functions.Write.writebinary(23, GTA.Offsets.Editor.trel, cbmissiontrel23);
-        }
-        private void cbmissiontrel24_Checked(object sender, RoutedEventArgs e)
-        {
-            Functions.Write.writebinary(24, GTA.Offsets.Editor.trel, cbmissiontrel24);
-        }
-        private void cbmissiontrel34_Checked(object sender, RoutedEventArgs e)
-        {
-            Functions.Write.writebinary(25, GTA.Offsets.Editor.trel, cbmissiontrel34);
+            CheckBox[] boxes = { cbmissiontrel12, cbmissiontrel13, cbmissiontrel14, cbmissiontrel23, cbmissiontrel24, cbmissiontrel34 };
+            int i = Array.IndexOf(boxes, sender);
+            if (i < 0 || !m.IsProcOpen)
+                return;
+            bool on = boxes[i].IsChecked == true;
+            var bits = TeamRelationBits[i];
+            Functions.Write.writebinary(bits.pair, GTA.Offsets.Editor.trel, on);
+            Functions.Write.writebinary(bits.ab, GTA.Offsets.Editor.trel, on);
+            Functions.Write.writebinary(bits.ba, GTA.Offsets.Editor.trel, on);
         }
 
         private void ddmissionplyrlm_SelectionChanged(object sender, SelectionChangedEventArgs e)

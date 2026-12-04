@@ -7,8 +7,8 @@ using System.Windows.Controls.Primitives;
 
 namespace Xenvious
 {
-    // Part of MainWindow: Actors page layout (mockup https://claude.ai/artifact/VifG8TGRs71syLT1EsWBmP):
-    // who (model, position, combat, advanced groups), goto route, when (lifecycle, rules).
+    // Part of MainWindow: Actors page layout in the shared page grid (MainWindow.PageLayout.cs): left model,
+    // placement, combat and goto points; middle the options tabs; right rules and lifecycle.
     public partial class MainWindow
     {
         private GotoRouteView _actorRoute;
@@ -18,6 +18,46 @@ namespace Xenvious
         /// handlers stay; only their place changes. Runs after InitCatalogPages (placement card
         /// already under the model card).
         /// </summary>
+        /// <summary>
+        /// Turns the label + switch rows (FormRow with FormLabel and FormToggle) of a panel into chips,
+        /// so a tab reads like the option chips around it. The switches keep their names and handlers;
+        /// rows in a row become one chip row. Uid "search" keeps them in the side list search.
+        /// </summary>
+        private void RowsToChips(Panel panel)
+        {
+            var formRow = TryFindResource("FormRow");
+            var chipStyle = (Style)FindResource("ChipToggle");
+            WrapPanel chips = null;
+            foreach (var child in panel.Children.Cast<UIElement>().ToList())
+            {
+                var box = child is Grid row && row.Style == formRow ? row.Children.OfType<CheckBox>().FirstOrDefault() : null;
+                var label = box == null ? null : ((Grid)child).Children.OfType<TextBlock>().FirstOrDefault();
+                if (box == null || label == null)
+                {
+                    chips = null;
+                    continue;
+                }
+                int at = panel.Children.IndexOf(child);
+                panel.Children.Remove(child);
+                ((Grid)child).Children.Remove(box);
+                var text = System.Windows.Data.BindingOperations.GetBinding(label, TextBlock.TextProperty);
+                if (text != null)
+                    box.SetBinding(ContentControl.ContentProperty, text);
+                else
+                    box.Content = label.Text;
+                box.Style = chipStyle;
+                box.Uid = "search";
+                box.ClearValue(Grid.ColumnProperty);
+                box.ClearValue(FrameworkElement.HorizontalAlignmentProperty);
+                if (chips == null)
+                {
+                    chips = new WrapPanel { Margin = new Thickness(0, 4, 0, 4) };
+                    panel.Children.Insert(at, chips);
+                }
+                chips.Children.Add(box);
+            }
+        }
+
         private void InitActorLayout()
         {
             var dashCard = (Style)FindResource("DashCard");
@@ -84,12 +124,19 @@ namespace Xenvious
             foreach (FrameworkElement e in BodyOf(proofs).Children.Cast<FrameworkElement>().ToList())
                 death.Children.Add(Detach(e));
 
-            var advanced = new GroupCard("actorgroup") { Title = TranslateOr("advanced", "Advanced"), Margin = new Thickness(0, 0, 0, 12), IsExpanded = true };
+            // The options card of the page grid (MainWindow.PageLayout.cs): every topic a tab.
+            var advanced = NewOptionsCard();
             advanced.Add("ag_relations", "Relations", relations);
-            advanced.Add("ag_behaviour", "Behaviour", Detach(BodyOf(behaviour)));
+            var behaviourBody = (Panel)Detach(BodyOf(behaviour));
+            advanced.Add("ag_behaviour", "Behaviour", behaviourBody);
             advanced.Add("ag_vehicle", "Vehicle", vehicle);
             advanced.Add("ag_death", "Proofs & death", death);
             advanced.Add("ag_mapicon", "Map icon", mapIcon);
+            // Tabs for the ped options that have no place on the page yet (Controls/PedOptionsCard.cs).
+            var aggroTab = new StackPanel();
+            advanced.Add("pdo_g_aggro", "Aggro", aggroTab);
+            var combatTab = new StackPanel();
+            advanced.Add("pdo_g_combat", "Combat", combatTab);
 
             // When: lifecycle with respawn and "action on", then the rules card.
             var lifecycle = new LifecycleCard();
@@ -97,7 +144,8 @@ namespace Xenvious
             Detach(lifecycle);
             lifecycle.Margin = new Thickness(0, 0, 0, 12);
             lifecycle.AddSection("asrlactionon", "Action on", "AccentBrush", "M5,12 L19,12 M13,6 L19,12 L13,18", Detach(RowOf(ddactoractionon)));
-            lifecycle.AddSection("actorrsp", "Respawn", "AccentBrush", "M4,12 A8,8 0 0 1 18,7 L20,9 M20,12 A8,8 0 0 1 6,17 L4,15 M20,4 L20,9 L15,9 M4,20 L4,15 L9,15", Detach(BodyOf(respawn)));
+            var respawnBody = (Panel)Detach(BodyOf(respawn));
+            lifecycle.AddSection("actorrsp", "Respawn", "AccentBrush", "M4,12 A8,8 0 0 1 18,7 L20,9 M20,12 A8,8 0 0 1 6,17 L4,15 M20,4 L20,9 L15,9 M4,20 L4,15 L9,15", respawnBody);
             // The old rule card keeps its raw fields (priority bits, rule per team) as a group.
             oldRule.Visibility = Visibility.Visible;
             var raw = BodyOf(oldRule);
@@ -273,20 +321,47 @@ namespace Xenvious
             Detach(ActorExtraRules);
             masonry.Children.Clear();
 
-            // Left: who. Middle: rules, then lifecycle. Right: goto points, then advanced.
-            who.Children.Add(placement);
-            who.Children.Add(combat);
-            var when = new StackPanel();
-            when.Children.Add(ActorExtraRules);
-            when.Children.Add(lifecycle);
-            gotoSection.Content = gotoBody;
-            var more = new StackPanel();
-            more.Children.Add(gotoSection);
-            more.Children.Add(advanced);
-            masonry.MaxColumns = 3;
-            masonry.Children.Add(who);
-            masonry.Children.Add(when);
-            masonry.Children.Add(more);
+            // The page grid: left model, placement, combat and goto points; middle the options; right rules and lifecycle.
+            // Goto points: the first tab of the options card.
+            advanced.Add("actorgoto", "Goto Points", gotoBody, first: true);
+            var placementCard = ToSection(placement, "M12,21 C12,21 5,14.8 5,9.5 A7,7 0 0 1 19,9.5 C19,14.8 12,21 12,21 Z", hero: true);
+            if (placementCard.Content is Panel placementFields)
+                CompactPlacement(placementCard, placementFields, null);
+            var combatCard = ToSection(combat, "M5,19 L19,5 M15,5 L19,5 L19,9 M9,15 L5,19 M8,12 L12,16");
+            ActorModelCard.Compact = true;
+            ActorModelCard.IsHero = false;
+            ActorModelCard.HeaderIcon = System.Windows.Media.Geometry.Parse("M12,4 A3,3 0 1 0 12,10 A3,3 0 1 0 12,4 M6,21 C6,16 8,13 12,13 C16,13 18,16 18,21");
+            var page = new PageColumns { Margin = masonry.Margin };
+            page.Add(ColMain, Prepared(ActorModelCard));
+            page.Add(ColMain, placementCard);
+            page.Add(ColMain, combatCard);
+            page.Add(ColOptions, Prepared(advanced));
+            page.Add(ColMission, Prepared(ActorExtraRules));
+            page.Add(ColMission, Prepared(lifecycle));
+            if (masonry.Parent is ScrollViewer scroll)
+                scroll.Content = page;
+
+            // The switches of the advanced tabs as chips, like the ped options below them.
+            foreach (var tab in new Panel[] { relations, behaviourBody, vehicle, death, mapIcon })
+                RowsToChips(tab);
+
+            // The ped options go into the tabs of the same topic; spawn and Mission Flags into the lifecycle card.
+            PedOptions.Host("pdo_g_aggro", aggroTab, () => advanced.Show(aggroTab));
+            PedOptions.Host("pdo_g_combat", combatTab, () => advanced.Show(combatTab));
+            PedOptions.Host("pdo_g_weapons", combatTab, () => advanced.Show(combatTab), heading: true);
+            PedOptions.Host("pdo_g_damage", death, () => advanced.Show(death), heading: true);
+            PedOptions.Host("pdo_g_vehicle", vehicle, () => advanced.Show(vehicle), heading: true);
+            PedOptions.Host("pdo_g_moves", behaviourBody, () => advanced.Show(behaviourBody), heading: true);
+            PedOptions.Host("pdo_g_hud", mapIcon, () => advanced.Show(mapIcon), heading: true);
+            PedOptions.Host("po_g_appear", lifecycle.AppearExtras, () => lifecycle.IsExpanded = true);
+            PedOptions.Host("pdo_g_respawn", respawnBody, () => lifecycle.IsExpanded = true);
+            PedOptions.Host("po_g_cleanup", lifecycle.DisappearExtras, () => lifecycle.IsExpanded = true);
+            PedOptions.Place = (key, title, content) =>
+            {
+                lifecycle.AddSection(key, title, "AccentBrush", OptionIcons.Flag, content);
+                return () => lifecycle.BringIntoView();
+            };
+            PedOptions.Mount();
         }
     }
 }

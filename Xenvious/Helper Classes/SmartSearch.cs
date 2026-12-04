@@ -83,10 +83,13 @@ namespace Xenvious
 
         // Typos between the word and the start of t (so "invinc" with one typo still finds
         // "invincible"): the edit distance against t cut to the word's length, one shorter or longer.
+        // Short words only against the same length: "exit" against "ext" (one letter left out) is one
+        // typo and matched "ExtraInfo" and "extending".
         private static int Typos(string word, string t)
         {
             int best = 99;
-            for (int n = word.Length - 1; n <= word.Length + 1; n++)
+            int spread = word.Length >= 6 ? 1 : 0;
+            for (int n = word.Length - spread; n <= word.Length + spread; n++)
                 if (n > 0 && n <= t.Length)
                     best = Math.Min(best, Distance(word, t.Substring(0, n)));
             return best;

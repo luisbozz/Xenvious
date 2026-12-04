@@ -457,8 +457,9 @@ namespace Xenvious
                     if (!tbweapvasso.IsFocused || ignore_focus) tbweapvasso.Text = new Global((vasso + GTA.Offsets.Editor.Weapon.NEXT * ddweapno.SelectedIndex)).Get<int>().ToString();
                     if (!tbweapvasst.IsFocused || ignore_focus) tbweapvasst.Text = new Global((vasst + GTA.Offsets.Editor.Weapon.NEXT * ddweapno.SelectedIndex)).Get<int>().ToString();
                     if (!tbweapvasss.IsFocused || ignore_focus) tbweapvasss.Text = new Global((vasss + GTA.Offsets.Editor.Weapon.NEXT * ddweapno.SelectedIndex)).Get<int>().ToString();
-                    if (!tbweapspawnrule.IsFocused || ignore_focus) tbweapspawnrule.Text = new Global((vasso + GTA.Offsets.Editor.Weapon.NEXT * ddweapno.SelectedIndex)).Get<int>().ToString();
-                    if (!ddweapspawnteam.IsFocused || ignore_focus) ddweapspawnteam.SelectedIndex = new Global((vasst + GTA.Offsets.Editor.Weapon.NEXT * ddweapno.SelectedIndex)).Get<int>() + 1;
+                    // vasso is the linked team, vasst the rule (func_5282 indexes the team's rule with vasso).
+                    if (!tbweapspawnrule.IsFocused || ignore_focus) tbweapspawnrule.Text = new Global((vasst + GTA.Offsets.Editor.Weapon.NEXT * ddweapno.SelectedIndex)).Get<int>().ToString();
+                    if (!ddweapspawnteam.IsFocused || ignore_focus) ddweapspawnteam.SelectedIndex = new Global((vasso + GTA.Offsets.Editor.Weapon.NEXT * ddweapno.SelectedIndex)).Get<int>() + 1;
                     if (!ddweapspawnon.IsFocused || ignore_focus) ddweapspawnon.SelectedIndex = new Global((vasss + GTA.Offsets.Editor.Weapon.NEXT * ddweapno.SelectedIndex)).Get<int>();
 
 
@@ -528,51 +529,51 @@ namespace Xenvious
 
         private void ddweapspawnteam_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            long vasst;
+            long vasso;
 
             if (ddweaponteam.SelectedIndex == 1)
             {
-                vasst = GTA.Offsets.Editor.Weapon.vasst2;
+                vasso = GTA.Offsets.Editor.Weapon.vasso2;
             }
             else if (ddweaponteam.SelectedIndex == 2)
             {
-                vasst = GTA.Offsets.Editor.Weapon.vasst3;
+                vasso = GTA.Offsets.Editor.Weapon.vasso3;
             }
             else if (ddweaponteam.SelectedIndex == 3)
             {
-                vasst = GTA.Offsets.Editor.Weapon.vasst4;
+                vasso = GTA.Offsets.Editor.Weapon.vasso4;
             }
             else
             {
-                vasst = GTA.Offsets.Editor.Weapon.vasst;
+                vasso = GTA.Offsets.Editor.Weapon.vasso;
             }
 
-            new Global(vasst + GTA.Offsets.Editor.Weapon.NEXT * ddweapno.SelectedIndex).SetInt(ddweapspawnteam.SelectedIndex - 1);
+            new Global(vasso + GTA.Offsets.Editor.Weapon.NEXT * ddweapno.SelectedIndex).SetInt(ddweapspawnteam.SelectedIndex - 1);
         }
 
         private void tbweapspawnrule_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (IsValidInt(tbweapspawnrule.Text))
             {
-                long vasso;
+                long vasst;
 
                 if (ddweaponteam.SelectedIndex == 1)
                 {
-                    vasso = GTA.Offsets.Editor.Weapon.vasso2;
+                    vasst = GTA.Offsets.Editor.Weapon.vasst2;
                 }
                 else if (ddweaponteam.SelectedIndex == 2)
                 {
-                    vasso = GTA.Offsets.Editor.Weapon.vasso3;
+                    vasst = GTA.Offsets.Editor.Weapon.vasst3;
                 }
                 else if (ddweaponteam.SelectedIndex == 3)
                 {
-                    vasso = GTA.Offsets.Editor.Weapon.vasso4;
+                    vasst = GTA.Offsets.Editor.Weapon.vasst4;
                 }
                 else
                 {
-                    vasso = GTA.Offsets.Editor.Weapon.vasso;
+                    vasst = GTA.Offsets.Editor.Weapon.vasst;
                 }
-                new Global(vasso + GTA.Offsets.Editor.Weapon.NEXT * ddweapno.SelectedIndex).SetInt(tbweapspawnrule.Text);
+                new Global(vasst + GTA.Offsets.Editor.Weapon.NEXT * ddweapno.SelectedIndex).SetInt(tbweapspawnrule.Text);
             }
         }
 

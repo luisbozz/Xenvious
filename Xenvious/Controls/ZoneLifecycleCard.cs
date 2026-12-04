@@ -6,13 +6,15 @@ using System.Windows.Controls;
 namespace Xenvious
 {
     /// <summary>
-    /// Lifecycle of a zone: per team a start rule (znpr, "iznstrp", f_12[team]) and an end rule
-    /// (znepr, "iznendp", f_17[team]; 99999 = never). Same look as the entities' lifecycle card.
+    /// Lifecycle of a zone: per team a start rule (znpr, "iznstrp", f_12[team]; -1 = from the
+    /// start, -2 = never) and an end rule (znepr, "iznendp", f_17[team]; 99999 = never). Same look as the entities' lifecycle card.
     /// The page's team box and its two rule boxes stay (hidden) and keep writing the game.
     /// </summary>
     public class ZoneLifecycleCard : LifecycleCard
     {
         private const int Never = 99999;
+        // Start rule values of the controller: -1 is active from the start, -2 never.
+        private const int FromStart = -1, NeverStart = -2;
         private ComboBox _team;
         private TextBox _start, _end;
         private bool _zoneSync;
@@ -90,8 +92,19 @@ namespace Xenvious
                 int start = Parse(_start.Text, -1);
                 int end = Parse(_end.Text, Never);
 
-                // "Never" for the start: the zone is not used by this team.
-                FillRules(_startPick, team, start < 0 ? -1 : start, true);
+                // Start: "never" is -2 (the zone is not used by this team), -1 is "from the start".
+                // FillRules keeps the list while it is open; only rebuild the extra item with it.
+                if (!_startPick.IsDropDownOpen)
+                {
+                    FillRules(_startPick, team, start < 0 ? -1 : start, true);
+                    foreach (ComboBoxItem item in _startPick.Items)
+                        if ((int)item.Tag == -1) item.Tag = NeverStart;
+                    _startPick.Items.Insert(1, new ComboBoxItem { Content = T("lc_chip_start", "from mission start"), Tag = FromStart });
+                    if (start == FromStart)
+                        _startPick.SelectedIndex = 1;
+                    else if (start < 0)
+                        _startPick.SelectedIndex = 0;
+                }
                 FillRules(_endPick, team, end >= Never || end < 0 ? -1 : end, true);
                 // The rule pickers' "never" item is -1; the end rule stores "never" as 99999.
                 foreach (ComboBoxItem item in _endPick.Items)
@@ -102,13 +115,14 @@ namespace Xenvious
                 int count = enabled && Rules.Ready ? Rules.Count(team) : 0;
                 var states = new List<RuleStrip.State>();
                 for (int r = 0; r < count; r++)
-                    states.Add(start >= 0 && r >= start && (end >= Never || end < 0 || r < end) ? RuleStrip.State.Live : RuleStrip.State.Gone);
+                    states.Add((start == FromStart || (start >= 0 && r >= start)) && (end >= Never || end < 0 || r < end) ? RuleStrip.State.Live : RuleStrip.State.Gone);
                 _zoneStrip.Show(states, -1, new int[0], r => string.Format(CultureInfo.CurrentCulture,
                     states[r] == RuleStrip.State.Live ? T("lc_tip_live_e", "Rule {0}: it is there") : T("lc_tip_gone_e", "Rule {0}: it is not there"), r + 1));
 
-                _startText.Text = start < 0 ? T("lc_never", "never") : string.Format(CultureInfo.CurrentCulture, T("lc_with_rule", "with rule {0}"), start + 1);
+                _startText.Text = start == FromStart ? T("lc_chip_start", "from mission start")
+                    : start < 0 ? T("lc_never", "never") : string.Format(CultureInfo.CurrentCulture, T("lc_with_rule", "with rule {0}"), start + 1);
                 _endText.Text = end >= Never || end < 0 ? T("lc_never", "never") : string.Format(CultureInfo.CurrentCulture, T("lc_with_rule", "with rule {0}"), end + 1);
-                Summary = T("dash_team", "Team") + " " + (team + 1) + " · " + (start < 0 ? "–" : "R" + (start + 1)) + " → " + (end >= Never || end < 0 ? T("lc_sum_end", "end") : "R" + (end + 1));
+                Summary = T("dash_team", "Team") + " " + (team + 1) + " · " + (start == FromStart ? "R1" : start < 0 ? "–" : "R" + (start + 1)) + " → " + (end >= Never || end < 0 ? T("lc_sum_end", "end") : "R" + (end + 1));
             }
             finally { _zoneSync = false; }
         }

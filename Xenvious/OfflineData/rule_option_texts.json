@@ -2662,5 +2662,133 @@
   "pl": "Sessanta",
   "ru": "Сессанта",
   "zh_cn": "席桑达"
+ },
+ "FMMC_MENU_STDO0": {
+  "en": "Drive",
+  "fr": "Conduite",
+  "de": "Fahren",
+  "pl": "Jazda",
+  "ru": "Езда",
+  "zh_cn": "驾驶"
+ },
+ "FMMC_MENU_STDO1": {
+  "en": "Hover",
+  "fr": "Lévitation",
+  "de": "Schweben",
+  "pl": "Wiszenie",
+  "ru": "Зависание",
+  "zh_cn": "盘旋"
+ },
+ "FMMC_MENU_STDO2": {
+  "en": "Flight",
+  "fr": "Vol",
+  "de": "Flug",
+  "pl": "Lot",
+  "ru": "Полет",
+  "zh_cn": "飞行"
+ },
+ "PMCH_BLC": {
+  "en": "Set the color of the entity's blip.",
+  "fr": "Choisissez la couleur de l'icône radar de l'entité.",
+  "de": "Legt die Farbe fest, mit der diese Entität markiert wird.",
+  "pl": "Ustaw kolor znacznika obiektu.",
+  "ru": "Выбрать цвет метки этого элемента.",
+  "zh_cn": "设置实体的标记点颜色。"
+ },
+ "PMCT_BLC": {
+  "en": "Blip Color",
+  "fr": "Couleur de l'icône radar",
+  "de": "Markierungsfarbe",
+  "pl": "Kolor znacznika",
+  "ru": "Цвет метки",
+  "zh_cn": "标记点颜色"
+ },
+ "PMC_BLC_0": {
+  "en": "Default",
+  "fr": "Par défaut",
+  "de": "Standard",
+  "pl": "Domyślny",
+  "ru": "По умолчанию",
+  "zh_cn": "默认"
+ },
+ "PMC_BLC_1": {
+  "en": "Red",
+  "fr": "Rouge",
+  "de": "Rot",
+  "pl": "Czerwony",
+  "ru": "Красный",
+  "zh_cn": "红色"
+ },
+ "PMC_BLC_2": {
+  "en": "Dark blue",
+  "fr": "Bleu foncé",
+  "de": "Dunkelblau",
+  "pl": "Ciemnoniebieski",
+  "ru": "Темно синий",
+  "zh_cn": "深蓝色"
+ },
+ "PMC_BLC_3": {
+  "en": "Blue",
+  "fr": "Bleu",
+  "de": "Blau",
+  "pl": "Niebieski",
+  "ru": "Голубой",
+  "zh_cn": "蓝色"
+ },
+ "PMC_BLC_4": {
+  "en": "Green",
+  "fr": "Vert",
+  "de": "Grün",
+  "pl": "Zielony",
+  "ru": "Зеленый",
+  "zh_cn": "绿色"
+ },
+ "PMC_BLC_5": {
+  "en": "Yellow",
+  "fr": "Jaune",
+  "de": "Gelb",
+  "pl": "Żółty",
+  "ru": "Желтый",
+  "zh_cn": "黄色"
+ },
+ "PMC_BLC_6": {
+  "en": "White",
+  "fr": "Blanc",
+  "de": "Weiß",
+  "pl": "Biały",
+  "ru": "Белый",
+  "zh_cn": "白色"
+ },
+ "PMC_BLC_7": {
+  "en": "Black",
+  "fr": "Noir",
+  "de": "Schwarz",
+  "pl": "Czarny",
+  "ru": "Черный",
+  "zh_cn": "黑色"
+ },
+ "PMC_BLC_8": {
+  "en": "Purple",
+  "fr": "Violet",
+  "de": "Lila",
+  "pl": "Purpurowy",
+  "ru": "Фиолетовый",
+  "zh_cn": "紫色"
+ },
+ "PMC_BLC_9": {
+  "en": "Orange",
+  "fr": "Orange",
+  "de": "Orange",
+  "pl": "Pomarańczowy",
+  "ru": "Оранжевый",
+  "zh_cn": "橙色"
+ },
+ "PMC_BLC_10": {
+  "en": "Blue",
+  "fr": "Bleu",
+  "de": "Blau",
+  "pl": "Niebieski",
+  "ru": "Синий",
+  "zh_cn": "蓝色"
  }
 }

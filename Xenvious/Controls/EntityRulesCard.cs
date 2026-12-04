@@ -30,6 +30,7 @@ namespace Xenvious
 
         private readonly StackPanel _body = new StackPanel();
         private readonly StackPanel _teamButtons = new StackPanel { Orientation = Orientation.Horizontal };
+        private Border _teamHolder;
         private readonly TextBlock _slots = new TextBlock { FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
         private readonly StackPanel _messages = new StackPanel();
         private readonly WrapPanel _legend = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
@@ -130,10 +131,10 @@ namespace Xenvious
             DockPanel.SetDock(_slots, Dock.Right);
             top.Children.Add(_slots);
             // Segmented control as in the mockup: the chosen team raised, with an accent line under it.
-            var holder = new Border { CornerRadius = new CornerRadius(7), Padding = new Thickness(3), BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Left, Child = _teamButtons };
-            holder.SetResourceReference(Border.BackgroundProperty, "DeepBrush");
-            holder.SetResourceReference(Border.BorderBrushProperty, "LineBrush");
-            top.Children.Add(holder);
+            _teamHolder = new Border { CornerRadius = new CornerRadius(7), Padding = new Thickness(3), BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Left, Child = _teamButtons };
+            _teamHolder.SetResourceReference(Border.BackgroundProperty, "DeepBrush");
+            _teamHolder.SetResourceReference(Border.BorderBrushProperty, "LineBrush");
+            top.Children.Add(_teamHolder);
             _body.Children.Add(top);
 
             _body.Children.Add(_legend);
@@ -177,6 +178,8 @@ namespace Xenvious
             _slots.Text = ready ? string.Format(CultureInfo.CurrentCulture, T("er_slots", "Extra objectives: {0} of 30 entities"), ExtraObjectives.UsedSlots()) : "";
 
             RuleCount = rules.Count;
+            if (rules.Count > 1 && RulesView.MoveNote() is FrameworkElement moveNote)
+                _messages.Children.Add(moveNote);
             var main = entries.FirstOrDefault(e => e.Main);
             MainRule = main?.Rule ?? -1;
             MainName = main == null ? null : Rules.SelectionName(main.Selection) ?? Rules.TypeName(new Rules.Link { Kind = EntityRules.KindOf(_type), Type = EntityRules.OwnLogic(_type, Index, _team) });
@@ -242,6 +245,9 @@ namespace Xenvious
 
         private void BuildTeamButtons(int teams)
         {
+            // One team has nothing to pick: no lone "Team 1" button.
+            if (_teamHolder != null)
+                _teamHolder.Visibility = teams > 1 ? Visibility.Visible : Visibility.Collapsed;
             if (_teamButtons.Children.Count != teams)
             {
                 _teamButtons.Children.Clear();

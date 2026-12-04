@@ -358,6 +358,10 @@ namespace Xenvious
             catch (Exception ex) { Log.Error("actor layout: " + ex); }
             try { InitPlayerLayout(); }
             catch (Exception ex) { Log.Error("player layout: " + ex); }
+            try { InitEntityOptions(); }
+            catch (Exception ex) { Log.Error("entity options: " + ex); }
+            InitTopNav();
+            InitEditNavSearch();
             InitEntityPicker();
             InitEntityMove();
             InitEntityMarks();

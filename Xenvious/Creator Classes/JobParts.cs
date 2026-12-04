@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -214,7 +214,8 @@ namespace Xenvious
             ["asst2"] = 0, ["asso2"] = -1, ["asss2"] = 0, ["pasc2"] = 0,
             ["asst3"] = 0, ["asso3"] = -1, ["asss3"] = 0, ["pasc3"] = 0,
             ["asst4"] = 0, ["asso4"] = -1, ["asss4"] = 0, ["pasc4"] = 0,
-            ["alteam"] = 0, ["prpasn"] = 0, ["prpatn"] = 0, ["fwTeam"] = 0,
+            // alteam: -1 is the creator's default (every team hears the alarm); 0 would limit it to team 1.
+            ["alteam"] = -1, ["prpasn"] = 0, ["prpatn"] = 0, ["fwTeam"] = 0,
         };
 
         private static void ResetLinks(Part part, JObject target, int from, int to)
