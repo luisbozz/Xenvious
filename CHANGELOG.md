@@ -1,5 +1,34 @@
 # Changelog
 
+## [1.73.7](https://github.com/luisbozz/Xenvious/compare/v1.73.6...v1.73.7) (2026-12-04)
+
+
+### Features
+
+* **actors:** more ped options card ([5c11c1a](https://github.com/luisbozz/Xenvious/commit/5c11c1a3144f15abd3df9657212643174a5fb95c))
+* **dialog:** move the window by dragging around an open dialog ([9d3a2cb](https://github.com/luisbozz/Xenvious/commit/9d3a2cba65ca21fb80205e19f117fd82cd81170b))
+* **entities:** more options cards for vehicles, objects and locations ([5c11c1a](https://github.com/luisbozz/Xenvious/commit/5c11c1a3144f15abd3df9657212643174a5fb95c))
+* **menubits:** names for 92 more option bits and fields 31-32 ([5c11c1a](https://github.com/luisbozz/Xenvious/commit/5c11c1a3144f15abd3df9657212643174a5fb95c))
+* **mission:** more interiors, map options and job options cards ([5c11c1a](https://github.com/luisbozz/Xenvious/commit/5c11c1a3144f15abd3df9657212643174a5fb95c))
+* **myjobs:** browse own and public jobs with photo, map and details ([9d3a2cb](https://github.com/luisbozz/Xenvious/commit/9d3a2cba65ca21fb80205e19f117fd82cd81170b))
+* **myjobs:** recent searches, checkpoints and hover info on the map ([9d3a2cb](https://github.com/luisbozz/Xenvious/commit/9d3a2cba65ca21fb80205e19f117fd82cd81170b))
+* **options:** link option values to their conditions and pages ([5c11c1a](https://github.com/luisbozz/Xenvious/commit/5c11c1a3144f15abd3df9657212643174a5fb95c))
+* **race:** more race options card and more checkpoint chips ([5c11c1a](https://github.com/luisbozz/Xenvious/commit/5c11c1a3144f15abd3df9657212643174a5fb95c))
+* **rules:** 91 more rule switches from the JSON key docs ([5c11c1a](https://github.com/luisbozz/Xenvious/commit/5c11c1a3144f15abd3df9657212643174a5fb95c))
+* **ui:** three-column edit pages with one options card ([5c11c1a](https://github.com/luisbozz/Xenvious/commit/5c11c1a3144f15abd3df9657212643174a5fb95c))
+* **zones:** more zone options card ([5c11c1a](https://github.com/luisbozz/Xenvious/commit/5c11c1a3144f15abd3df9657212643174a5fb95c))
+
+
+### Bug Fixes
+
+* **copyjobs:** copy the race boost start lap (bstol) ([5c11c1a](https://github.com/luisbozz/Xenvious/commit/5c11c1a3144f15abd3df9657212643174a5fb95c))
+* **copyjobs:** copy the rule bitsets of every rule, not only rule 0 ([5c11c1a](https://github.com/luisbozz/Xenvious/commit/5c11c1a3144f15abd3df9657212643174a5fb95c))
+* **dashboard:** wait for the sky camera and report dropped launches ([9d3a2cb](https://github.com/luisbozz/Xenvious/commit/9d3a2cba65ca21fb80205e19f117fd82cd81170b))
+* **fixtures:** select the new entry after adding a fixture or door ([5c11c1a](https://github.com/luisbozz/Xenvious/commit/5c11c1a3144f15abd3df9657212643174a5fb95c))
+* **map:** fill tiles still loading from coarser zoom levels ([9d3a2cb](https://github.com/luisbozz/Xenvious/commit/9d3a2cba65ca21fb80205e19f117fd82cd81170b))
+* **myjobs:** read the job list state as a 32-bit int ([9d3a2cb](https://github.com/luisbozz/Xenvious/commit/9d3a2cba65ca21fb80205e19f117fd82cd81170b))
+* **ui:** let side nav buttons stretch their content ([9d3a2cb](https://github.com/luisbozz/Xenvious/commit/9d3a2cba65ca21fb80205e19f117fd82cd81170b))
+
 ## [1.73.6](https://github.com/luisbozz/Xenvious/compare/v1.73.5...v1.73.6) (2026-11-22)
 
 
