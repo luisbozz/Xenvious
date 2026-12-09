@@ -523,8 +523,8 @@ namespace Xenvious
 
         private void tbpropshead_TextChanged(object sender, TextChangedEventArgs e)
         {
-            // Only a typed heading: a shown one copied into rotation Z broke tilted props.
-            if (_propsLoading || !tbpropshead.IsKeyboardFocusWithin)
+            // Only a typed or slid heading: a shown one copied into rotation Z broke tilted props.
+            if (_propsLoading || !tbpropshead.IsKeyboardFocusWithin && !HeadingSlider.Writing)
                 return;
             WriteHeading(GTA.Offsets.Editor.Props.head + GTA.Offsets.Editor.Props.NEXT * ddpropno.SelectedIndex,
                 GTA.Offsets.Editor.Props.vrot + GTA.Offsets.Editor.Props.NEXT * ddpropno.SelectedIndex, tbpropshead.Text);

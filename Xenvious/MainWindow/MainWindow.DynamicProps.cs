@@ -84,8 +84,8 @@ namespace Xenvious
         {
             if (_dpropsLoading)
                 return;
-            // Only a typed heading: a shown one was copied into rotation Z.
-            if (!tbdpropshead.IsKeyboardFocusWithin)
+            // Only a typed or slid heading: a shown one was copied into rotation Z.
+            if (!tbdpropshead.IsKeyboardFocusWithin && !HeadingSlider.Writing)
                 return;
             WriteHeading(GTA.Offsets.Editor.DProps.head + GTA.Offsets.Editor.DProps.NEXT * dddpropno.SelectedIndex,
                 GTA.Offsets.Editor.DProps.vrot + GTA.Offsets.Editor.DProps.NEXT * dddpropno.SelectedIndex, tbdpropshead.Text);
