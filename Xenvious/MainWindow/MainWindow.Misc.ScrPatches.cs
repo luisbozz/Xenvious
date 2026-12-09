@@ -116,6 +116,7 @@ namespace Xenvious
                 case "show_stunt_prop_item_cycle":
                 case "fm_capture_creator_80_actors_patch":
                 case "no_prop_model_limit":
+                case "pmc_30_max_players":
                 case "precise_templates":
                 case "access_ch_planning_board_solo_gameplay_itself_re":
                 case "unlock_all_creator_menu_entries":
