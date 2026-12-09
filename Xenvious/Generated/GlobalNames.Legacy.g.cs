@@ -779,6 +779,7 @@ namespace Xenvious
             ("teamfail", "Global_4718592.f_3838[i /*26988*/].f_14688", ""),
             ("rulelist", "Global_1837536.f_6[i /*104*/][i]", ""),
             ("rulelist_count", "Global_1837536.f_6[i /*104*/].f_103", ""),
+            ("rulelist_player", "Global_1837536.f_7252[i /*18*/][i]", ""),
             ("weth", "Global_4718592.f_133350", ""),
             ("tod", "Global_4718592.f_133393", ""),
             ("pol", "Global_4718592.f_126278", ""),

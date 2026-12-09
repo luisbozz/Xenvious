@@ -72,8 +72,10 @@ namespace Xenvious
     /// Mission Creator's move code for every build. Jumps keep the running creator's encoding
     /// (Rules.DecodeJump).
     ///
-    /// The Mission Creator keeps its own rule list besides the job data and moves rules itself;
-    /// there this is not offered. LTS and Capture have no move of their own.
+    /// LTS and Capture have no move of their own. The Mission Creator also keeps its own rule list
+    /// (rulelist: each rule's type and a bitset of its entities) and writes the entities' rules
+    /// back from it at every move, delete, test and save (func_5367); there the list moves along,
+    /// or the creator would undo the move.
     /// </summary>
     public static class RuleMover
     {
@@ -84,10 +86,12 @@ namespace Xenvious
         {
             get
             {
-                if (!Rules.Ready || Rules.PublicCreator)
+                if (!Rules.Ready || Fields.Data.Length == 0)
                     return false;
+                if (Rules.PublicCreator)
+                    return GTA.Offsets.Editor.rulelist != 0 && GTA.Offsets.Editor.rulelist_count != 0 && GTA.Offsets.Editor.rulelist_player != 0;
                 string creator = GTA.CurrentCreatorName();
-                return (creator == "fm_lts_creator" || creator == "fm_capture_creator") && Fields.Data.Length > 0;
+                return creator == "fm_lts_creator" || creator == "fm_capture_creator";
             }
         }
 
@@ -120,8 +124,44 @@ namespace Xenvious
                 return false;
             Move(team, rule, count - 1);
             Rules.Unlink(team, count - 1);
+            if (Rules.PublicCreator)
+            {
+                // Like the creator's own delete (func_1470): the entry is emptied and the list
+                // count drops; nrl follows it at the next test anyway.
+                long entry = ListEntry(team, count - 1);
+                foreach (int k in ListSlots)
+                    new Global(entry + k).SetLong(0);
+                new Global(GTA.Offsets.Editor.rulelist_count + team * GTA.Offsets.Editor.rulelist_NEXT).SetInt(count - 1);
+            }
             Rules.SetNrl(team, count - 1);
             return true;
+        }
+
+        // A list entry: type, an unused slot, then the entity bitset (its size slot, 3 words).
+        // The size slot is never written.
+        private static readonly int[] ListSlots = { 0, 1, 3, 4, 5 };
+
+        private static long ListEntry(int team, int rule)
+            => GTA.Offsets.Editor.rulelist + team * GTA.Offsets.Editor.rulelist_NEXT + rule * GTA.Offsets.Editor.rulelist_rule_NEXT;
+
+        // The Mission Creator's move swaps the two list entries and which player rule each rule
+        // came from (func_1446); the entities' rules then follow from the list.
+        private static void SwapRuleList(int team, int a, int b)
+        {
+            long ea = ListEntry(team, a), eb = ListEntry(team, b);
+            foreach (int k in ListSlots)
+                SwapSlot(ea + k, eb + k);
+            long players = GTA.Offsets.Editor.rulelist_player + team * GTA.Offsets.Editor.rulelist_player_NEXT;
+            SwapSlot(players + a, players + b);
+        }
+
+        private static void SwapSlot(long a, long b)
+        {
+            var ga = new Global(a);
+            var gb = new Global(b);
+            long x = ga.Get<long>();
+            ga.SetLong(gb.Get<long>());
+            gb.SetLong(x);
         }
 
         /// <summary>Swaps rules a and b of the team with everything that belongs to them.</summary>
@@ -182,6 +222,8 @@ namespace Xenvious
             foreach (var j in jumps)
                 SwapJumps(j, team, a, b);
             SwapExtraObjectives(team, a, b);
+            if (Rules.PublicCreator)
+                SwapRuleList(team, a, b);
         }
 
         // ----- loops -----

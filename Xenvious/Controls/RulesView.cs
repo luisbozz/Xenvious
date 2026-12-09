@@ -348,7 +348,7 @@ namespace Xenvious
                 int index = rule.Index;
                 var delete = IconButton("M1,3 H11 M4.5,3 V1 H7.5 V3 M2.5,3 L3.2,11 H8.8 L9.5,3",
                     canDelete ? T("rl_delete_tip", "Delete this rule")
-                        : !RuleMover.Available ? T("rl_delete_na", "Only in LTS and Capture. In the Mission Creator delete rules in its own rules menu.")
+                        : !RuleMover.Available ? T("rl_delete_na", "Only in LTS, Capture and the Mission Creator.")
                         : T("rl_delete_last", "A team keeps at least one rule."),
                     () => DeleteRule(index));
                 delete.IsEnabled = canDelete;
@@ -390,7 +390,7 @@ namespace Xenvious
                 return T("rl_move_tip", "Drag to move the rule. Everything that points at it moves along: entities, player rules, extra objectives, jumps and the rule's settings.");
             if (Rules.Ready && Rules.PublicCreator)
                 return T("rl_move_pmc", "In the Mission Creator the creator moves rules itself (its rule list, Move Rule).");
-            return T("rl_move_na", "Moving rules works in the LTS and Capture Creator.");
+            return T("rl_move_na", "Moving rules works in the LTS, Capture and Mission Creator.");
         }
 
         /// <summary>

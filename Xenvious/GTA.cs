@@ -1828,6 +1828,8 @@ namespace Xenvious
                 public static long rulelist_count = 0;
                 public static long rulelist_NEXT = 0;
                 public static long rulelist_rule_NEXT = 0;
+                public static long rulelist_player = 0;
+                public static long rulelist_player_NEXT = 0;
                 public static long numRounds = 0;
                 public static long weth = 0;
                 public static long tod = 0;

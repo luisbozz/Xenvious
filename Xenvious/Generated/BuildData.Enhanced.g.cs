@@ -922,6 +922,8 @@ namespace Xenvious
             d.OFFSETS.rulelist_count = 1837695;
             d.OFFSETS.rulelist_NEXT = 104;
             d.OFFSETS.rulelist_rule_NEXT = 6;
+            d.OFFSETS.rulelist_player = 1844839;
+            d.OFFSETS.rulelist_player_NEXT = 18;
             d.OFFSETS.weth = 4858442;
             d.OFFSETS.tod = 4858485;
             d.OFFSETS.pol = 4851370;

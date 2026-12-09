@@ -680,7 +680,7 @@ namespace Xenvious
             var b = new Button { Style = (Style)FindResource("FieldIconButton"), Width = 26, Height = 26, Margin = new Thickness(4, 0, 0, 0), Content = icon,
                 VerticalAlignment = VerticalAlignment.Center, IsEnabled = can, Opacity = can ? 1 : 0.4,
                 ToolTip = can ? T("rl_delete_tip", "Delete this rule")
-                    : !RuleMover.Available ? T("rl_delete_na", "Only in LTS and Capture. In the Mission Creator delete rules in its own rules menu.")
+                    : !RuleMover.Available ? T("rl_delete_na", "Only in LTS, Capture and the Mission Creator.")
                     : T("rl_delete_last", "A team keeps at least one rule.") };
             ToolTipService.SetShowOnDisabled(b, true);
             b.Click += (_, __) => DeleteRule(rule);
@@ -696,7 +696,7 @@ namespace Xenvious
                 string.Format(CultureInfo.CurrentCulture, T("rl_delete_text", "Delete rule {0}? Its entities leave it, later rules move up by one and jumps to it become \"no jump\"."), rule + 1),
                 T("rl_delete", "Delete"), T("dialog_cancel", "Cancel"), danger: true))
                 return;
-            string notAvailable = T("rl_delete_na", "Only in LTS and Capture. In the Mission Creator delete rules in its own rules menu.");
+            string notAvailable = T("rl_delete_na", "Only in LTS, Capture and the Mission Creator.");
             _ = System.Threading.Tasks.Task.Run(() =>
             {
                 string error = null;

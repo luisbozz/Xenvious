@@ -51,7 +51,7 @@ namespace Xenvious
             _deleteButton.IsEnabled = can;
             _deleteButton.Opacity = can ? 1 : 0.4;
             _deleteButton.ToolTip = can ? T("rl_delete_tip", "Delete this rule")
-                : !RuleMover.Available ? T("rl_delete_na", "Only in LTS and Capture. In the Mission Creator delete rules in its own rules menu.")
+                : !RuleMover.Available ? T("rl_delete_na", "Only in LTS, Capture and the Mission Creator.")
                 : T("rl_delete_last", "A team keeps at least one rule.");
         }
 
@@ -69,7 +69,7 @@ namespace Xenvious
                 T("rl_delete", "Delete"), T("dialog_cancel", "Cancel"), danger: true))
                 return;
             _selected = Math.Max(0, rule - 1);
-            string notAvailable = T("rl_delete_na", "Only in LTS and Capture. In the Mission Creator delete rules in its own rules menu.");
+            string notAvailable = T("rl_delete_na", "Only in LTS, Capture and the Mission Creator.");
             _ = System.Threading.Tasks.Task.Run(() =>
             {
                 string error = null;
@@ -655,8 +655,8 @@ namespace Xenvious
             AddAsNewRuleAfter(rule, type, link.Index, selection);
         }
 
-        // A new rule with the entity in it, placed right after this rule where rules can be moved
-        // (LTS, Capture); in the Mission Creator it stays at the end.
+        // A new rule with the entity in it, placed right after this rule where rules can be moved;
+        // otherwise it stays at the end.
         private void AddAsNewRuleAfter(Rules.Rule rule, int type, int index, int selection)
         {
             string error = EntityRules.AddToNewRule(type, index, _team, selection);
@@ -669,7 +669,7 @@ namespace Xenvious
             if (RuleMover.Available && added > rule.Index + 1)
                 MoveRule(added, rule.Index + 1);
             else
-                Changed(EntityRules.UsesRuleList ? "rl_new_at_end" : null);
+                Changed(EntityRules.UsesRuleList && !RuleMover.Available ? "rl_new_at_end" : null);
         }
 
         private FrameworkElement AddTaskArea(Rules.Rule rule)

@@ -1028,6 +1028,8 @@ namespace Xenvious
             public long rulelist_count;
             public long rulelist_NEXT;
             public long rulelist_rule_NEXT;
+            public long rulelist_player;
+            public long rulelist_player_NEXT;
             public long weth;
             public long tod;
             public long pol;
@@ -2262,6 +2264,8 @@ namespace Xenvious
                     case "rulelist_count": return rulelist_count;
                     case "rulelist_next": return rulelist_NEXT;
                     case "rulelist_rule_next": return rulelist_rule_NEXT;
+                    case "rulelist_player": return rulelist_player;
+                    case "rulelist_player_next": return rulelist_player_NEXT;
                     case "weth": return weth;
                     case "tod": return tod;
                     case "pol": return pol;
