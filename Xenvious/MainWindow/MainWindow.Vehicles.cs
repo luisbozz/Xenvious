@@ -135,8 +135,8 @@ namespace Xenvious
 
         private void tbvehhead_TextChanged(object sender, TextChangedEventArgs e)
         {
-            // Only a typed heading: a shown one was copied into rotation Z.
-            if (!tbvehhead.IsKeyboardFocusWithin)
+            // Only a typed or slid heading: a shown one was copied into rotation Z.
+            if (!tbvehhead.IsKeyboardFocusWithin && !HeadingSlider.Writing)
                 return;
             WriteHeading(GTA.Offsets.Editor.Vehicle.head + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex,
                 GTA.Offsets.Editor.Vehicle.vrot + GTA.Offsets.Editor.Vehicle.NEXT * ddvehno.SelectedIndex, tbvehhead.Text);
@@ -776,25 +776,13 @@ namespace Xenvious
 
         private void BtnVehAdd_Click(object sender, RoutedEventArgs e)
         {
-            if (m.IsProcOpen)
-            {
-                int vehnum = new Global(GTA.Offsets.Editor.Vehicle.number).Get<int>();
-                if (vehnum < 200 && vehnum > -1)
-                {
-                    int new_index = vehnum + 1;
-
-                    new Global(GTA.Offsets.Editor.Vehicle.number).SetInt(new_index);
-
-                    new Global((GTA.Offsets.Editor.Vehicle.vbvrr + GTA.Offsets.Editor.Vehicle.NEXT * (ddvehno.SelectedIndex + 1))).SetInt(0);
-
-                    ddvehno.SelectedIndex = new_index - 1;
-
-                    if (new Global((GTA.Offsets.Editor.Vehicle.model + GTA.Offsets.Editor.Vehicle.NEXT * (ddvehno.SelectedIndex + 1))).Get<int>() != 0)
-                    {
-                        creatorRefresh();
-                    }
-                }
-            }
+            int slot = AddEntity(EntityList.Kind.Vehicle, ddvehno);
+            if (slot < 0)
+                return;
+            long at = GTA.Offsets.Editor.Vehicle.NEXT * slot;
+            new Global(GTA.Offsets.Editor.Vehicle.vbvrr + at).SetInt(0);
+            if (new Global(GTA.Offsets.Editor.Vehicle.model + at).Get<int>() != 0)
+                creatorRefresh();
         }
 
         private void ChangeVEHLocationXPlusMinus(object sender, KeyEventArgs e)

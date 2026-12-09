@@ -341,10 +341,24 @@ namespace Xenvious
             if (_dragger != null)
             {
                 var grip = _dragger.Grip(rule.Index, RuleMover.Available, MoveTip());
-                grip.Margin = new Thickness(8, 0, -4, 0);
-                grip.VerticalAlignment = VerticalAlignment.Top;
-                Grid.SetColumn(grip, 3);
-                grid.Children.Add(grip);
+                grip.Margin = new Thickness(4, 0, -4, 0);
+                grip.VerticalAlignment = VerticalAlignment.Center;
+                // Delete beside the grip, the same as the button in the detail header.
+                bool canDelete = RuleMover.Available && _rules.Count > 1;
+                int index = rule.Index;
+                var delete = IconButton("M1,3 H11 M4.5,3 V1 H7.5 V3 M2.5,3 L3.2,11 H8.8 L9.5,3",
+                    canDelete ? T("rl_delete_tip", "Delete this rule")
+                        : !RuleMover.Available ? T("rl_delete_na", "Only in LTS and Capture. In the Mission Creator delete rules in its own rules menu.")
+                        : T("rl_delete_last", "A team keeps at least one rule."),
+                    () => DeleteRule(index));
+                delete.IsEnabled = canDelete;
+                delete.Opacity = canDelete ? 1 : 0.4;
+                ToolTipService.SetShowOnDisabled(delete, true);
+                var tools = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(8, 0, 0, 0) };
+                tools.Children.Add(delete);
+                tools.Children.Add(grip);
+                Grid.SetColumn(tools, 3);
+                grid.Children.Add(tools);
             }
             // A rule the team never reaches is greyed out; the note why stays readable.
             if (reach == RuleFlow.Reach.Never && !selected)

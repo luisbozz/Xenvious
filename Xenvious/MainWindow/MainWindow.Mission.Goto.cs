@@ -308,81 +308,10 @@ namespace Xenvious
         }
 
 
-        private void BtngotAdd_Click(object sender, RoutedEventArgs e)
-        {
-            if (m.IsProcOpen)
-            {
-                int gotonum = new Global(GTA.Offsets.Editor.Locations.number).Get<int>();
-                if (gotonum < 20 && gotonum > -1)
-                {
-                    int new_index = gotonum + 1;
+        private void BtngotAdd_Click(object sender, RoutedEventArgs e) => AddEntity(EntityList.Kind.Location, ddgotono);
 
-                    new Global(GTA.Offsets.Editor.Locations.number).SetInt(new_index);
-                    ddgotono.SelectedIndex = new_index - 1;
-                }
-            }
-        }
-
-        private void BtngotoDelete_Click(object sender, RoutedEventArgs e)
-        {
-            if (m.IsProcOpen)
-            {
-                int index = ddgotono.SelectedIndex;
-                int num = new Global(GTA.Offsets.Editor.Locations.number).Get<int>();
-
-                if (index > -1)
-                {
-                    try
-                    {
-                        List<List<int>> valuesafterdeletedgoto = new List<List<int>>();
-
-                        // get props after deleted goto
-                        for (int i = index; i < num - 1; i++)
-                        {
-                            List<int> temp = new List<int>();
-                            for (int d = 0; d < GTA.Offsets.Editor.Locations.NEXT; d++)
-                            {
-                                int test = new Global(((GTA.Offsets.Editor.Locations.locart) + ((i + 1) * GTA.Offsets.Editor.Locations.NEXT) + d)).Get<int>();
-                                temp.Add(test);
-                            }
-
-                            valuesafterdeletedgoto.Add(temp);
-                        }
-
-                        // clear deleted goto values
-
-                        for (int i = 0; i < GTA.Offsets.Editor.Locations.NEXT; i++)
-                        {
-                            long deletedgotobase = (GTA.Offsets.Editor.Locations.locart) + (index * GTA.Offsets.Editor.Locations.NEXT);
-                            new Global(deletedgotobase + i).SetInt(GTA.Defaults.Location[i]);
-                        }
-
-                        // lower goto number
-                        if (num > 0)
-                        {
-                            new Global(GTA.Offsets.Editor.Locations.number).SetInt(num - 1);
-                        }
-
-                        for (int i = 0; i < valuesafterdeletedgoto.Count(); i++)
-                        {
-                            for (int d = 0; d < valuesafterdeletedgoto[i].Count(); d++)
-                            {
-                                long gotobase = (GTA.Offsets.Editor.Locations.locart) + ((index + i) * GTA.Offsets.Editor.Locations.NEXT);
-                                new Global(gotobase + d).SetInt(valuesafterdeletedgoto[i][d]);
-                            }
-                        }
-                        // Extra objectives refer to this entity type by index; follow the shift.
-                        ExtraObjectives.OnEntityDeleted(ExtraObjectives.TypeGoTo, index);
-                        GotoExtraRules.Refresh();
-
-                    }
-                    catch (Exception)
-                    {
-
-                    }
-                }
-            }
-        }
+        private void BtngotoDelete_Click(object sender, RoutedEventArgs e) =>
+            DeleteEntity(EntityList.Kind.Location, ddgotono, () => GotoExtraRules.Refresh());
 
         private void ChangeGotoLocationXPlusMinus(object sender, KeyEventArgs e)
         {

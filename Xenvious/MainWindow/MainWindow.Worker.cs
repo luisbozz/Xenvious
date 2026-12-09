@@ -260,7 +260,7 @@ namespace Xenvious
                                     {
                                         int propnum = new Global(GTA.Offsets.Editor.Props.number).Get<int>();
 
-                                        // Not tied to ddpropno: above 200 props its count never matches.
+                                        // Not tied to ddpropno: above the prop limit its count never matches.
                                         if (propnum != _hasPropCount)
                                         {
                                             _hasPropCount = propnum;
@@ -275,7 +275,7 @@ namespace Xenvious
                                             }
                                             else
                                             {
-                                                if (propnum < 201)
+                                                if (propnum <= AdvancedPlacement.PropPlacementService.PropLimit)
                                                 {
                                                     ddpropno.ItemsSource = Enumerable.Range(1, propnum);
                                                 }

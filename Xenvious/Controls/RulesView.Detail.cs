@@ -31,7 +31,7 @@ namespace Xenvious
                 FontSize = 12, IsChecked = _help, Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
                 ToolTip = T("rl_help_tip", "Shows the Mission Creator's help text under every option.") };
             _helpButton.Click += (_, __) => { _help = _helpButton.IsChecked == true; ShowDetail(); };
-            _deleteButton = IconButton("M1,3 H11 M4.5,3 V1 H7.5 V3 M2.5,3 L3.2,11 H8.8 L9.5,3", T("rl_delete_tip", "Delete this rule"), DeleteRule);
+            _deleteButton = IconButton("M1,3 H11 M4.5,3 V1 H7.5 V3 M2.5,3 L3.2,11 H8.8 L9.5,3", T("rl_delete_tip", "Delete this rule"), () => DeleteRule(_selected));
             _deleteButton.Margin = new Thickness(6, 0, 0, 0);
             ToolTipService.SetShowOnDisabled(_deleteButton, true);
             var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
@@ -56,14 +56,14 @@ namespace Xenvious
         }
 
         /// <summary>
-        /// Deletes the selected rule after asking: later rules move up by one, its entities lose
+        /// Deletes a rule after asking: later rules move up by one, its entities lose
         /// this rule and jumps to it become "no jump". Then the creator rebuilds.
         /// </summary>
-        private async void DeleteRule()
+        private async void DeleteRule(int rule)
         {
-            if (_selected < 0 || _selected >= _rules.Count || MainWindow.Instance == null)
+            if (rule < 0 || rule >= _rules.Count || _rules.Count < 2 || !RuleMover.Available || MainWindow.Instance == null)
                 return;
-            int team = _team, rule = _selected;
+            int team = _team;
             if (!await MainWindow.Instance.ConfirmAsync(T("rl_delete", "Delete"),
                 string.Format(CultureInfo.CurrentCulture, T("rl_delete_text", "Delete rule {0}? Its entities leave it, later rules move up by one and jumps to it become \"no jump\"."), rule + 1),
                 T("rl_delete", "Delete"), T("dialog_cancel", "Cancel"), danger: true))

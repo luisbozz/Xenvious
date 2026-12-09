@@ -192,113 +192,23 @@ namespace Xenvious
             CheckCaptureGeneralSection();
         }
 
-        private void BtnobjDelete_Click(object sender, RoutedEventArgs e)
-        {
-            if (m.IsProcOpen)
-            {
-                int index = ddobjno.SelectedIndex;
-                int num = new Global(GTA.Offsets.Editor.Objects.number).Get<int>();
-
-                if (index > -1)
-                {
-                    try
-                    {
-
-                        List<List<int>> valuesafterdeletedobj = new List<List<int>>();
-
-                        // get props after deleted obj
-                        for (int i = index; i < num - 1; i++)
-                        {
-                            List<int> temp = new List<int>();
-                            for (int d = 0; d < GTA.Offsets.Editor.Objects.NEXT; d++)
-                            {
-                                int test = new Global((GTA.Offsets.Editor.Objects.loc + ((i + 1) * GTA.Offsets.Editor.Objects.NEXT) + d)).Get<int>();
-                                temp.Add(test);
-                            }
-
-                            valuesafterdeletedobj.Add(temp);
-                        }
-
-                        // clear deleted obj values
-
-                        for (int i = 0; i < GTA.Offsets.Editor.Objects.NEXT; i++)
-                        {
-                            long deletedobjbase = GTA.Offsets.Editor.Objects.loc + (index * GTA.Offsets.Editor.Objects.NEXT);
-                            new Global(deletedobjbase + i).SetInt(GTA.Defaults.Object[i]);
-                        }
-
-                        // lower obj number
-                        if (num > 0)
-                        {
-                            new Global(GTA.Offsets.Editor.Objects.number).SetInt(num - 1);
-                        }
-
-                        for (int i = 0; i < valuesafterdeletedobj.Count(); i++)
-                        {
-                            for (int d = 0; d < valuesafterdeletedobj[i].Count(); d++)
-                            {
-                                long objbase = GTA.Offsets.Editor.Objects.loc + ((index + i) * GTA.Offsets.Editor.Objects.NEXT);
-                                new Global(objbase + d).SetInt(valuesafterdeletedobj[i][d]);
-                            }
-                        }
-                        // Extra objectives refer to this entity type by index; follow the shift.
-                        ExtraObjectives.OnEntityDeleted(ExtraObjectives.TypeObject, index);
-                        ObjExtraRules.Refresh();
-
-                    }
-                    catch (Exception)
-                    {
-
-                    }
-                }
-            }
-        }
+        private void BtnobjDelete_Click(object sender, RoutedEventArgs e) =>
+            DeleteEntity(EntityList.Kind.Object, ddobjno, () => ObjExtraRules.Refresh());
 
         private void BtnobjAdd_Click(object sender, RoutedEventArgs e)
         {
-            if (m.IsProcOpen)
-            {
-                int objnum = new Global(GTA.Offsets.Editor.Objects.number).Get<int>();
-                if (objnum < 20 && objnum > -1)
-                {
-                    int new_index = objnum + 1;
-
-                    new Global(GTA.Offsets.Editor.Objects.number).SetInt(new_index);
-                    if (objrotchainactive)
-                    {
-                        new Global((GTA.Offsets.Editor.Objects.vrot + 0 + GTA.Offsets.Editor.Objects.NEXT * (ddobjno.SelectedIndex + 1))).SetFloat(tbobjrotx.Text);
-                        new Global((GTA.Offsets.Editor.Objects.vrot + 1 + GTA.Offsets.Editor.Objects.NEXT * (ddobjno.SelectedIndex + 1))).SetFloat(tbobjroty.Text);
-                        new Global((GTA.Offsets.Editor.Objects.vrot + 2 + GTA.Offsets.Editor.Objects.NEXT * (ddobjno.SelectedIndex + 1))).SetFloat(tbobjrotz.Text);
-                    }
-                    else
-                    {
-                        tbobjrotx.Text = "";
-                        tbobjroty.Text = "";
-                        tbobjrotz.Text = "";
-                    }
-
-                    Global locx = new Global(GTA.Offsets.Editor.Objects.loc + 0 + GTA.Offsets.Editor.Objects.NEXT * (ddobjno.SelectedIndex + 1));
-                    Global locy = new Global(GTA.Offsets.Editor.Objects.loc + 1 + GTA.Offsets.Editor.Objects.NEXT * (ddobjno.SelectedIndex + 1));
-                    Global locz = new Global(GTA.Offsets.Editor.Objects.loc + 2 + GTA.Offsets.Editor.Objects.NEXT * (ddobjno.SelectedIndex + 1));
-
-                    var loc = Functions.Read.getlocation();
-
-                    if (locx.Get<float>() == 0)
-                        locx.SetFloat(loc[0]);
-                    if (locy.Get<float>() == 0)
-                        locy.SetFloat(loc[1]);
-                    if (locz.Get<float>() == 0)
-                        locz.SetFloat(loc[2]);
-
-                    ddobjno.SelectedIndex = new_index - 1;
-
-
-                    if (new Global((GTA.Offsets.Editor.Objects.model + GTA.Offsets.Editor.Objects.NEXT * (ddobjno.SelectedIndex + 1))).Get<int>() != 0)
-                    {
-                        creatorRefresh();
-                    }
-                }
-            }
+            // Read before the new entry is selected: selecting it loads its own rotation.
+            string[] rotation = { tbobjrotx.Text, tbobjroty.Text, tbobjrotz.Text };
+            int slot = AddEntity(EntityList.Kind.Object, ddobjno);
+            if (slot < 0)
+                return;
+            long at = GTA.Offsets.Editor.Objects.NEXT * slot;
+            if (objrotchainactive)
+                for (int k = 0; k < 3; k++)
+                    new Global(GTA.Offsets.Editor.Objects.vrot + k + at).SetFloat(rotation[k]);
+            PlaceAtPlayerIfEmpty(GTA.Offsets.Editor.Objects.loc + at);
+            if (new Global(GTA.Offsets.Editor.Objects.model + at).Get<int>() != 0)
+                creatorRefresh();
         }
 
         private void ddobjno_SelectionChanged(object sender, SelectionChangedEventArgs e)

@@ -442,7 +442,10 @@ namespace Xenvious
                 var grip = _dragger.Grip(r, RuleMover.Available, RulesView.MoveTip());
                 grip.Margin = new Thickness(4, 0, 0, 0);
                 Place(grip, 4);
-                Place(ShowInRules(r), 3);
+                var tools = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+                tools.Children.Add(ShowInRules(r));
+                tools.Children.Add(DeleteButton(r, rows));
+                Place(tools, 3);
             }
             Place(right, 2, 1);
             var middle = new StackPanel { Margin = new Thickness(10, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
@@ -664,6 +667,53 @@ namespace Xenvious
             int team = _team;
             b.Click += (_, __) => MainWindow.Instance?.OpenRules(team, rule);
             return b;
+        }
+
+        // Deletes the whole rule of the shown team, like the delete button on the rules page:
+        // only where RuleMover works (LTS, Capture) and never the team's last rule.
+        private Button DeleteButton(int rule, int rows)
+        {
+            bool can = RuleMover.Available && rows > 1;
+            var icon = new Path { Data = Geometry.Parse("M1,3 H11 M4.5,3 V1 H7.5 V3 M2.5,3 L3.2,11 H8.8 L9.5,3"), StrokeThickness = 1.3, Width = 12, Height = 12, Stretch = Stretch.Uniform,
+                StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round };
+            icon.SetResourceReference(Shape.StrokeProperty, "MutedTextBrush");
+            var b = new Button { Style = (Style)FindResource("FieldIconButton"), Width = 26, Height = 26, Margin = new Thickness(4, 0, 0, 0), Content = icon,
+                VerticalAlignment = VerticalAlignment.Center, IsEnabled = can, Opacity = can ? 1 : 0.4,
+                ToolTip = can ? T("rl_delete_tip", "Delete this rule")
+                    : !RuleMover.Available ? T("rl_delete_na", "Only in LTS and Capture. In the Mission Creator delete rules in its own rules menu.")
+                    : T("rl_delete_last", "A team keeps at least one rule.") };
+            ToolTipService.SetShowOnDisabled(b, true);
+            b.Click += (_, __) => DeleteRule(rule);
+            return b;
+        }
+
+        private async void DeleteRule(int rule)
+        {
+            if (MainWindow.Instance == null)
+                return;
+            int team = _team;
+            if (!await MainWindow.Instance.ConfirmAsync(T("rl_delete", "Delete"),
+                string.Format(CultureInfo.CurrentCulture, T("rl_delete_text", "Delete rule {0}? Its entities leave it, later rules move up by one and jumps to it become \"no jump\"."), rule + 1),
+                T("rl_delete", "Delete"), T("dialog_cancel", "Cancel"), danger: true))
+                return;
+            string notAvailable = T("rl_delete_na", "Only in LTS and Capture. In the Mission Creator delete rules in its own rules menu.");
+            _ = System.Threading.Tasks.Task.Run(() =>
+            {
+                string error = null;
+                try
+                {
+                    if (!RuleMover.Delete(team, rule))
+                        error = notAvailable;
+                }
+                catch (Exception ex) { error = ex.Message; Xenvious.Logging.Log.Error("delete rule: " + ex); }
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    if (error != null)
+                        MainWindow.Instance?.displayScreenMessage(error);
+                    MainWindow.Instance?.creatorRefresh();
+                    Redraw(true);
+                }));
+            });
         }
 
         private Button Remove(Action click)

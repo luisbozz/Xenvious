@@ -940,9 +940,10 @@ namespace Xenvious
             int n = Math.Min(new Global(GTA.Offsets.Editor.ddblip.number).Get<int>(), Max);
             int next = (int)GTA.Offsets.Editor.ddblip.NEXT;
             long start = GTA.Offsets.Editor.ddblip.pos;
+            // Whole 8-byte slots: the blip name (dbnm) is a text label packed 8 characters a slot.
             for (int j = i; j < n - 1; j++)
                 for (int k = 0; k < next; k++)
-                    new Global(start + j * next + k).SetInt(new Global(start + (j + 1) * next + k).Get<int>());
+                    new Global(start + j * next + k).SetLong(new Global(start + (j + 1) * next + k).Get<long>());
             new Global(GTA.Offsets.Editor.ddblip.number).SetInt(n - 1);
             _rebuild?.Invoke();
             if (_indexBox.SelectedIndex >= n - 1)
