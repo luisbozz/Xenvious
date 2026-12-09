@@ -967,6 +967,8 @@ namespace Xenvious
             GTA.Offsets.Editor.rulelist_count = d.OFFSETS.rulelist_count;
             GTA.Offsets.Editor.rulelist_NEXT = d.OFFSETS.rulelist_NEXT;
             GTA.Offsets.Editor.rulelist_rule_NEXT = d.OFFSETS.rulelist_rule_NEXT;
+            GTA.Offsets.Editor.rulelist_player = d.OFFSETS.rulelist_player;
+            GTA.Offsets.Editor.rulelist_player_NEXT = d.OFFSETS.rulelist_player_NEXT;
             GTA.Offsets.Editor.numRounds = d.OFFSETS.numRounds;
             GTA.Offsets.Editor.weth = d.OFFSETS.weth;
             GTA.Offsets.Editor.tod = d.OFFSETS.tod;
@@ -1057,6 +1059,9 @@ namespace Xenvious
             GTA.Offsets.Editor.rcp_keep_pos = d.OFFSETS.rcp_keep_pos;
             GTA.Offsets.Editor.rcp_minrole = d.OFFSETS.rcp_minrole;
             GTA.Offsets.Editor.rcp_minrole_NEXT = d.OFFSETS.rcp_minrole_NEXT;
+            GTA.Offsets.Editor.rcp_rcbs = d.OFFSETS.rcp_rcbs;
+            GTA.Offsets.Editor.rcp_rcbs_NEXT = d.OFFSETS.rcp_rcbs_NEXT;
+            GTA.Offsets.Editor.pmc_test_cp = d.OFFSETS.pmc_test_cp;
             GTA.Offsets.Editor.bdprt = d.OFFSETS.bdprt;
             GTA.Offsets.Editor.bdpst = d.OFFSETS.bdpst;
             GTA.Offsets.Editor.phone_state = d.OFFSETS.phone_state;

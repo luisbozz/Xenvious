@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Numerics;
@@ -13,12 +14,16 @@ namespace Xenvious
     // Part of RulesView: the team's restart checkpoints (RestartCheckpoints; mockup
     // https://claude.ai/artifact/MBUpCQfCAAZRYPfhF8gkup). A purple line in the list where a
     // checkpoint is saved, a chip on its restart rule, four tiles under the list; a picked
-    // checkpoint takes the detail column.
+    // checkpoint takes the detail column. The Mission Creator has its own model
+    // (RestartCheckpoints.Pmc): two checkpoints, activated after any number of rules, restarting at
+    // the team's spawn points that have the checkpoint ticked.
     public partial class RulesView
     {
         private int _cp = -1;
         private readonly int[] _cpSave = new int[RestartCheckpoints.Count];
         private readonly int[] _cpRestart = new int[RestartCheckpoints.Count];
+        // Mission Creator: the rules after which each checkpoint activates.
+        private readonly List<int>[] _cpActive = Enumerable.Range(0, RestartCheckpoints.Count).Select(_ => new List<int>()).ToArray();
 
         private static readonly SolidColorBrush CpBrush = Frozen(Color.FromRgb(0xB0, 0x6E, 0xF0));
         private static readonly SolidColorBrush CpSoftBrush = Frozen(Color.FromArgb(0x2E, 0xB0, 0x6E, 0xF0));
@@ -33,11 +38,16 @@ namespace Xenvious
         private void LoadCheckpoints()
         {
             bool on = RestartCheckpoints.Available;
+            bool pmc = RestartCheckpoints.Pmc;
             for (int cp = 0; cp < RestartCheckpoints.Count; cp++)
             {
-                _cpSave[cp] = on ? RestartCheckpoints.SaveRule(_team, cp, _rules.Count) : -1;
-                _cpRestart[cp] = on ? RestartCheckpoints.RestartRule(_team, cp) : 0;
+                bool shown = on && cp < RestartCheckpoints.Shown;
+                _cpActive[cp] = shown && pmc ? RestartCheckpoints.ActivationRules(_team, cp, _rules.Count) : new List<int>();
+                _cpSave[cp] = !shown ? -1 : pmc ? _cpActive[cp].DefaultIfEmpty(-1).Last() : RestartCheckpoints.SaveRule(_team, cp, _rules.Count);
+                _cpRestart[cp] = shown ? RestartCheckpoints.RestartRule(_team, cp) : 0;
             }
+            if (_cp >= RestartCheckpoints.Shown)
+                _cp = -1;
         }
 
         private void PickCheckpoint(int cp)
@@ -49,24 +59,30 @@ namespace Xenvious
 
         // ----- in the list -----
 
-        /// <summary>The rule row, with a line above it for every checkpoint this rule saves.</summary>
+        /// <summary>The rule row, with a line above it for every checkpoint this rule saves (Mission
+        /// Creator: below it, for every checkpoint passing the rule activates).</summary>
         private FrameworkElement WithCheckpointLines(FrameworkElement row, int rule)
         {
-            var saved = Enumerable.Range(0, RestartCheckpoints.Count).Where(cp => _cpSave[cp] == rule).ToList();
+            bool pmc = RestartCheckpoints.Pmc;
+            var saved = Enumerable.Range(0, RestartCheckpoints.Shown).Where(cp => pmc ? _cpActive[cp].Contains(rule) : _cpSave[cp] == rule).ToList();
             if (saved.Count == 0)
                 return row;
             var stack = new StackPanel();
+            if (pmc)
+                stack.Children.Add(row);
             foreach (int cp in saved)
-                stack.Children.Add(CheckpointLine(cp));
-            stack.Children.Add(row);
+                stack.Children.Add(CheckpointLine(cp, pmc));
+            if (!pmc)
+                stack.Children.Add(row);
             return stack;
         }
 
-        private FrameworkElement CheckpointLine(int cp)
+        private FrameworkElement CheckpointLine(int cp, bool pmc)
         {
             bool picked = cp == _cp;
             var grid = new Grid { Margin = new Thickness(0, 0, 0, 6), Cursor = Cursors.Hand, Background = Brushes.Transparent,
-                ToolTip = T("rcp_line_tip", "The team saves this checkpoint when it reaches the rule below. Click to edit it.") };
+                ToolTip = pmc ? T("rcp_line_pmc_tip", "The checkpoint becomes active when the team passes the rule above (Set On Objective Pass). Click to edit it.")
+                    : T("rcp_line_tip", "The team saves this checkpoint when it reaches the rule below. Click to edit it.") };
             grid.ColumnDefinitions.Add(new ColumnDefinition());
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             grid.ColumnDefinitions.Add(new ColumnDefinition());
@@ -76,7 +92,7 @@ namespace Xenvious
                 Grid.SetColumn(line, c);
                 grid.Children.Add(line);
             }
-            var text = new TextBlock { Text = "⚑ " + string.Format(CultureInfo.CurrentCulture, T("rcp_line", "Checkpoint {0} · saved from here"), cp + 1),
+            var text = new TextBlock { Text = "⚑ " + string.Format(CultureInfo.CurrentCulture, pmc ? T("rcp_line_pmc", "Checkpoint {0} · active after this rule") : T("rcp_line", "Checkpoint {0} · saved from here"), cp + 1),
                 FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = CpBrush, Margin = new Thickness(8, 0, 8, 0) };
             Grid.SetColumn(text, 1);
             grid.Children.Add(text);
@@ -87,7 +103,7 @@ namespace Xenvious
         /// <summary>"Restart CP n" chips for the checkpoints that go on at this rule.</summary>
         private void AddRestartChips(Panel chips, int rule)
         {
-            for (int cp = 0; cp < RestartCheckpoints.Count; cp++)
+            for (int cp = 0; cp < RestartCheckpoints.Shown; cp++)
             {
                 if (_cpSave[cp] < 0 || _cpRestart[cp] != rule)
                     continue;
@@ -98,13 +114,15 @@ namespace Xenvious
             }
         }
 
-        /// <summary>The four checkpoints as tiles, under the rules.</summary>
+        /// <summary>The checkpoints as tiles, under the rules.</summary>
         private FrameworkElement CheckpointTiles()
         {
+            bool pmc = RestartCheckpoints.Pmc;
+            int shown = RestartCheckpoints.Shown;
             var stack = new StackPanel { Margin = new Thickness(0, 10, 0, 0) };
             var head = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
-            int set = _cpSave.Count(r => r >= 0);
-            var count = new TextBlock { Text = string.Format(CultureInfo.CurrentCulture, T("rcp_count", "{0} of {1} set"), set, RestartCheckpoints.Count), FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+            int set = _cpSave.Take(shown).Count(r => r >= 0);
+            var count = new TextBlock { Text = string.Format(CultureInfo.CurrentCulture, T("rcp_count", "{0} of {1} set"), set, shown), FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
             count.SetResourceReference(TextBlock.ForegroundProperty, "FaintTextBrush");
             DockPanel.SetDock(count, Dock.Right);
             head.Children.Add(count);
@@ -112,13 +130,16 @@ namespace Xenvious
             title.SetResourceReference(TextBlock.ForegroundProperty, "TextColor");
             head.Children.Add(title);
             stack.Children.Add(head);
-            stack.Children.Add(Faint(T("rcp_hint", "When the team fails the job online, it can restart from the last checkpoint it reached instead of from the start: it spawns at the checkpoint's points and goes on at its restart rule."), 12.5));
+            stack.Children.Add(Faint(pmc
+                ? T("rcp_hint_pmc", "When the team fails the mission, players can restart from the highest checkpoint that is active (Quick Restart on the leaderboard): the team spawns at its spawn points ticked for that checkpoint and goes on at its restart rule. In the creator: Restart Checkpoints.")
+                : T("rcp_hint", "When the team fails the job online, it can restart from the last checkpoint it reached instead of from the start: it spawns at the checkpoint's points and goes on at its restart rule."), 12.5));
 
-            var tiles = new UniformGrid { Columns = RestartCheckpoints.Count, Margin = new Thickness(-4, 6, -4, 0) };
-            for (int cp = 0; cp < RestartCheckpoints.Count; cp++)
+            var tiles = new UniformGrid { Columns = shown, Margin = new Thickness(-4, 6, -4, 0) };
+            for (int cp = 0; cp < shown; cp++)
                 tiles.Children.Add(CheckpointTile(cp));
             stack.Children.Add(tiles);
-            if (RestartCheckpoints.RolesAvailable)
+            // Roles are a classic controller option; the Mission Creator has none.
+            if (RestartCheckpoints.RolesAvailable && !pmc)
                 stack.Children.Add(RolesRow());
             return stack;
         }
@@ -158,6 +179,8 @@ namespace Xenvious
 
         private FrameworkElement CheckpointTile(int cp)
         {
+            if (RestartCheckpoints.Pmc)
+                return PmcCheckpointTile(cp);
             bool on = _cpSave[cp] >= 0, picked = cp == _cp;
             var tile = new Border { CornerRadius = new CornerRadius(7), BorderThickness = new Thickness(picked ? 2 : 1), Padding = new Thickness(picked ? 9 : 10), Margin = new Thickness(4), Cursor = Cursors.Hand };
             tile.SetResourceReference(Border.BackgroundProperty, "DeepBrush");
@@ -201,10 +224,64 @@ namespace Xenvious
             return tile;
         }
 
+        private Border TileFrame(int cp)
+        {
+            bool picked = cp == _cp;
+            var tile = new Border { CornerRadius = new CornerRadius(7), BorderThickness = new Thickness(picked ? 2 : 1), Padding = new Thickness(picked ? 9 : 10), Margin = new Thickness(4), Cursor = Cursors.Hand };
+            tile.SetResourceReference(Border.BackgroundProperty, "DeepBrush");
+            if (picked) tile.BorderBrush = CpBrush;
+            else tile.SetResourceReference(Border.BorderBrushProperty, "LineBrush");
+            tile.MouseLeftButtonUp += (_, __) => PickCheckpoint(cp);
+            return tile;
+        }
+
+        private string RestartTarget(int rule) => rule < 0
+            ? T("rcp_mission_start", "Mission start")
+            : string.Format(CultureInfo.CurrentCulture, T("rl_rule_n", "Rule {0}"), rule + 1);
+
+        // Mission Creator: the rules that activate it, where it restarts, how many spawn points.
+        private FrameworkElement PmcCheckpointTile(int cp)
+        {
+            bool on = _cpActive[cp].Count > 0;
+            var tile = TileFrame(cp);
+            var stack = new StackPanel();
+            var name = new TextBlock { FontWeight = FontWeights.Bold, FontSize = 13 };
+            name.Inlines.Add(new System.Windows.Documents.Run("⚑ ") { Foreground = on ? CpBrush : (Brush)FindResource("FaintTextBrush") });
+            name.Inlines.Add(new System.Windows.Documents.Run("CP " + (cp + 1)));
+            if (RestartCheckpoints.TestCheckpoint() == cp)
+                name.Inlines.Add(new System.Windows.Documents.Run("  ▶") { Foreground = (Brush)FindResource("OkBrush"), ToolTip = T("rcp_test_chip", "next test") });
+            name.SetResourceReference(TextBlock.ForegroundProperty, on ? "TextColor" : "MutedTextBrush");
+            stack.Children.Add(name);
+            void Line(string text)
+            {
+                var t = new TextBlock { Text = text, FontSize = 11.5, Margin = new Thickness(0, 3, 0, 0), TextWrapping = TextWrapping.Wrap };
+                t.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
+                stack.Children.Add(t);
+            }
+            if (on)
+            {
+                Line(string.Format(CultureInfo.CurrentCulture, T("rcp_tile_after", "after rule {0}"), string.Join(", ", _cpActive[cp].Select(r => (r + 1).ToString(CultureInfo.CurrentCulture)))));
+                Line(string.Format(CultureInfo.CurrentCulture, T("rcp_tile_restart_at", "restart: {0}"), RestartTarget(_cpRestart[cp])));
+            }
+            else
+            {
+                Line(T("rcp_tile_off", "not set"));
+            }
+            Line(string.Format(CultureInfo.CurrentCulture, T("rcp_tile_spawns", "{0} spawn points"), RestartCheckpoints.PmcSpawns(_team, cp).Count));
+            tile.Child = stack;
+            tile.ToolTip = T("rcp_tile_pmc_tip", "Click to edit: which rules activate it, where the team restarts and at which spawn points.");
+            return tile;
+        }
+
         // ----- the detail column -----
 
         private void ShowCheckpointDetail()
         {
+            if (RestartCheckpoints.Pmc)
+            {
+                ShowPmcCheckpointDetail();
+                return;
+            }
             int cp = _cp, team = _team;
             _detailTitle.Text = string.Format(CultureInfo.CurrentCulture, T("rcp_detail", "Restart checkpoint {0}"), cp + 1);
             _detailTeam.Text = T("dash_team", "Team") + " " + (team + 1);
@@ -248,12 +325,22 @@ namespace Xenvious
                 null, string.Format(CultureInfo.CurrentCulture, T("rcp_time_tip", "{0}cmrt{1}: with less time left the team gets this much. 0 = as it is."), cp + 1, team));
             _detail.Children.Add(Box("⏱", T("rcp_b_time", "Time"), null, time));
 
+            AddTestBox(team, cp);
+
+            _detail.Children.Add(Faint(T("rcp_note2", "A real job offers the restart after a fail; the creator test ends there. The creator saves these values with the job."), 12));
+        }
+
+        // "Test from this checkpoint". Mission Creator: the test menu's Checkpoint To Start At.
+        private void AddTestBox(int team, int cp)
+        {
             if (RestartCheckpoints.TestAvailable)
             {
                 var test = new StackPanel();
                 bool armed = RestartCheckpoints.TestCheckpoint() == cp;
                 test.Children.Add(Say(armed
-                    ? T("rcp_test_kept", "The next creator test starts at this checkpoint: the rules before it are done and the team spawns at its points. It stays on until you switch it off or leave this creator.")
+                    ? (RestartCheckpoints.Pmc
+                        ? T("rcp_test_kept_pmc", "The next creator test starts at this checkpoint (test menu: Checkpoint To Start At). The creator clears it when it starts again.")
+                        : T("rcp_test_kept", "The next creator test starts at this checkpoint: the rules before it are done and the team spawns at its points. It stays on until you switch it off or leave this creator."))
                     : T("rcp_test_hint", "Start the next creator test as after a restart from this checkpoint.")));
                 var row = new WrapPanel();
                 row.Children.Add(TextButton(armed ? T("rcp_test_off", "Start from the beginning again") : T("rcp_test_on", "Next test starts here"), null, () =>
@@ -274,8 +361,64 @@ namespace Xenvious
                 _detail.Children.Add(Box("▶", T("rcp_b_test", "Test from this checkpoint"),
                     armed ? EntityRulesCard.SummaryChip(T("rcp_test_chip", "next test"), "ok") : null, test));
             }
+        }
 
-            _detail.Children.Add(Faint(T("rcp_note2", "A real job offers the restart after a fail; the creator test ends there. The creator saves these values with the job."), 12));
+        // Mission Creator: like its Restart Checkpoints menu (Activation, Restarts on Objective) and
+        // the spawn points' Checkpoint options.
+        private void ShowPmcCheckpointDetail()
+        {
+            int cp = _cp, team = _team, rules = _rules.Count;
+            _detailTitle.Text = string.Format(CultureInfo.CurrentCulture, T("rcp_detail", "Restart checkpoint {0}"), cp + 1);
+            _detailTeam.Text = T("dash_team", "Team") + " " + (team + 1);
+            if (_deleteButton != null)
+                _deleteButton.Visibility = Visibility.Collapsed;
+
+            var back = new Button { Content = "‹ " + string.Format(CultureInfo.CurrentCulture, T("rcp_back", "Back to rule {0}"), _selected + 1), Height = 26, Padding = new Thickness(10, 0, 10, 0),
+                HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 10) };
+            back.SetResourceReference(StyleProperty, "FormButton");
+            back.Click += (_, __) => PickCheckpoint(-1);
+            _detail.Children.Add(back);
+
+            var active = _cpActive[cp];
+            int restart = _cpRestart[cp];
+            var when = new StackPanel();
+            when.Children.Add(Say(active.Count == 0
+                ? T("rcp_flow_off_pmc", "Off: no rule activates this checkpoint. Tick the rules after which it becomes active.")
+                : string.Format(CultureInfo.CurrentCulture, T("rcp_flow_pmc", "The team passes rule {0}: checkpoint {1} becomes active. After a fail the players can restart there; the team goes on at {2}."),
+                    string.Join(", ", active.Select(r => (r + 1).ToString(CultureInfo.CurrentCulture))), cp + 1, RestartTarget(restart))));
+            for (int r = 0; r < rules; r++)
+            {
+                int rule = r;
+                string types = string.Join(", ", _rules[r].Links.Select(TypeName).Distinct());
+                OptionRow(when, string.Format(CultureInfo.CurrentCulture, T("rl_rule_n", "Rule {0}"), r + 1) + (types.Length > 0 ? " · " + types : ""),
+                    Toggle(active.Contains(r), on => RestartCheckpoints.SetActivation(team, cp, rule, on)),
+                    null, string.Format(CultureInfo.CurrentCulture, T("rcp_activation_tip", "Set On Objective Pass (rcbs{0}-{1} bit 0): the checkpoint becomes active when the team passes this rule. The highest active checkpoint counts."), team, cp));
+            }
+            var targets = new[] { (-1, T("rcp_mission_start", "Mission start")) }
+                .Concat(Enumerable.Range(0, rules).Select(r => (r, string.Format(CultureInfo.CurrentCulture, T("rl_rule_n", "Rule {0}"), r + 1))));
+            OptionRow(when, T("rcp_restart_pmc", "Restarts on rule"),
+                Combo(targets, restart, v => RestartCheckpoints.SetRestartRule(team, cp, v)),
+                null, string.Format(CultureInfo.CurrentCulture, T("rcp_restart_pmc_tip", "Restarts on Objective (trsrl{0}{1}): the rule the team starts on when restarting at this checkpoint."), team, cp));
+            _detail.Children.Add(Box("⚑", T("rcp_b_activation", "Activation"), null, when));
+
+            var spawns = new StackPanel();
+            spawns.Children.Add(Say(string.Format(CultureInfo.CurrentCulture, T("rcp_spawns_pmc", "The team restarts at its spawn points that have Checkpoint {0} ticked (spawn points page)."), cp + 1)));
+            int points = StartPoints.Ready ? StartPoints.Count(team) : 0;
+            if (points == 0)
+                spawns.Children.Add(Faint(T("rcp_no_sp", "The team has no spawn points yet."), 12));
+            var ticked = RestartCheckpoints.PmcSpawns(team, cp);
+            for (int i = 0; i < points; i++)
+            {
+                int point = i;
+                OptionRow(spawns, string.Format(CultureInfo.CurrentCulture, T("rcp_sp_n", "Spawn point {0}"), i + 1),
+                    Toggle(ticked.Contains(i), on => RestartCheckpoints.SetPmcSpawn(team, cp, point, on)), null, null);
+            }
+            _detail.Children.Add(Box("⌖", T("rcp_b_spawn", "Spawn points after the restart"),
+                Faint(string.Format(CultureInfo.CurrentCulture, T("rcp_sp_count", "{0} of {1}"), ticked.Count, points), 11.5), spawns));
+
+            AddTestBox(team, cp);
+
+            _detail.Children.Add(Faint(T("rcp_note_pmc", "Restore State On Restart is in the creator's Restart Checkpoints menu."), 12));
         }
 
         private FrameworkElement SpawnBody(int team, int cp)

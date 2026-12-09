@@ -11,8 +11,9 @@ namespace Xenvious
 {
     /// <summary>
     /// Reorders the first rows of a panel by dragging a grip: the picked-up row follows the mouse
-    /// with a shadow, the rows it passes slide out of its way, and on release the owner gets
-    /// (from, to) to do the actual move and redraw. Used for the rule lists.
+    /// with a shadow, the rows it passes slide out of its way, and on release the row is put into
+    /// its new place in the panel and the owner gets (from, to) to do the actual move and redraw.
+    /// Used for the rule lists.
     /// </summary>
     public sealed class RowDragger
     {
@@ -27,7 +28,8 @@ namespace Xenvious
         private int _from, _to;
         private double _startY, _height;
 
-        /// <summary>Called when a drag starts and ends (e.g. to hide what is drawn over the rows).</summary>
+        /// <summary>Called when a drag starts and ends (e.g. to hide what is drawn over the rows). The
+        /// end comes after the drop callback.</summary>
         public event Action<bool> Dragging;
 
         /// <param name="panel">The panel whose children are the rows.</param>
@@ -183,9 +185,15 @@ namespace Xenvious
                     var r = (FrameworkElement)_panel.Children[i];
                     r.RenderTransform = Transform.Identity;
                 }
-                Dragging?.Invoke(false);
                 if (to != from)
+                {
+                    // The row stays where it was dropped while the owner moves it in the game;
+                    // without this it jumps back until the owner's redraw.
+                    _panel.Children.RemoveAt(from);
+                    _panel.Children.Insert(to, row);
                     _drop(from, to);
+                }
+                Dragging?.Invoke(false);
             };
             var group = (TransformGroup)row.RenderTransform;
             var scale = (ScaleTransform)group.Children[0];

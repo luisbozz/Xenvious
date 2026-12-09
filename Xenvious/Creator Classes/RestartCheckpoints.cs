@@ -19,11 +19,24 @@ namespace Xenvious
     /// Not here: the facing point (trstf; the creator saves it as trstf{t}{cp}n{slot}, but it and
     /// Rockstar's launcher only load trstf{t}{cp}, so it never reaches a job) and the restart
     /// cutscene (trsct, only fm_mission_controller_2020 / _v3).
+    /// The Mission Creator (Restart Checkpoints menu) works differently: two checkpoints, each
+    /// activated by any number of rules ("Set On Objective Pass", rcbs bit 0 per rule; the highest
+    /// active checkpoint counts), the restart rule may be the mission start (trsrl -1), and the team
+    /// restarts at its spawn points that have the checkpoint's bit (StartPoints.BitCheckpoint1/2)
+    /// instead of trstp. Its own menu has no minimum time and no roles.
     /// </summary>
     public static class RestartCheckpoints
     {
         public const int Count = 4;
         public const int Slots = 4;
+
+        /// <summary>The Mission Creator's model (see above) instead of the classic one.</summary>
+        public static bool Pmc => Rules.PublicCreator;
+
+        /// <summary>Checkpoints the open creator offers: 2 in the Mission Creator, else 4.</summary>
+        public static int Shown => Pmc ? PmcCount : Count;
+
+        private const int PmcCount = 2;
 
         // The rule option bit that saves checkpoint 1 to 4.
         private static readonly (Func<long> Field, int Bit)[] SaveBits =
@@ -46,9 +59,12 @@ namespace Xenvious
         {
             get
             {
-                return MainWindow.m != null && MainWindow.m.IsProcOpen && GTA.Offsets.Editor.team_NEXT != 0
-                    && SaveBits.All(b => b.Field() != 0)
-                    && Fields.All(f => f != 0);
+                if (MainWindow.m == null || !MainWindow.m.IsProcOpen || GTA.Offsets.Editor.team_NEXT == 0)
+                    return false;
+                if (Pmc)
+                    return GTA.Offsets.Editor.rcp_rcbs != 0 && GTA.Offsets.Editor.rcp_rcbs_NEXT != 0
+                        && GTA.Offsets.Editor.rcp_rule != 0 && GTA.Offsets.Editor.rcp_rule_NEXT != 0;
+                return SaveBits.All(b => b.Field() != 0) && Fields.All(f => f != 0);
             }
         }
 
@@ -67,6 +83,8 @@ namespace Xenvious
         {
             if (!Available)
                 return -1;
+            if (Pmc)
+                return ActivationRules(team, cp, rules).DefaultIfEmpty(-1).Last();
             int found = -1;
             for (int r = 0; r < rules; r++)
                 if ((RuleBits(cp, team, r).Get<int>() & (1 << SaveBits[cp].Bit)) != 0)
@@ -90,16 +108,67 @@ namespace Xenvious
             }
         }
 
+        // ----- Mission Creator: activation per rule (rcbs) -----
+
+        private const int PassBit = 0;   // "Set On Objective Pass"
+
+        private static Global Rcbs(int team, int rule, int cp) =>
+            new Global(GTA.Offsets.Editor.rcp_rcbs + team * GTA.Offsets.Editor.team_NEXT + rule * GTA.Offsets.Editor.rcp_rcbs_NEXT + cp);
+
+        /// <summary>Mission Creator: the rules whose pass activates the checkpoint.</summary>
+        public static List<int> ActivationRules(int team, int cp, int rules)
+        {
+            var list = new List<int>();
+            if (!Available || !Pmc)
+                return list;
+            for (int r = 0; r < rules; r++)
+                if ((Rcbs(team, r, cp).Get<int>() & (1 << PassBit)) != 0)
+                    list.Add(r);
+            return list;
+        }
+
+        /// <summary>Mission Creator: ticks or unticks "Set On Objective Pass" of one rule.</summary>
+        public static void SetActivation(int team, int cp, int rule, bool on)
+        {
+            if (!Available || !Pmc)
+                return;
+            var g = Rcbs(team, rule, cp);
+            int v = g.Get<int>();
+            int want = on ? v | (1 << PassBit) : v & ~(1 << PassBit);
+            if (want != v)
+                g.SetInt(want);
+        }
+
+        /// <summary>Mission Creator: the team's spawn points the checkpoint restarts at.</summary>
+        public static List<int> PmcSpawns(int team, int cp)
+        {
+            var list = new List<int>();
+            if (!StartPoints.Ready || cp >= PmcCount)
+                return list;
+            int bit = cp == 0 ? StartPoints.BitCheckpoint1 : StartPoints.BitCheckpoint2;
+            for (int i = 0; i < StartPoints.Count(team); i++)
+                if (StartPoints.Bit(team, i, bit))
+                    list.Add(i);
+            return list;
+        }
+
+        public static void SetPmcSpawn(int team, int cp, int point, bool on)
+        {
+            if (StartPoints.Ready && cp < PmcCount)
+                StartPoints.SetBit(team, point, cp == 0 ? StartPoints.BitCheckpoint1 : StartPoints.BitCheckpoint2, on);
+        }
+
         private static Global RuleField(int team, int cp) =>
             new Global(GTA.Offsets.Editor.rcp_rule + team * GTA.Offsets.Editor.rcp_rule_NEXT + cp);
 
-        /// <summary>The rule the team goes on at after the restart (0-based; trsrl).</summary>
+        /// <summary>The rule the team goes on at after the restart (0-based; trsrl). In the Mission
+        /// Creator -1 is the mission start.</summary>
         public static int RestartRule(int team, int cp) => Available ? RuleField(team, cp).Get<int>() : 0;
 
         public static void SetRestartRule(int team, int cp, int rule)
         {
             if (Available)
-                RuleField(team, cp).SetInt(Math.Max(0, rule));
+                RuleField(team, cp).SetInt(Math.Max(Pmc ? -1 : 0, rule));
         }
 
         private static long PosAt(int team, int cp, int slot) =>
@@ -190,13 +259,20 @@ namespace Xenvious
         /// (public_mission_controller func_22055 and func_22217). Checkpoints only apply at the
         /// start: a death during the job respawns the normal way.
         /// </summary>
-        public static bool TestAvailable => MainWindow.m != null && MainWindow.m.IsProcOpen && GTA.Offsets.Editor.rcp_test != 0;
+        public static bool TestAvailable => MainWindow.m != null && MainWindow.m.IsProcOpen
+            && (Pmc ? GTA.Offsets.Editor.pmc_test_cp != 0 : GTA.Offsets.Editor.rcp_test != 0);
 
         /// <summary>The checkpoint the next test starts at, or -1.</summary>
         public static int TestCheckpoint()
         {
             if (!TestAvailable)
                 return -1;
+            if (Pmc)
+            {
+                // The test menu's Checkpoint To Start At; 2 is "Specific Objective", not a checkpoint.
+                int sel = new Global(GTA.Offsets.Editor.pmc_test_cp).Get<int>();
+                return sel >= 0 && sel < PmcCount ? sel : -1;
+            }
             int v = new Global(GTA.Offsets.Editor.rcp_test).Get<int>();
             for (int cp = Count - 1; cp >= 0; cp--)
                 if ((v & (1 << cp)) != 0)
@@ -209,6 +285,20 @@ namespace Xenvious
         {
             if (!TestAvailable)
                 return;
+            if (Pmc)
+            {
+                // As the Mission Creator's test menu: it only sets its choice; the controller arms the
+                // checkpoint and the restart bit when the test starts. Off clears both, as the menu does.
+                bool pick = cp >= 0 && cp < PmcCount;
+                new Global(GTA.Offsets.Editor.pmc_test_cp).SetInt(pick ? cp : -1);
+                if (!pick)
+                {
+                    if (GTA.Offsets.Editor.rcp_test != 0)
+                        new Global(GTA.Offsets.Editor.rcp_test).SetInt(0);
+                    SetRestart(false);
+                }
+                return;
+            }
             var g = new Global(GTA.Offsets.Editor.rcp_test);
             int v = g.Get<int>() & ~((1 << Count) - 1);
             bool on = cp >= 0 && cp < Count;
@@ -248,8 +338,8 @@ namespace Xenvious
         public static void Tick()
         {
             // The controller keeps running in the creator between two tests, so only a running
-            // test is left alone.
-            if (!TestAvailable || MainWindow.Instance?.CurrentGameState == MainWindow.GameState.Testing)
+            // test is left alone. The Mission Creator clears its own choice.
+            if (Pmc || !TestAvailable || MainWindow.Instance?.CurrentGameState == MainWindow.GameState.Testing)
                 return;
             string creator = Creator();
             if (creator != null)
@@ -289,6 +379,12 @@ namespace Xenvious
             if (!Available)
                 return "";
             var parts = new List<string>();
+            if (Pmc)
+            {
+                for (int cp = 0; cp < PmcCount; cp++)
+                    parts.Add(string.Join(",", ActivationRules(team, cp, rules)) + ">" + RestartRule(team, cp) + "@" + string.Join(",", PmcSpawns(team, cp)));
+                return string.Join(";", parts) + "|t" + TestCheckpoint();
+            }
             for (int cp = 0; cp < Count; cp++)
             {
                 parts.Add(SaveRule(team, cp, rules) + ">" + RestartRule(team, cp) + ":" + MinTimeMs(team, cp));

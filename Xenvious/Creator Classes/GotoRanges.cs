@@ -5,17 +5,36 @@ namespace Xenvious
 {
     /// <summary>
     /// Go-to range of vehicles and actors (job key gotor, metres). On a "Go to" rule the target
-    /// counts as reached as soon as a player of the team is this close, without driving up to it
-    /// (fm_mission_controller: vehicles func_5153(player, vehicle) &lt;= f_56, actors VDIST2 &lt;= f_100²;
-    /// the 2020 and v3 controllers read the same fields). 0 = the normal go-to. Handy as an
+    /// counts as reached as soon as a player of the team is this close, without driving up to it;
+    /// on a "Leave" rule it counts once the players are farther away than this (v3 logic 4 and 32:
+    /// vehicles func_952(player, vehicle) &lt;= f_56, actors VDIST2 &lt;= f_100²; the 2020 and v1
+    /// controllers read the same fields). One value per entity, used for its own rule and for
+    /// every extra objective (func_7027 finds the slot). 0 = the normal go-to / leave. Handy as an
     /// invisible trigger: arriving in the area starts the next rule with its text messages.
     /// Vehicles ignore it when the team's rule has "be in vehicle" (f_8504 bit 22): then only
-    /// getting in counts. The creators save and load the value but show no menu for it.
+    /// getting in counts. The Mission Creator sets it under Go To &amp; Leave › Range (0-1000 m),
+    /// the other creators only save and load it.
     /// Objects have a gotor too, with another meaning (collect from that distance), not here.
     /// </summary>
     public static class GotoRanges
     {
         public const int Max = 10000;
+        /// <summary>The Mission Creator's menu stops here; the slider does too.</summary>
+        public const int MenuMax = 1000;
+
+        /// <summary>Creator selections the range counts for: Go to and Leave of actors and vehicles.</summary>
+        public static bool IsRangedSelection(int selection) => selection == 4 || selection == 9 || selection == 47 || selection == 48;
+
+        /// <summary>Whether the selection is a Leave (the range then says how far away counts as gone).</summary>
+        public static bool IsLeave(int selection) => selection == 47 || selection == 48;
+
+        /// <summary>A rules-page link the range counts for (own rule by logic, extra objective by selection).</summary>
+        public static bool IsRangedLink(Rules.Link link)
+        {
+            if (link.Kind != Rules.Kind.Vehicle && link.Kind != Rules.Kind.Ped)
+                return false;
+            return link.Extra ? IsRangedSelection(link.Type) : link.Type == 4 || link.Type == 32;
+        }
         private const int InVehicleBit = 22;
 
         private static long Field(Rules.Kind kind, int index)
@@ -62,6 +81,21 @@ namespace Xenvious
                 return null;
             var v = new Global(at).GetVector3();
             return v == Vector3.Zero ? (Vector3?)null : v;
+        }
+
+        /// <summary>Where the player is now, or null.</summary>
+        public static Vector3? PlayerPosition()
+        {
+            try
+            {
+                long at = MainWindow.m.memory(GTA.Offsets.Editor.WORLDversion, GTA.Offsets.Editor.OFFSET_player_loc).GetAddress();
+                var v = new Vector3(MainWindow.m.memory(at.ToString("X")).Get<float>(), MainWindow.m.memory((at + 4).ToString("X")).Get<float>(), MainWindow.m.memory((at + 8).ToString("X")).Get<float>());
+                return v == Vector3.Zero ? (Vector3?)null : v;
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         /// <summary>Whether the team's rule has "be in vehicle", which makes vehicles ignore the range.</summary>

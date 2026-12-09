@@ -922,6 +922,8 @@ namespace Xenvious
             d.OFFSETS.rulelist_count = 1837695;
             d.OFFSETS.rulelist_NEXT = 104;
             d.OFFSETS.rulelist_rule_NEXT = 6;
+            d.OFFSETS.rulelist_player = 1844839;
+            d.OFFSETS.rulelist_player_NEXT = 18;
             d.OFFSETS.weth = 4858442;
             d.OFFSETS.tod = 4858485;
             d.OFFSETS.pol = 4851370;
@@ -1011,6 +1013,9 @@ namespace Xenvious
             d.OFFSETS.rcp_keep_pos = 2685205;
             d.OFFSETS.rcp_minrole = 4915262;
             d.OFFSETS.rcp_minrole_NEXT = 5;
+            d.OFFSETS.rcp_rcbs = 4731423;
+            d.OFFSETS.rcp_rcbs_NEXT = 8;
+            d.OFFSETS.pmc_test_cp = 1944311;
             d.OFFSETS.bdprt = 4736914;
             d.OFFSETS.bdpst = 4736932;
             d.OFFSETS.phone_state = 21667;

@@ -228,7 +228,7 @@ namespace Xenvious
             foreach (var card in new FrameworkElement[] { VehModelCard, placement, VehLookCard })
                 page.Add(ColMain, Prepared(card));
             page.Add(ColOptions, _vehTabs);
-            foreach (var card in new FrameworkElement[] { VehExtraRules, VehLifecycle, VehGotoRange })
+            foreach (var card in new FrameworkElement[] { VehExtraRules, VehLifecycle })
                 page.Add(ColMission, Prepared(card));
             root.Children.Clear();
             root.Children.Add(page);

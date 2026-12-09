@@ -28,7 +28,7 @@ namespace Xenvious
                     ddvehteamrlprio.SelectedIndex = VehExtraRules.Team;
             };
             ddvehteamrlprio.SelectionChanged += (_, __) => { if (ddvehteamrlprio.SelectedIndex >= 0) VehExtraRules.SetTeam(ddvehteamrlprio.SelectedIndex); };
-            VehExtraRules.Refreshed += (_, __) => UpdateVehicleMission();
+            VehExtraRules.Refreshed += (_, __) => { UpdateVehicleMission(); QueueVehicleMap(); };
 
             // Rule pickers stand in for the raw spawn and clean-up rule boxes, which stay hidden
             // because the page code reads and writes them.
@@ -119,10 +119,14 @@ namespace Xenvious
             Dispatcher.BeginInvoke(new Action(() => { _vehMapQueued = false; UpdateVehicleMap(); }), DispatcherPriority.Background);
         }
 
-        /// <summary>All vehicles of the job on the map, the selected one larger in the accent colour.</summary>
+        /// <summary>
+        /// All vehicles of the job on the map, the selected one larger in the accent colour, with its
+        /// go-to range as a ring around it.
+        /// </summary>
         private void UpdateVehicleMap()
         {
             var markers = new List<JobMap.Marker>();
+            var bands = new List<JobMap.Band>();
             if (m.IsProcOpen && GTA.Offsets.Editor.Vehicle.loc != 0)
             {
                 int count = ddvehno.Items.Count, selected = ddvehno.SelectedIndex;
@@ -135,8 +139,17 @@ namespace Xenvious
                 }
                 if (selected >= 0 && float.TryParse(tbvehlocx.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out float x)
                     && float.TryParse(tbvehlocy.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out float y))
+                {
                     markers.Add(new JobMap.Marker(x, y, ThemeBrush("AccentBrush"), 11));
+                    int range = GotoRanges.Get(Rules.Kind.Vehicle, selected);
+                    if (range > 0)
+                    {
+                        var c = (ThemeBrush("AccentBrush") as SolidColorBrush)?.Color ?? Colors.SteelBlue;
+                        bands.Add(new JobMap.Band(x, y, x + 0.01, y, range * 2, new SolidColorBrush(Color.FromArgb(0x70, c.R, c.G, c.B)), round: true));
+                    }
+                }
             }
+            VehMap.SetBands(bands);
             VehMap.SetMarkers(markers);
         }
 

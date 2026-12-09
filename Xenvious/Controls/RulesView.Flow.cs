@@ -40,11 +40,13 @@ namespace Xenvious
             {
                 _dragger = new RowDragger(_rows, () => _rules.Count, MoveRule);
                 // The jump arrows are drawn for the rows where they were; they come back with the redraw.
-                _dragger.Dragging += on => _arrows.Visibility = on ? Visibility.Hidden : Visibility.Visible;
+                // While a dropped rule is being moved in the game the arrows still show the old order.
+                _dragger.Dragging += on => _arrows.Visibility = on || _moving ? Visibility.Hidden : Visibility.Visible;
             }
             _flow = RuleFlow.Build(_rules, l => Rules.FailJumpBlocked(l, _team, out _));
             _rows.Children.Clear();
             _arrows.Children.Clear();
+            _arrows.Visibility = _moving ? Visibility.Hidden : Visibility.Visible;
             _parts.Clear();
 
             if (_flow.HasJumps)

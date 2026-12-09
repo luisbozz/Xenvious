@@ -1796,5 +1796,13 @@
         "offset": 5,
         "bytes_to_patch": "71 2E 00 01",
         "dev": false
+    },
+    {
+        "patch_name": "pmc 30 max players",
+        "script_name": "public_mission_creator",
+        "pattern": "66 61 ? ? ? 46 ? ? 25 09 61 ? ? ? 47 ? ? 71 71 5D",
+        "offset": 9,
+        "bytes_to_patch": "1F",
+        "dev": false
     }
 ]

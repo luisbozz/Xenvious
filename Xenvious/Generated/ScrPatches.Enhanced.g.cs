@@ -187,6 +187,7 @@ namespace Xenvious
                 new GTA.ScrPatches { patch_name = "load content check passes", script_name = "fm_deathmatch_creator", pattern = "2D 00 02 00 00 62 ? ? ? 73 09 2A 56 ? ? 62 ? ? ? 71 09 1F 2A 56 ? ? 62 ? ? ? 72 09 1F 2A 56 ? ? 62 ? ? ? 74 09 1F", offset = 5, bytes_to_patch = "71 2E 00 01", dev = false },
                 new GTA.ScrPatches { patch_name = "load content check passes", script_name = "fm_survival_creator", pattern = "2D 00 02 00 00 62 ? ? ? 73 09 2A 56 ? ? 62 ? ? ? 71 09 1F 2A 56 ? ? 62 ? ? ? 72 09 1F 2A 56 ? ? 62 ? ? ? 74 09 1F", offset = 5, bytes_to_patch = "71 2E 00 01", dev = false },
                 new GTA.ScrPatches { patch_name = "load content check passes", script_name = "public_mission_creator", pattern = "2D 00 02 00 00 62 ? ? ? 73 09 2A 56 ? ? 62 ? ? ? 71 09 1F 2A 56 ? ? 62 ? ? ? 72 09 1F 2A 56 ? ? 62 ? ? ? 74 09 1F", offset = 5, bytes_to_patch = "71 2E 00 01", dev = false },
+                new GTA.ScrPatches { patch_name = "pmc 30 max players", script_name = "public_mission_creator", pattern = "66 61 ? ? ? 46 ? ? 25 09 61 ? ? ? 47 ? ? 71 71 5D", offset = 9, bytes_to_patch = "1F", dev = false },
             };
         }
 

@@ -46,7 +46,8 @@ namespace Xenvious
                 else _timer.Stop();
             };
             // Picks up changes made in the creator; skipped while something here has the keyboard.
-            _timer.Tick += (_, __) => { if (!IsKeyboardFocusWithin) Reload(false); };
+            // Not while a rule is being moved: the game data is half moved then.
+            _timer.Tick += (_, __) => { if (!IsKeyboardFocusWithin && !_moving) Reload(false); };
         }
 
         private bool Live => _built && Rules.Ready;
@@ -229,7 +230,7 @@ namespace Xenvious
 
         // ----- the list -----
 
-        private static bool IsRangedGoto(Rules.Link link) => !link.Extra && link.Type == 4 && (link.Kind == Rules.Kind.Vehicle || link.Kind == Rules.Kind.Ped);
+        private static bool IsRangedGoto(Rules.Link link) => GotoRanges.IsRangedLink(link);
 
         private FrameworkElement RuleRow(Rules.Rule rule, out FrameworkElement numOut)
         {
@@ -290,13 +291,13 @@ namespace Xenvious
             if (sms.Count > 0)
                 chips.Children.Add(Chip("✉ " + string.Format(CultureInfo.CurrentCulture, T("rl_sms_chip", "SMS {0}"), string.Join(", ", sms.Select(i => i + 1))), ChipKind.Plain,
                     string.Join("\n", sms.Select(i => (i + 1).ToString(CultureInfo.CurrentCulture) + ": " + Sms.Text(i)))));
-            // Go-to targets with their own range (GotoRanges): reached from that far away.
+            // Go to / Leave targets with their own range (GotoRanges): reached, or left, at that distance.
             foreach (var link in rule.Links.Where(IsRangedGoto))
             {
                 int range = GotoRanges.Get(link.Kind, link.Index);
                 if (range > 0)
                     chips.Children.Add(Chip("◎ " + string.Format(CultureInfo.CurrentCulture, T("rl_range_chip", "{0} up to {1} m"), KindName(link.Kind) + " " + (link.Index + 1), range), ChipKind.Plain,
-                        T("rl_range_tip", "Go-to range: the target counts as reached as soon as a player is this close. Set on the entity's page.")));
+                        T("rl_range_tip", "Range: Go to counts as soon as a player is this close, Leave once they are farther away. Set in the entity's rules card.")));
             }
             if (Rules.PublicCreator && rule.DropZones.Count == 0 && rule.Links.Any(Rules.IsDelivery))
                 chips.Children.Add(Chip(T("rl_drop_none", "no drop-off zone"), ChipKind.Warn,
@@ -348,7 +349,7 @@ namespace Xenvious
                 int index = rule.Index;
                 var delete = IconButton("M1,3 H11 M4.5,3 V1 H7.5 V3 M2.5,3 L3.2,11 H8.8 L9.5,3",
                     canDelete ? T("rl_delete_tip", "Delete this rule")
-                        : !RuleMover.Available ? T("rl_delete_na", "Only in LTS and Capture. In the Mission Creator delete rules in its own rules menu.")
+                        : !RuleMover.Available ? T("rl_delete_na", "Only in LTS, Capture and the Mission Creator.")
                         : T("rl_delete_last", "A team keeps at least one rule."),
                     () => DeleteRule(index));
                 delete.IsEnabled = canDelete;
@@ -390,17 +391,20 @@ namespace Xenvious
                 return T("rl_move_tip", "Drag to move the rule. Everything that points at it moves along: entities, player rules, extra objectives, jumps and the rule's settings.");
             if (Rules.Ready && Rules.PublicCreator)
                 return T("rl_move_pmc", "In the Mission Creator the creator moves rules itself (its rule list, Move Rule).");
-            return T("rl_move_na", "Moving rules works in the LTS and Capture Creator.");
+            return T("rl_move_na", "Moving rules works in the LTS, Capture and Mission Creator.");
         }
 
         /// <summary>
         /// Moves a rule of the shown team and rebuilds the creator so it shows the new order. The
         /// game data changes in many places; the selection follows the moved rule.
         /// </summary>
+        private bool _moving;
+
         private void MoveRule(int from, int to)
         {
             int team = _team;
             _selected = to;
+            _moving = true;
             System.Threading.Tasks.Task.Run(() =>
             {
                 string error = null;
@@ -408,6 +412,7 @@ namespace Xenvious
                 catch (Exception ex) { error = ex.Message; Xenvious.Logging.Log.Error("move rule: " + ex); }
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
+                    _moving = false;
                     if (error != null)
                         MainWindow.Instance?.displayScreenMessage(error);
                     MainWindow.Instance?.creatorRefresh();
