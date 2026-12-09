@@ -231,7 +231,7 @@ namespace Xenvious
             if (m.IsProcOpen)
             {
                 int cdefnum = new Global(GTA.Offsets.Editor.DHProp.number).Get<int>();
-                if (cdefnum < 40 && cdefnum > -1)
+                if (cdefnum < CreatorLimits.Fixtures && cdefnum > -1)
                 {
                     int new_index = cdefnum + 1;
                     new Global(GTA.Offsets.Editor.DHProp.number).SetInt(new_index);

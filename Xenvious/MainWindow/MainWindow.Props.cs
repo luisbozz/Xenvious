@@ -444,47 +444,29 @@ namespace Xenvious
 
         private void BtnPropsAdd_Click(object sender, RoutedEventArgs e)
         {
-            if (m.IsProcOpen)
+            // Read before the new entry is selected: selecting it loads its own rotation.
+            string[] rotation = { tbpropsrotx.Text, tbpropsroty.Text, tbpropsrotz.Text };
+            int slot = AddEntity(EntityList.Kind.Prop, ddpropno);
+            if (slot < 0)
+                return;
+            long at = GTA.Offsets.Editor.Props.NEXT * slot;
+            if (propsrotchainactive)
+                for (int k = 0; k < 3; k++)
+                    new Global(GTA.Offsets.Editor.Props.vrot + k + at).SetFloat(rotation[k]);
+            PlaceAtPlayerIfEmpty(GTA.Offsets.Editor.Props.loc + at);
+            if (new Global(GTA.Offsets.Editor.Props.model + at).Get<int>() != 0)
+                creatorRefresh();
+        }
+
+        /// <summary>A new entry with no position yet goes where the player stands.</summary>
+        private static void PlaceAtPlayerIfEmpty(long loc)
+        {
+            var player = Functions.Read.getlocation();
+            for (int k = 0; k < 3; k++)
             {
-                int propnum = new Global(GTA.Offsets.Editor.Props.number).Get<int>();
-                if (propnum < 200 && propnum > -1)
-                {
-                    int new_index = propnum + 1;
-
-                    new Global(GTA.Offsets.Editor.Props.number).SetInt(new_index);
-                    if (propsrotchainactive)
-                    {
-                        new Global((GTA.Offsets.Editor.Props.vrot + 0 + GTA.Offsets.Editor.Props.NEXT * (ddpropno.SelectedIndex + 1))).SetFloat(tbpropsrotx.Text);
-                        new Global((GTA.Offsets.Editor.Props.vrot + 1 + GTA.Offsets.Editor.Props.NEXT * (ddpropno.SelectedIndex + 1))).SetFloat(tbpropsroty.Text);
-                        new Global((GTA.Offsets.Editor.Props.vrot + 2 + GTA.Offsets.Editor.Props.NEXT * (ddpropno.SelectedIndex + 1))).SetFloat(tbpropsrotz.Text);
-                    }
-                    else
-                    {
-                        tbpropsrotx.Text = "";
-                        tbpropsroty.Text = "";
-                        tbpropsrotz.Text = "";
-                    }
-
-                    Global locx = new Global(GTA.Offsets.Editor.Props.loc + 0 + GTA.Offsets.Editor.Props.NEXT * (ddpropno.SelectedIndex + 1));
-                    Global locy = new Global(GTA.Offsets.Editor.Props.loc + 1 + GTA.Offsets.Editor.Props.NEXT * (ddpropno.SelectedIndex + 1));
-                    Global locz = new Global(GTA.Offsets.Editor.Props.loc + 2 + GTA.Offsets.Editor.Props.NEXT * (ddpropno.SelectedIndex + 1));
-
-                    var loc = Functions.Read.getlocation();
-
-                    if (locx.Get<float>() == 0)
-                        locx.SetFloat(loc[0]);
-                    if (locy.Get<float>() == 0)
-                        locy.SetFloat(loc[1]);
-                    if (locz.Get<float>() == 0)
-                        locz.SetFloat(loc[2]);
-
-                    ddpropno.SelectedIndex = new_index - 1;
-
-                    if (new Global((GTA.Offsets.Editor.Props.model + GTA.Offsets.Editor.Props.NEXT * (ddpropno.SelectedIndex + 1))).Get<int>() != 0)
-                    {
-                        creatorRefresh();
-                    }
-                }
+                var g = new Global(loc + k);
+                if (g.Get<float>() == 0)
+                    g.SetFloat(player[k]);
             }
         }
 

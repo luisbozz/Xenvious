@@ -177,20 +177,7 @@ namespace Xenvious
             new Global((GTA.Offsets.Editor.Zones.vldz + GTA.Offsets.Editor.Zones.NEXT * ddzoneno.SelectedIndex)).SetFloat(tbzoneendz.Text);
         }
 
-        private void BtnzoneAdd_Click(object sender, RoutedEventArgs e)
-        {
-            if (m.IsProcOpen)
-            {
-                int zonenum = new Global(GTA.Offsets.Editor.Zones.number).Get<int>();
-                if (zonenum < 32 && zonenum > -1)
-                {
-                    int new_index = zonenum + 1;
-
-                    new Global(GTA.Offsets.Editor.Zones.number).SetInt(new_index);
-                    ddzoneno.SelectedIndex = new_index - 1;
-                }
-            }
-        }
+        private void BtnzoneAdd_Click(object sender, RoutedEventArgs e) => AddEntity(EntityList.Kind.Zone, ddzoneno);
 
         private void ddzoneno_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
@@ -328,62 +315,7 @@ namespace Xenvious
             lblzoneznwvd.Text = type?.Value2Key != null ? TranslateOr(type.Value2Key, type.Value2Fallback) + " (znwvd)" : "znwvd";
         }
 
-        private void BtnZoneDelete_Click(object sender, RoutedEventArgs e)
-        {
-            if (m.IsProcOpen)
-            {
-                int index = ddzoneno.SelectedIndex;
-                int num = new Global(GTA.Offsets.Editor.Zones.number).Get<int>();
-
-                if (index > -1)
-                {
-                    try
-                    {
-                        List<List<int>> valuesafterdeletedzone = new List<List<int>>();
-
-                        // get props after deleted zone
-                        for (int i = index; i < num - 1; i++)
-                        {
-                            List<int> temp = new List<int>();
-                            for (int d = 0; d < GTA.Offsets.Editor.Zones.NEXT; d++)
-                            {
-                                int test = new Global(((GTA.Offsets.Editor.Zones.vtox - 1) + ((i + 1) * GTA.Offsets.Editor.Zones.NEXT) + d)).Get<int>();
-                                temp.Add(test);
-                            }
-
-                            valuesafterdeletedzone.Add(temp);
-                        }
-
-                        // clear deleted zone values
-
-                        for (int i = 0; i < GTA.Offsets.Editor.Zones.NEXT; i++)
-                        {
-                            long deletedzonebase = (GTA.Offsets.Editor.Zones.vtox - 1) + (index * GTA.Offsets.Editor.Zones.NEXT);
-                            new Global(deletedzonebase + i).SetInt(GTA.Defaults.Zone[i]);
-                        }
-
-                        // lower zone number
-                        if (num > 0)
-                        {
-                            new Global(GTA.Offsets.Editor.Zones.number).SetInt(num - 1);
-                        }
-
-                        for (int i = 0; i < valuesafterdeletedzone.Count(); i++)
-                        {
-                            for (int d = 0; d < valuesafterdeletedzone[i].Count(); d++)
-                            {
-                                long zonebase = (GTA.Offsets.Editor.Zones.vtox - 1) + ((index + i) * GTA.Offsets.Editor.Zones.NEXT);
-                                new Global(zonebase + d).SetInt(valuesafterdeletedzone[i][d]);
-                            }
-                        }
-                    }
-                    catch (Exception)
-                    {
-
-                    }
-                }
-            }
-        }
+        private void BtnZoneDelete_Click(object sender, RoutedEventArgs e) => DeleteEntity(EntityList.Kind.Zone, ddzoneno);
 
         private void ddzoneteam_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {

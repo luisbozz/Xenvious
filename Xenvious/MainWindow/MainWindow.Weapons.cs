@@ -14,21 +14,7 @@ namespace Xenvious
     // Part of MainWindow: Weapons page.
     public partial class MainWindow
     {
-        private void BtnWeapAdd_Click(object sender, RoutedEventArgs e)
-        {
-            if (m.IsProcOpen)
-            {
-                int weapnum = new Global(GTA.Offsets.Editor.Weapon.number).Get<int>();
-                if (weapnum < 60 && weapnum > -1)
-                {
-                    int new_index = weapnum + 1;
-
-                    new Global(GTA.Offsets.Editor.Weapon.number).SetInt(new_index);
-
-                    ddweapno.SelectedIndex = new_index - 1;
-                }
-            }
-        }
+        private void BtnWeapAdd_Click(object sender, RoutedEventArgs e) => AddEntity(EntityList.Kind.Weapon, ddweapno);
 
         public void GetWeapons(bool skipcategorymodel = false, bool ignore_focus = false)
         {

@@ -13,73 +13,9 @@ namespace Xenvious
     // Part of MainWindow: Doors page.
     public partial class MainWindow
     {
-        private void BtndoorsAdd_Click(object sender, RoutedEventArgs e)
-        {
-            if (m.IsProcOpen)
-            {
-                int num = new Global(GTA.Offsets.Editor.Doors.number).Get<int>();
-                if (num < 32 && num > -1)
-                {
-                    int new_index = num + 1;
-                    new Global(GTA.Offsets.Editor.Doors.number).SetInt(new_index);
-                    // The list grows with the worker's next pass; make the new entry there now so it can be picked.
-                    if (dddoorsno.Items.Count < new_index)
-                        dddoorsno.ItemsSource = Enumerable.Range(1, new_index);
-                    dddoorsno.SelectedIndex = new_index - 1;
-                }
-            }
-        }
+        private void BtndoorsAdd_Click(object sender, RoutedEventArgs e) => AddEntity(EntityList.Kind.Door, dddoorsno);
 
-        private void BtndoorsDelete_Click(object sender, RoutedEventArgs e)
-        {
-
-            if (m.IsProcOpen)
-            {
-                int index = dddoorsno.SelectedIndex;
-                int num = new Global(GTA.Offsets.Editor.Doors.number).Get<int>();
-
-                if (index > -1)
-                {
-                    try
-                    {
-
-                        List<List<int>> valuesafterdeleteddoor = new List<List<int>>();
-
-                        // get doors after deleted doors
-                        for (int i = index; i < num - 1; i++)
-                        {
-                            List<int> temp = new List<int>();
-                            for (int d = 0; d < GTA.Offsets.Editor.Doors.NEXT; d++)
-                            {
-                                int test = new Global((GTA.Offsets.Editor.Doors.loc + ((i + 1) * GTA.Offsets.Editor.Doors.NEXT) + d)).Get<int>();
-                                temp.Add(test);
-                            }
-
-                            valuesafterdeleteddoor.Add(temp);
-                        }
-
-                        // lower doors number
-                        if (num > 0)
-                        {
-                            new Global(GTA.Offsets.Editor.Doors.number).SetInt(num - 1);
-                        }
-
-                        for (int i = 0; i < valuesafterdeleteddoor.Count(); i++)
-                        {
-                            for (int d = 0; d < valuesafterdeleteddoor[i].Count(); d++)
-                            {
-                                long Doorsbase = GTA.Offsets.Editor.Doors.loc + ((index + i) * GTA.Offsets.Editor.Doors.NEXT);
-                                new Global(Doorsbase + d).SetInt(valuesafterdeleteddoor[i][d]);
-                            }
-                        }
-                    }
-                    catch (Exception)
-                    {
-
-                    }
-                }
-            }
-        }
+        private void BtndoorsDelete_Click(object sender, RoutedEventArgs e) => DeleteEntity(EntityList.Kind.Door, dddoorsno);
 
         private void dddoorsno_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {

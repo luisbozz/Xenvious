@@ -203,6 +203,7 @@
     <Compile Include="Controls\PlayerRulesView.cs" />
     <Compile Include="Controls\StartPointsView.cs" />
     <Compile Include="Controls\SpawnPointsView.cs" />
+    <Compile Include="Creator Classes\EntityList.cs" />
     <Compile Include="Creator Classes\SpawnPoints.cs" />
     <Compile Include="Controls\InventoryView.cs" />
     <Compile Include="Controls\DummyBlipsView.cs" />

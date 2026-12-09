@@ -291,24 +291,9 @@ namespace Xenvious
 
         private void BtnActorAdd_Click(object sender, RoutedEventArgs e)
         {
-            if (m.IsProcOpen)
-            {
-                int actornum = new Global(GTA.Offsets.Editor.Actor.number).Get<int>();
-                if (actornum < 80 && actornum > -1)
-                {
-                    int new_index = actornum + 1;
-
-                    new Global(GTA.Offsets.Editor.Actor.number).SetInt(new_index);
-                    //new Global(GTA.Offsets.Editor.Actor.cutsh + GTA.Offsets.Editor.Actor.NEXT * new_index).SetInt(-1);
-                    //new Global(GTA.Offsets.Editor.Actor.pCwhT + GTA.Offsets.Editor.Actor.NEXT * new_index).SetInt(0);
-                    ddactorno.SelectedIndex = new_index - 1;
-
-                    if (new Global((GTA.Offsets.Editor.Actor.model + GTA.Offsets.Editor.Actor.NEXT * new_index)).Get<int>() != 0)
-                    {
-                        creatorRefresh();
-                    }
-                }
-            }
+            int slot = AddEntity(EntityList.Kind.Actor, ddactorno);
+            if (slot >= 0 && new Global(GTA.Offsets.Editor.Actor.model + GTA.Offsets.Editor.Actor.NEXT * slot).Get<int>() != 0)
+                creatorRefresh();
         }
 
         private void ddactormodelswicther_SelectionChanged(object sender, SelectionChangedEventArgs e)
