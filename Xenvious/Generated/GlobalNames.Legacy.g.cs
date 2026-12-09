@@ -858,6 +858,8 @@ namespace Xenvious
             ("rcp_restart", "Global_1574952", ""),
             ("rcp_keep_pos", "Global_2685152.f_46.f_4", ""),
             ("rcp_minrole", "Global_4718592.f_190168[i /*5*/][i]", ""),
+            ("rcp_rcbs", "Global_4718592.f_3838[i /*26988*/].f_8990[i /*8*/][i]", ""),
+            ("pmc_test_cp", "Global_1943834", ""),
             ("bdprt", "Global_4718592.f_3838[i /*26988*/].f_14482[i]", ""),
             ("bdpst", "Global_4718592.f_3838[i /*26988*/].f_14500[i]", ""),
             ("phone_state", "Global_21649.f_1", ""),

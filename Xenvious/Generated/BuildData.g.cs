@@ -1119,6 +1119,9 @@ namespace Xenvious
             public long rcp_keep_pos;
             public long rcp_minrole;
             public long rcp_minrole_NEXT;
+            public long rcp_rcbs;
+            public long rcp_rcbs_NEXT;
+            public long pmc_test_cp;
             public long bdprt;
             public long bdpst;
             public long phone_state;
@@ -2355,6 +2358,9 @@ namespace Xenvious
                     case "rcp_keep_pos": return rcp_keep_pos;
                     case "rcp_minrole": return rcp_minrole;
                     case "rcp_minrole_next": return rcp_minrole_NEXT;
+                    case "rcp_rcbs": return rcp_rcbs;
+                    case "rcp_rcbs_next": return rcp_rcbs_NEXT;
+                    case "pmc_test_cp": return pmc_test_cp;
                     case "bdprt": return bdprt;
                     case "bdpst": return bdpst;
                     case "phone_state": return phone_state;

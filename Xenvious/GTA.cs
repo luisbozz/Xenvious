@@ -1923,6 +1923,9 @@ namespace Xenvious
                 public static long rcp_keep_pos = 0;
                 public static long rcp_minrole = 0;
                 public static long rcp_minrole_NEXT = 0;
+                public static long rcp_rcbs = 0;
+                public static long rcp_rcbs_NEXT = 0;
+                public static long pmc_test_cp = 0;
                 public static long bdprt = 0;
                 public static long bdpst = 0;
                 public static long phone_state = 0;

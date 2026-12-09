@@ -1018,6 +1018,9 @@ namespace Xenvious
             d.OFFSETS.rcp_keep_pos = 2685202;
             d.OFFSETS.rcp_minrole = 4908762;
             d.OFFSETS.rcp_minrole_NEXT = 5;
+            d.OFFSETS.rcp_rcbs = 4731423;
+            d.OFFSETS.rcp_rcbs_NEXT = 8;
+            d.OFFSETS.pmc_test_cp = 1943834;
             d.OFFSETS.bdprt = 4736914;
             d.OFFSETS.bdpst = 4736932;
             d.OFFSETS.phone_state = 21650;

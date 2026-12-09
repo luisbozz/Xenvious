@@ -1059,6 +1059,9 @@ namespace Xenvious
             GTA.Offsets.Editor.rcp_keep_pos = d.OFFSETS.rcp_keep_pos;
             GTA.Offsets.Editor.rcp_minrole = d.OFFSETS.rcp_minrole;
             GTA.Offsets.Editor.rcp_minrole_NEXT = d.OFFSETS.rcp_minrole_NEXT;
+            GTA.Offsets.Editor.rcp_rcbs = d.OFFSETS.rcp_rcbs;
+            GTA.Offsets.Editor.rcp_rcbs_NEXT = d.OFFSETS.rcp_rcbs_NEXT;
+            GTA.Offsets.Editor.pmc_test_cp = d.OFFSETS.pmc_test_cp;
             GTA.Offsets.Editor.bdprt = d.OFFSETS.bdprt;
             GTA.Offsets.Editor.bdpst = d.OFFSETS.bdpst;
             GTA.Offsets.Editor.phone_state = d.OFFSETS.phone_state;
