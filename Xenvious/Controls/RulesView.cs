@@ -46,7 +46,8 @@ namespace Xenvious
                 else _timer.Stop();
             };
             // Picks up changes made in the creator; skipped while something here has the keyboard.
-            _timer.Tick += (_, __) => { if (!IsKeyboardFocusWithin) Reload(false); };
+            // Not while a rule is being moved: the game data is half moved then.
+            _timer.Tick += (_, __) => { if (!IsKeyboardFocusWithin && !_moving) Reload(false); };
         }
 
         private bool Live => _built && Rules.Ready;
@@ -397,10 +398,13 @@ namespace Xenvious
         /// Moves a rule of the shown team and rebuilds the creator so it shows the new order. The
         /// game data changes in many places; the selection follows the moved rule.
         /// </summary>
+        private bool _moving;
+
         private void MoveRule(int from, int to)
         {
             int team = _team;
             _selected = to;
+            _moving = true;
             System.Threading.Tasks.Task.Run(() =>
             {
                 string error = null;
@@ -408,6 +412,7 @@ namespace Xenvious
                 catch (Exception ex) { error = ex.Message; Xenvious.Logging.Log.Error("move rule: " + ex); }
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
+                    _moving = false;
                     if (error != null)
                         MainWindow.Instance?.displayScreenMessage(error);
                     MainWindow.Instance?.creatorRefresh();

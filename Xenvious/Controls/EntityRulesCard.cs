@@ -68,18 +68,19 @@ namespace Xenvious
                 else _timer.Stop();
             };
             // Picks up changes made in the creator; skipped while something here has the keyboard
-            // or a rule is being dragged.
-            _timer.Tick += (_, __) => { if (!IsKeyboardFocusWithin && !_dragging) Redraw(false); };
+            // or a rule is being dragged or moved.
+            _timer.Tick += (_, __) => { if (!IsKeyboardFocusWithin && !_dragging && !_moving) Redraw(false); };
             _dragger = new RowDragger(_track, () => RuleCount, MoveRule);
             _dragger.Dragging += on => _dragging = on;
         }
 
-        private bool _dragging;
+        private bool _dragging, _moving;
 
         // Moves a rule of the shown team (RuleMover) and rebuilds the creator to show the new order.
         private void MoveRule(int from, int to)
         {
             int team = _team;
+            _moving = true;
             System.Threading.Tasks.Task.Run(() =>
             {
                 string error = null;
@@ -87,6 +88,7 @@ namespace Xenvious
                 catch (Exception ex) { error = ex.Message; Xenvious.Logging.Log.Error("move rule: " + ex); }
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
+                    _moving = false;
                     if (error != null)
                         MainWindow.Instance?.displayScreenMessage(error);
                     MainWindow.Instance?.creatorRefresh();
