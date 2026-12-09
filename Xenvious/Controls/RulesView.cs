@@ -230,7 +230,7 @@ namespace Xenvious
 
         // ----- the list -----
 
-        private static bool IsRangedGoto(Rules.Link link) => !link.Extra && link.Type == 4 && (link.Kind == Rules.Kind.Vehicle || link.Kind == Rules.Kind.Ped);
+        private static bool IsRangedGoto(Rules.Link link) => GotoRanges.IsRangedLink(link);
 
         private FrameworkElement RuleRow(Rules.Rule rule, out FrameworkElement numOut)
         {
@@ -291,13 +291,13 @@ namespace Xenvious
             if (sms.Count > 0)
                 chips.Children.Add(Chip("✉ " + string.Format(CultureInfo.CurrentCulture, T("rl_sms_chip", "SMS {0}"), string.Join(", ", sms.Select(i => i + 1))), ChipKind.Plain,
                     string.Join("\n", sms.Select(i => (i + 1).ToString(CultureInfo.CurrentCulture) + ": " + Sms.Text(i)))));
-            // Go-to targets with their own range (GotoRanges): reached from that far away.
+            // Go to / Leave targets with their own range (GotoRanges): reached, or left, at that distance.
             foreach (var link in rule.Links.Where(IsRangedGoto))
             {
                 int range = GotoRanges.Get(link.Kind, link.Index);
                 if (range > 0)
                     chips.Children.Add(Chip("◎ " + string.Format(CultureInfo.CurrentCulture, T("rl_range_chip", "{0} up to {1} m"), KindName(link.Kind) + " " + (link.Index + 1), range), ChipKind.Plain,
-                        T("rl_range_tip", "Go-to range: the target counts as reached as soon as a player is this close. Set on the entity's page.")));
+                        T("rl_range_tip", "Range: Go to counts as soon as a player is this close, Leave once they are farther away. Set in the entity's rules card.")));
             }
             if (Rules.PublicCreator && rule.DropZones.Count == 0 && rule.Links.Any(Rules.IsDelivery))
                 chips.Children.Add(Chip(T("rl_drop_none", "no drop-off zone"), ChipKind.Warn,

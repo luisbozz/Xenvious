@@ -75,6 +75,34 @@ namespace Xenvious
         }
 
         private bool _dragging, _moving;
+        // The range editor opens under the first Go to / Leave row only; the others get its chip.
+        private bool _rangeShown;
+
+        /// <summary>Vehicles and actors have a go-to range; null for other entities or when the offset is missing.</summary>
+        private Rules.Kind? RangeKind
+        {
+            get
+            {
+                var kind = EntityRules.KindOf(_type);
+                return (kind == Rules.Kind.Vehicle || kind == Rules.Kind.Ped) && GotoRanges.Available(kind) ? kind : (Rules.Kind?)null;
+            }
+        }
+
+        // Under a Go to / Leave row of this entity: the range editor the first time, else its chip.
+        private UIElement RangeFor(int selection, int rule, StackPanel right)
+        {
+            if (!(RangeKind is Rules.Kind kind) || !GotoRanges.IsRangedSelection(selection))
+                return null;
+            int metres = GotoRanges.Get(kind, Index);
+            right.Children.Insert(0, Chip("◎ " + (metres > 0 ? metres.ToString(CultureInfo.CurrentCulture) + " m" : T("gr_normal", "normal")), metres > 0 ? ChipKind.Extra : ChipKind.Plain,
+                T("gr_chip_tip", "Range of this entity. One value for all its Go to and Leave rules; edit it under the first one.")));
+            if (_rangeShown)
+                return null;
+            _rangeShown = true;
+            var panel = new GotoRangePanel(kind, Index, _team, rule, GotoRanges.IsLeave(selection));
+            panel.Committed += (_, __) => Dispatcher.BeginInvoke(new Action(() => Redraw(true)), DispatcherPriority.Background);
+            return panel;
+        }
 
         // Moves a rule of the shown team (RuleMover) and rebuilds the creator to show the new order.
         private void MoveRule(int from, int to)
@@ -163,13 +191,14 @@ namespace Xenvious
             bool list = ready && EntityRules.UsesRuleList;
             string key = string.Join("|", Index, _team, _adding, _error, list, string.Join(";", rules.Select(r => r.Text + "/" + string.Join(",", r.Links.Select(l => $"{l.Kind}{l.Index}:{l.Type}:{l.Extra}")))),
                 string.Join(";", entries.Select(e => $"{e.Rule}:{e.Selection}:{e.Main}")), list ? string.Join(",", Enumerable.Range(0, rules.Count).Select(r => EntityRules.RuleSelection(_team, r) + ":" + (EntityRules.InRule(_team, r, Index) ? 1 : 0))) : "",
-                EntityRules.UsesRuleList);
+                EntityRules.UsesRuleList, RangeKind is Rules.Kind k ? GotoRanges.Get(k, Index) : 0);
             if (!force && key == _shownKey)
                 return;
             _shownKey = key;
 
             _messages.Children.Clear();
             _track.Children.Clear();
+            _rangeShown = false;
             _legend.Children.Clear();
             _legend.Children.Add(LegendItem(Marker(true, false, 12), T("er_main", "Own rule")));
             _legend.Children.Add(LegendItem(Marker(false, true, 12), T("er_extra", "Extra objective")));
@@ -321,7 +350,8 @@ namespace Xenvious
                     right.Children.Add(Faint(string.Format(CultureInfo.CurrentCulture, T("er_for_class", "{0} rule"), ClassName(cls)), 12)
                         .Also(t => t.ToolTip = T("er_for_class_tip", "In the Mission Creator a rule takes one kind of entity only.")));
                 }
-                _track.Children.Add(Row(rules[r], r, rules.Count, kind, type, right, entries.Count(e => e.Rule == r)));
+                var range = member ? RangeFor(selection, r, right) : null;
+                _track.Children.Add(Row(rules[r], r, rules.Count, kind, type, right, entries.Count(e => e.Rule == r), range));
             }
         }
 
@@ -345,13 +375,15 @@ namespace Xenvious
                 var extra = entries.FirstOrDefault(e => !e.Main && e.Rule == r);
                 var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
                 RowKind kind;
+                UIElement range = null;
                 string type = r < rules.Count ? string.Join(", ", rules[r].Links.Select(Rules.TypeName).Distinct()) : "";
                 if (r == MainRule)
                 {
                     kind = extra != null ? RowKind.Warn : RowKind.Main;
                     right.Children.Add(Chip(T("er_main", "Own rule"), ChipKind.Main));
-                    right.Children.Add(TypeCombo(Rules.Selection(EntityRules.KindOf(_type), EntityRules.OwnLogic(_type, index, _team)),
-                        value => { EntityRules.SetOwnType(_type, index, _team, value); Redraw(true); }));
+                    int own = Rules.Selection(EntityRules.KindOf(_type), EntityRules.OwnLogic(_type, index, _team));
+                    right.Children.Add(TypeCombo(own, value => { EntityRules.SetOwnType(_type, index, _team, value); Redraw(true); }));
+                    range = RangeFor(own, r, right);
                     if (extra != null)
                     {
                         right.Children.Add(Chip(string.Format(CultureInfo.CurrentCulture, T("er_twice", "+ extra {0} twice"), Rules.SelectionName(extra.Selection)), ChipKind.Warn,
@@ -367,6 +399,8 @@ namespace Xenvious
                         gone ? ChipKind.Bad : r < MainRule ? ChipKind.Warn : ChipKind.Extra));
                     right.Children.Add(TypeCombo(extra.Selection, value => { ExtraObjectives.SetRule(extra.Slot, extra.Place, _team, value, rule); Redraw(true); }));
                     right.Children.Add(Remove(() => { ExtraObjectives.Remove(extra.Slot, extra.Place, _team); Redraw(true); }));
+                    if (!gone && r > MainRule)
+                        range = RangeFor(extra.Selection, r, right);
                 }
                 else if (MainRule < 0 || r < MainRule)
                 {
@@ -393,7 +427,7 @@ namespace Xenvious
                     kind = RowKind.Free;
                     right.Children.Add(AddButton(T("er_extra_short", "Extra"), null, () => { _adding = rule; Redraw(true); }));
                 }
-                _track.Children.Add(Row(r < rules.Count ? rules[r] : null, r, last + 1, kind, type, right, r < rules.Count ? rules[r].Links.Count : 0));
+                _track.Children.Add(Row(r < rules.Count ? rules[r] : null, r, last + 1, kind, type, right, r < rules.Count ? rules[r].Links.Count : 0, range));
             }
         }
 
@@ -408,7 +442,7 @@ namespace Xenvious
         private enum RowKind { Main, Extra, Free, Faded, Warn, Missing }
         private enum ChipKind { Main, Extra, Plain, Warn, Bad }
 
-        private UIElement Row(Rules.Rule rule, int r, int rows, RowKind kind, string type, UIElement right, int links)
+        private UIElement Row(Rules.Rule rule, int r, int rows, RowKind kind, string type, UIElement right, int links, UIElement below = null)
         {
             var grid = new Grid { Margin = new Thickness(0, 0, 0, 2) };
             if (kind == RowKind.Main || kind == RowKind.Warn || kind == RowKind.Missing)
@@ -429,6 +463,7 @@ namespace Xenvious
             var dock = new Grid { Margin = new Thickness(8, 6, 8, 6) };
             foreach (var width in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto, GridLength.Auto, GridLength.Auto })
                 dock.ColumnDefinitions.Add(new ColumnDefinition { Width = width });
+            dock.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             dock.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             dock.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             void Place(UIElement e, int column, int rowSpan = 2)
@@ -460,6 +495,16 @@ namespace Xenvious
             middle.Children.Add(Faint(sub, 11.5));
             Place(middle, 1, 1);
             StackWhenNarrow(dock, middle, (FrameworkElement)right);
+            if (below != null)
+            {
+                // The range editor of a Go to / Leave row: under text and controls, part of the row when it is dragged.
+                Grid.SetRow(below, 2);
+                Grid.SetColumn(below, 1);
+                Grid.SetColumnSpan(below, 4);
+                if (below is FrameworkElement fe)
+                    fe.Margin = new Thickness(10, 8, 0, 2);
+                dock.Children.Add(below);
+            }
             if (kind == RowKind.Faded)
                 dock.Opacity = 0.5;
             grid.Children.Add(dock);
