@@ -10571,6 +10571,9 @@
                                                     <TextBlock Style="{StaticResource NavLabel}" Text="{Binding Translation[misc_jobmove], FallbackValue='Move Job'}"/>
                                                 </Button>
                                                 <TextBlock Style="{StaticResource SideNavGroup}" Text="{Binding Translation[misc_grp_dev], FallbackValue='Development'}"/>
+                                                <Button x:Name="BtnModValueDb" Style="{StaticResource SideNavButton}" Click="BtnModValueDb_Click">
+                                                    <TextBlock Style="{StaticResource NavLabel}" Text="{Binding Translation[vdb_page], FallbackValue='Value Database'}"/>
+                                                </Button>
                                                 <Button x:Name="BtnModLogs" Style="{StaticResource SideNavButton}" Click="BtnModLogs_Click">
                                                     <TextBlock Style="{StaticResource NavLabel}" Text="{Binding Translation[logs], FallbackValue='Logs'}"/>
                                                 </Button>
@@ -10758,6 +10761,11 @@
                                         <TabItem x:Name="PageInnerModMyJobs" Header="My Jobs">
                                             <!-- Built in code: Controls/MyJobsView.cs. -->
                                             <local:MyJobsView x:Name="myJobsView" Margin="0,0,0,5"/>
+                                        </TabItem>
+
+                                        <TabItem x:Name="PageInnerModValueDb" Header="Value Database">
+                                            <!-- Built in code: Controls/ValueDbView.cs. -->
+                                            <local:ValueDbView x:Name="valueDbView" Margin="0,0,0,5"/>
                                         </TabItem>
 
                                         <TabItem x:Name="PageInnerModJL" Header="Job Links">

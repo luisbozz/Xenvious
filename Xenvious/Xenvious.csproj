@@ -177,6 +177,8 @@
     <Compile Include="Controls\ComboBoxHelper.cs" />
     <Compile Include="Controls\JobMap.cs" />
     <Compile Include="Controls\MyJobsView.cs" />
+    <Compile Include="Controls\ValueDbView.cs" />
+    <Compile Include="Creator Classes\ValueDb.cs" />
     <Compile Include="Controls\MasonryPanel.cs" />
     <Compile Include="Controls\SearchableCombo.cs" />
     <Compile Include="Controls\AreaEditor.cs" />
@@ -635,6 +637,7 @@
     <EmbeddedResource Include="OfflineData\vehicle_colours.json" />
     <EmbeddedResource Include="OfflineData\jobkeys.txt" />
     <EmbeddedResource Include="OfflineData\script_names.txt" />
+    <EmbeddedResource Include="OfflineData\valuedb.json.gz" />
     <None Include=".manifest" />
     <Resource Include="Fonts\Nunito\Nunito-Black.ttf" />
     <Resource Include="Fonts\Nunito\Nunito-BlackItalic.ttf" />
