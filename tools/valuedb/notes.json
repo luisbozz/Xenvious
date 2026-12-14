@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "about": "Hand-written notes attached to value database entries by id. Use them for errors in the research that the scan found; the research itself stays as it is. File paths are the decompiled scripts of the named build.",
+  "notes": [
+    {
+      "ids": ["meta.blpdrasee", "meta.blpdraseemx", "meta.blpdraseemxnu", "meta.blpdraseemxnubs", "meta.blpdraseemxnubses"],
+      "kind": "research_error",
+      "text": "Wrong key names. The creator saves these globals as rsg<i>ee, rsg<i>mx, rsg<i>nu, rsg<i>bs and rsg<i>es<n> (scan keys rsg#ee, rsg#mx, rsg#nu, rsg#bs, rsg#es). The research chained the suffixes because the creator copies a text label (key2 = { unk123 }) before each append.",
+      "evidence": ["enhanced-1.73-1158 fm_capture_creator.c:93903-93922 (save)", "enhanced-1.73-1158 fm_capture_creator.c:433396-433424 (load)"]
+    },
+    {
+      "ids": ["struktur.Cl", "struktur.A", "struktur.B", "struktur.G", "struktur.R", "struktur.Fs", "struktur.Ft", "struktur.Of", "struktur.Sz"],
+      "kind": "research_error",
+      "text": "Not a key of its own but a suffix. func_5202/func_5203 append Ft, Sz, Of, Cl, Fs and R, G, B, A to a prefix, so the real keys are prefix + suffix (wrpClA, oDFXDClA, ...).",
+      "evidence": ["enhanced-1.73-1158 fm_capture_creator.c:408458-408488 (func_5202, func_5203)"]
+    },
+    {
+      "ids": ["endcon.destv2"],
+      "kind": "research_error",
+      "text": "Save and load use different fields: saved from f_4381[j].f_16, loaded into f_4381[j].f_19. The research only names f_16.",
+      "evidence": ["enhanced-1.73-1158 fm_capture_creator.c:90328 (save)", "enhanced-1.73-1158 fm_capture_creator.c:426562 (load)"]
+    },
+    {
+      "ids": ["endcon.out2wg"],
+      "kind": "research_error",
+      "text": "Save and load use different arrays: saved from f_3155[j].f_2, loaded into f_3768[j].f_2. The research only names f_3155.",
+      "evidence": ["enhanced-1.73-1158 fm_capture_creator.c:89602 (save)", "enhanced-1.73-1158 fm_capture_creator.c:426655 (load)"]
+    }
+  ]
+}

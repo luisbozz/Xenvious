@@ -15,6 +15,11 @@ namespace Xenvious
             PageInnerMod.SelectedItem = PageInnerModMyJobs;
         }
 
+        private void BtnModValueDb_Click(object sender, RoutedEventArgs e)
+        {
+            PageInnerMod.SelectedItem = PageInnerModValueDb;
+        }
+
         private void BtnModJobLinks_Click(object sender, RoutedEventArgs e)
         {
             PageInnerMod.SelectedItem = PageInnerModJL;
@@ -49,7 +54,7 @@ namespace Xenvious
             {
                 (BtnModMapBackup, PageInnerModMapBackup), (BtnModMyJobs, PageInnerModMyJobs), (BtnModJobLinks, PageInnerModJL), (BtnModMapMover, PageInnerModMapMover),
                 (BtnModMS, PageMenuSwitcher), (BtnModScrPatches, PageInnerModScrPatches), (BtnModTools, PageInnerModTools),
-                (BtnModLogs, PageInnerModLogs), (BtnModStuff, PageInnerModStuff),
+                (BtnModLogs, PageInnerModLogs), (BtnModStuff, PageInnerModStuff), (BtnModValueDb, PageInnerModValueDb),
             };
             foreach (var (button, page) in pages)
                 button.Tag = PageInnerMod.SelectedItem == page ? "active" : null;
