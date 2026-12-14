@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.73.8](https://github.com/luisbozz/Xenvious/compare/v1.73.7...v1.73.8) (2026-12-14)
+
+
+### Features
+
+* **valuedb:** build the value database from research and scans ([027ad79](https://github.com/luisbozz/Xenvious/commit/027ad7972226c73be3a53568746163e96959f98c))
+* **valuedb:** Value Database page under Development ([027ad79](https://github.com/luisbozz/Xenvious/commit/027ad7972226c73be3a53568746163e96959f98c))
+
 ## [1.73.7](https://github.com/luisbozz/Xenvious/compare/v1.73.6...v1.73.7) (2026-12-09)
 
 
